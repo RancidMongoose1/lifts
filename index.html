@@ -123,11 +123,18 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .lhd .fin{background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px}
 .exh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .exh b{font-size:17px}
-.set{display:grid;grid-template-columns:26px minmax(0,1fr) 68px 60px 40px;gap:8px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}
-.set.rp{grid-template-columns:26px minmax(0,1fr) 72px 40px}
+.set{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}
+.set.rp{grid-template-columns:34px minmax(0,1fr) 40px}
+.set.hd2 span{text-align:center}
+.set.sg .n{font-size:12px;font-weight:500}
+.chw{display:block;padding:6px 0 6px 42px;font-size:13px;font-weight:600;color:var(--mut)}
+.exr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;color:var(--ink)}
+.exr .t{flex:1;min-width:0}.exr .t b{display:block;font-size:17px}
+.exr small,.exo small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.exr.dn{opacity:.7}
+.exo{flex:1;min-width:0;text-align:left}.exo b{display:block}
+.cb.sm{width:28px;height:28px;background:var(--ink);color:var(--bg);box-shadow:none}
 .set.sg{padding-top:0}
-.set.sg .n{display:grid;place-items:center;color:var(--mut)}
-.set.sg .pv{font-size:13px}
 .set.sg .in{padding:7px 4px;font-size:15px}
 .set.hd2{font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px}
 .set .n{color:var(--mut);font-weight:600;text-align:center}
@@ -300,6 +307,12 @@ function fig(side,ms){
  return `<svg class="fig" viewBox="0 0 200 400">${sil}${g("traps",`<path d="M100 54c-6 5-16 11-27 15 9 4 18 13 27 28 9-15 18-24 27-28-11-4-21-10-27-15z"/>`,false)}${sh}${g("lats",`<path d="M98 102L79 82c-7 2-12 7-13 15 0 18 5 34 15 50l17 10z"/>`)}${arm("triceps")}${fa}${g("lowerback",`<rect x="90" y="158" width="20" height="24" rx="7"/>`,false)}${g("glutes",`<path d="M99 188H81c-8 4-12 12-12 21 0 10 8 16 18 16 8 0 12-4 12-10z"/>`)}${g("hamstrings",`<path d="M96 230c-8-2-17 0-21 4-4 14-4 34 0 50 2 6 7 8 11 6 6-6 10-18 10-32z"/>`)}${g("calves",`<ellipse cx="80" cy="322" rx="9" ry="25"/>`)}</svg>`}
 
 /* ---------- helpers for sessions ---------- */
+// Last workout's average for an exercise, over every part of every set: {r, w} (w in kg), or null.
+function lastAvg(id){const ls=lastSets(id);if(!ls||!ls.length)return null;const sg=segs(ls);return {r:Math.round(sg.reduce((a,s)=>a+s.r,0)/sg.length),w:sg.reduce((a,s)=>a+(s.w||0),0)/sg.length}}
+const roundW=kg=>S.units==="lb"?Math.round(kg*LB):Math.round(kg*2)/2;
+function lastLine(ex){const a=lastAvg(ex.id);if(!a)return "First time doing this one";return ex.t==="r"?`Last workout: average ${a.r} reps`:`Last workout: average ${a.r} reps at ${roundW(a.w).toLocaleString()} ${U()}`}
+// The set being worked on: the first one not ticked, else the last one.
+function curSet(it){const j=it.sets.findIndex(x=>!x.done);return j<0?it.sets.length-1:j}
 function lastSets(id,skipLive){for(let i=S.sessions.length-1;i>=0;i--){const it=S.sessions[i].items.find(x=>x.ex===id);if(it)return it.sets}return null}
 const pv=(ex,s)=>!s?"–":ex.t==="r"?s.r+" reps":[s,...(s.d||[])].map(x=>toDisp(x.w)+" × "+x.r).join(" → ");
 function sessVol(ss){let v=0;ss.items.forEach(it=>segs(it.sets).forEach(s=>v+=(s.w||0)*s.r));return v}
@@ -390,12 +403,15 @@ function vSettings(){
 function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${L.rest?`<button class="rest" data-a="restOff" aria-label="Hide rest timer">Rest <span class="tm2" data-start="${L.rest}">${clock(Date.now()-L.rest)}</span></button>`:""}</span><button class="fin" data-a="finish">Finish</button></div>`;
  h+=`<input class="txt" id="lname" value="${esc(L.name)}" style="font-size:24px;font-weight:700;background:none;padding:6px 0 12px" aria-label="Workout name">`;
- L.items.forEach((it,i)=>{const ex=exById(it.ex),prev=lastSets(it.ex),rp=ex.t==="r",sc=bestScore(it.ex);
-  h+=`<div class="box"><div class="exh"><b>${esc(ex.name)}</b><span style="display:flex;align-items:center;gap:6px">${rk(sc)}<button class="mini" data-a="delEx" data-i="${i}" aria-label="Remove ${esc(ex.name)}">${svg("close",16)}</button></span></div><div class="set hd2 ${rp?"rp":""}"><span class="n">Set</span><span>Last time</span>${rp?"":`<span style="text-align:center">${U()}</span>`}<span style="text-align:center">Reps</span><span></span></div>`;
-  it.sets.forEach((s,j)=>{const p=prev&&prev[j];
-   h+=`<div class="set ${rp?"rp":""} ${s.done?"ok":""}"><span class="n">${j+1}</span><span class="pv">${pv(ex,p)}</span>${rp?"":`<input class="in" inputmode="decimal" data-i="${i}" data-j="${j}" data-f="w" value="${esc(s.w)}" placeholder="${p?toDisp(p.w):""}" aria-label="Weight set ${j+1}">`}<input class="in" inputmode="numeric" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${p?p.r:""}" aria-label="Reps set ${j+1}"><button class="cb" data-a="tick" data-i="${i}" data-j="${j}" aria-label="Complete set ${j+1}">${svg("check",18)}</button></div>`+
-   (s.d||[]).map((x,k)=>`<div class="set sg ${s.done?"ok":""}"><span class="n">${svg("down",14)}</span><span class="pv">then</span><input class="in" inputmode="decimal" data-i="${i}" data-j="${j}" data-k="${k}" data-f="w" value="${esc(x.w)}" aria-label="Changed weight"><input class="in" inputmode="numeric" data-i="${i}" data-j="${j}" data-k="${k}" data-f="r" value="${esc(x.r)}" aria-label="More reps"><button class="mini" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Remove weight change">${svg("close",16)}</button></div>`).join("")});
-  h+=`<div class="adds"><button data-a="addSet" data-i="${i}">+ Add set</button>${rp?"":`<button data-a="addSeg" data-i="${i}">Change weight</button>`}${it.sets.length>1?`<button data-a="delSet" data-i="${i}">Remove set</button>`:""}</div></div>`});
+ L.items.forEach((it,i)=>{const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,cur=curSet(it);
+  const sub=`${nd} of ${it.sets.length} sets`;
+  if(!it.open){h+=`<button class="box exr ${nd&&nd===it.sets.length?"dn":""}" data-a="exOpen" data-i="${i}"><span class="t"><b>${esc(ex.name)}</b><small>${sub}</small><small>${lastLine(ex)}</small></span>${nd&&nd===it.sets.length?`<span class="cb sm">${svg("check",16)}</span>`:svg("down",20)}</button>`;return}
+  h+=`<div class="box"><div class="exh"><button class="t exo" data-a="exOpen" data-i="${i}" aria-label="Collapse ${esc(ex.name)}"><b>${esc(ex.name)}</b><small>${lastLine(ex)}</small></button><button class="mini" data-a="delEx" data-i="${i}" aria-label="Remove ${esc(ex.name)}">${svg("close",16)}</button></div><div class="set hd2 ${rp?"rp":""}"><span class="n">Set</span>${rp?"":`<span>${U()}</span>`}<span>Reps</span><span></span></div>`;
+  it.sets.forEach((s,j)=>{
+   h+=`<div class="set ${rp?"rp":""} ${s.done?"ok":""}"><span class="n">${j+1}</span>${rp?"":`<input class="in" inputmode="decimal" data-i="${i}" data-j="${j}" data-f="w" value="${esc(s.w)}" aria-label="Weight set ${j+1}">`}<input class="in" inputmode="numeric" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" aria-label="Reps set ${j+1}"><button class="cb" data-a="tick" data-i="${i}" data-j="${j}" aria-label="Complete set ${j+1}">${svg("check",18)}</button></div>`+
+   (s.d||[]).map((x,k)=>`<div class="set sg ${s.done?"ok":""}"><span class="n">then</span><input class="in" inputmode="decimal" data-i="${i}" data-j="${j}" data-k="${k}" data-f="w" value="${esc(x.w)}" aria-label="New weight"><input class="in" inputmode="numeric" data-i="${i}" data-j="${j}" data-k="${k}" data-f="r" value="${esc(x.r)}" aria-label="Reps at new weight"><button class="mini" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Remove weight change">${svg("close",16)}</button></div>`).join("")+
+   (!rp&&j===cur?`<button class="chw" data-a="addSeg" data-i="${i}" data-j="${j}">+ Change weight in set ${j+1}</button>`:"")});
+  h+=`<div class="adds"><button data-a="addSet" data-i="${i}">+ Add set</button>${it.sets.length>1?`<button data-a="delSet" data-i="${i}">Remove set</button>`:""}</div></div>`});
  h+=`<button class="sec" data-a="pick" data-v="live">${svg("plus",18)}Add exercise</button><div style="height:12px"></div><button class="sec danger" data-a="discard">${S._disc?"Tap again to discard":"Discard workout"}</button>`;
  return h}
 
@@ -461,7 +477,7 @@ function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});if(pick)pick.a
 setInterval(()=>document.querySelectorAll(".tm[data-start],.tm2[data-start]").forEach(e=>e.textContent=clock(Date.now()- +e.dataset.start)),1000);
 
 /* ---------- actions ---------- */
-function startLive(w){const items=(w?w.ex:[]).map(id=>{const p=lastSets(id);return {ex:id,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))}});
+function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id);return {ex:id,open:!n,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))}});
  S.live={wid:w?w.id:"",name:w?w.name:"Workout",start:Date.now(),items};save();live=true;scrollTo(0,0);render()}
 function num(v){const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN}
 const A={
@@ -484,7 +500,7 @@ const A={
  close(){sheet=null;render()},
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
  pclose(){pick=null;renderPick()},
- padd(d){if(pick.target==="wk"){sheet.d.ex.push(d.v);pick=null;renderSheet();renderPick()}else{const p=lastSets(d.v);S.live.items.push({ex:d.v,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))});save();pick=null;render()}},
+ padd(d){if(pick.target==="wk"){sheet.d.ex.push(d.v);pick=null;renderSheet();renderPick()}else{const p=lastSets(d.v);S.live.items.forEach(x=>x.open=false);S.live.items.push({ex:d.v,open:true,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))});save();pick=null;render()}},
  cnew(){pick.custom={name:pick.q.trim(),t:"w",m:[]};renderPick()},
  cback(){pick.custom=null;renderPick()},
  ct(d){pick.custom.t=d.v;renderPick()},
@@ -494,12 +510,16 @@ const A={
  start(d){sheet=null;if(S.live){live=true;render();return}startLive(S.workouts.find(w=>w.id===d.id))},
  resume(){live=true;scrollTo(0,0);render()},
  minimise(){live=false;render()},
- tick(d){const s=S.live.items[d.i].sets[d.j],ex=exById(S.live.items[d.i].ex),p=(lastSets(ex.id)||[])[d.j];
-  if(!s.done){if(s.r===""&&p)s.r=String(p.r);if(ex.t!=="r"&&s.w===""&&p)s.w=String(toDisp(p.w));
+ tick(d){const it=S.live.items[d.i],s=it.sets[d.j],ex=exById(it.ex),av=lastAvg(ex.id);
+  if(!s.done){if(s.r===""&&av)s.r=String(av.r);if(ex.t!=="r"&&s.w===""&&av)s.w=String(roundW(av.w));
    if(!(num(s.r)>0)||(ex.t!=="r"&&!(num(s.w)>=0))){const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${d.j}"][data-f="${s.r===""?"r":"w"}"]`);el&&el.focus();return}
    try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
-  s.done=!s.done;if(s.done)S.live.rest=Date.now();save();render()},
- addSeg(d){const st=S.live.items[d.i].sets;let t=st.filter(x=>x.done).pop()||st[st.length-1];if(!t)return;(t.d=t.d||[]).push({w:"",r:""});save();render();const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${st.indexOf(t)}"][data-k="${t.d.length-1}"][data-f="w"]`);el&&el.focus()},
+  s.done=!s.done;if(s.done)S.live.rest=Date.now();
+  // Finished every set: fold this exercise away and open the next unfinished one.
+  if(s.done&&it.sets.every(x=>x.done)){it.open=false;const nx=S.live.items.find(x=>x.sets.some(y=>!y.done));if(nx)nx.open=true}
+  save();render()},
+ exOpen(d){const it=S.live.items[d.i],o=!it.open;S.live.items.forEach(x=>x.open=false);it.open=o;save();render()},
+ addSeg(d){const st=S.live.items[d.i].sets,t=st[+d.j];if(!t)return;(t.d=t.d||[]).push({w:"",r:""});save();render();const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${st.indexOf(t)}"][data-k="${t.d.length-1}"][data-f="w"]`);el&&el.focus()},
  delSeg(d){S.live.items[d.i].sets[d.j].d.splice(+d.k,1);save();render()},
  restOff(){S.live.rest=null;save();render()},
  addSet(d){const st=S.live.items[d.i].sets,l=st[st.length-1];st.push({w:l?l.w:"",r:l?l.r:"",done:false,d:[]});save();render()},
