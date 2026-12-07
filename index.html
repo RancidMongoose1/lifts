@@ -560,7 +560,11 @@ document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0]
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save();const n=kf(new Date());if(n!==todayK){todayK=n;render()}});
 window.addEventListener("pagehide",save);
 render();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ // When an update takes over, reload once so it shows straight away (not on the next open).
+ const had=!!navigator.serviceWorker.controller;let rl=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;save();location.reload()});
+ navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})}
 }
 </script>
 </body>
