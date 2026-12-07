@@ -97,6 +97,9 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .chart .ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart .ar{fill:var(--ink);opacity:.06}
 .chart .pt{fill:var(--ink)}
+.wrap{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.wrap .chip{padding:7px 12px}
+.box .chip.s{background:var(--ink);color:var(--bg)}
 .noch{padding:36px 10px;text-align:center;color:var(--mut);font-size:14px}
 .st{display:flex;gap:20px;margin-top:14px;font-size:13px;color:var(--mut)}
 .st b{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
@@ -205,7 +208,15 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- return {units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date())}}
+ const o={units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[]};
+ // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
+ if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
+ if(o.routines.length&&!o.routines.some(r=>r.id===o.activeRoutine))o.activeRoutine=o.routines[0].id;
+ // The log remembers which days were planned when, so changing routine later doesn't rewrite past streaks.
+ if(!o.routineLog.length&&o.routines.length)o.routineLog=[{from:"0000-00-00",days:{...o.routines.find(r=>r.id===o.activeRoutine).days}}];
+ return o}
+// A routine maps weekday (0 = Sunday) to a workout id; missing days are rest days.
+function routineFromDays(ws){const days={};ws.forEach(w=>(w.days||[]).forEach(d=>{if(!days[d])days[d]=w.id}));return {id:"r"+uid(),name:"My routine",days}}
 let saveT;function save(){clearTimeout(saveT);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,400)}
 function kf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -245,7 +256,14 @@ function muscleScores(){const out={};Object.keys(MUS).forEach(m=>out[m]=[]);
 function overall(){const ms=Object.values(muscleScores()).filter(v=>v!=null);return ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null}
 
 /* ---------- schedule + streak ---------- */
-const sched=d=>S.workouts.filter(w=>w.days.includes(d.getDay()));
+const curR=()=>S.routines.find(r=>r.id===S.activeRoutine)||null;
+function sched(d){const k=kf(d);let days=(curR()||{days:{}}).days;
+ if(k<todayK&&S.routineLog.length){let e=S.routineLog[0];for(const x of S.routineLog)if(x.from<=k)e=x;days=e.days}
+ const id=days[d.getDay()],w=id&&S.workouts.find(x=>x.id===id);return w?[w]:[]}
+// Keep each workout's old days field in step with the active routine, so an older build still shows the same week.
+// Also logs the plan from today on, for streaks.
+function syncDays(){const r=curR();S.workouts.forEach(w=>w.days=r?ORDER.filter(d=>r.days[d]===w.id):[]);
+ S.routineLog=S.routineLog.filter(x=>x.from!==todayK);S.routineLog.push({from:todayK,days:r?{...r.days}:{}})}
 const didOn=k=>S.sessions.some(s=>s.date===k);
 function streakInfo(){let cur=0,best=0,run=0;const start=S.sessions.length?S.sessions.map(s=>s.date).sort()[0]:todayK;
  let d=pd(start<S.created?start:S.created);let g=0,broken=false;const days=[];
@@ -285,32 +303,40 @@ function fig(side,ms){
 function lastSets(id,skipLive){for(let i=S.sessions.length-1;i>=0;i--){const it=S.sessions[i].items.find(x=>x.ex===id);if(it)return it.sets}return null}
 const pv=(ex,s)=>!s?"–":ex.t==="r"?s.r+" reps":[s,...(s.d||[])].map(x=>toDisp(x.w)+" × "+x.r).join(" → ");
 function sessVol(ss){let v=0;ss.items.forEach(it=>segs(it.sets).forEach(s=>v+=(s.w||0)*s.r));return v}
-function wkName(w){return w.days.length?ORDER.filter(d=>w.days.includes(d)).map(d=>DS[d]).join(", "):"No days set"}
+function wkDays(w){const r=curR();return r?ORDER.filter(d=>r.days[d]===w.id):[]}
+function wkName(w){const ds=wkDays(w);return ds.length?ds.map(d=>DS[d]).join(", "):"not in your routine"}
+function nextUp(){const t=new Date();for(let i=1;i<=7;i++){const d=ad(t,i),w=sched(d)[0];if(w)return {w,d:i===1?"tomorrow":"on "+d.toLocaleDateString(undefined,{weekday:"long"})}}return null}
 
 /* ---------- views ---------- */
+const flame=s=>`<span style="color:#e5484d;display:flex">${svg("flame",s)}</span>`;
 function vToday(){
  const t=new Date(),si=streakInfo(),todayW=sched(t),doneToday=S.sessions.filter(s=>s.date===todayK);
  let wk="";for(let i=-3;i<=3;i++){const d=ad(t,i),k=kf(d),sc=sched(d).length,did=didOn(k);
   const cls=did?"full":sc&&k<todayK?"miss":sc?"sch":"";
   wk+=`<div class="d ${k===todayK?"tdy":""}">${DL[d.getDay()]}<b>${d.getDate()}</b><i class="${cls}"></i></div>`}
  let h=`<div class="hd"><div><div class="date">${t.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1>Today</h1></div></div>`;
- h+=`<div class="box"><div class="streak"><span class="big">${si.cur}</span><div class="sub"><b>Workout streak</b><span class="lbl">Best ${si.best}. Rest days don’t break it.</span></div>${svg("flame",30)}</div><div class="week">${wk}</div></div>`;
- if(!S.workouts.length){return h+`<div class="empty"><div class="ib">${svg("dumb",26)}</div><b>No workouts yet</b><p>Create a workout, pick its exercises and the days you’ll do it.</p><div class="row2"><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button><button class="sec inl" data-a="sample">Load sample data</button></div></div>`}
- h+=`<h2>${doneToday.length?"Done today":todayW.length?"Planned for today":"Rest day"}</h2>`;
- if(doneToday.length)h+=doneToday.map(s=>`<button class="box li" style="border:0;padding:16px" data-a="sess" data-id="${s.id}"><span class="ib">${svg("check")}</span><span class="t"><b>${esc(s.name)}</b><small>${dur(s.end-s.start)}, ${s.items.length} exercises, ${fmtV(sessVol(s))} lifted</small></span></button>`).join("");
+ h+=`<div class="box"><div class="streak"><span class="big">${si.cur}</span><div class="sub"><b>Workout streak</b><span class="lbl">Best ${si.best}</span></div>${flame(30)}</div><div class="week">${wk}</div></div>`;
+ if(!S.workouts.length){return h+`<div class="empty"><div class="ib">${svg("dumb",26)}</div><b>No workouts yet</b><p>Create a workout, then choose its days in your routine.</p><div class="row2"><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button><button class="sec inl" data-a="sample">Load sample data</button></div></div>`}
+ if(doneToday.length)h+=`<h2>Done today</h2>`+doneToday.map(s=>`<button class="box li" style="border:0;padding:16px" data-a="sess" data-id="${s.id}"><span class="ib">${svg("check")}</span><span class="t"><b>${esc(s.name)}</b><small>${dur(s.end-s.start)}, ${s.items.length} exercises, ${fmtV(sessVol(s))} lifted</small></span></button>`).join("");
  const left=todayW.filter(w=>!doneToday.some(s=>s.wid===w.id));
- h+=left.map(card).join("");
- if(!todayW.length&&!doneToday.length)h+=`<div class="box"><p>Nothing scheduled. Recover, or start any workout below.</p><div class="chips" style="margin-bottom:0">${S.workouts.map(w=>`<button class="chip" data-a="start" data-id="${w.id}">${esc(w.name)}</button>`).join("")}<button class="chip" data-a="start" data-id="">Empty workout</button></div></div>`;
- const rec=S.sessions.slice(-5).reverse().filter(s=>s.date!==todayK);
- if(rec.length)h+=`<h2>Recent</h2><div class="box">`+rec.map(s=>`<button class="li" data-a="sess" data-id="${s.id}"><span class="t"><b>${esc(s.name)}</b><small>${pd(s.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}, ${dur(s.end-s.start)}</small></span><span class="lbl">${fmtV(sessVol(s))}</span></button>`).join("")+`</div>`;
+ if(left.length)h+=`<h2>Today’s workout</h2>`+left.map(card).join("");
+ else if(!doneToday.length){const n=nextUp();
+  h+=`<div class="box"><b style="display:block;font-size:17px">Rest day</b><p style="margin:4px 0 0;color:var(--mut)">${n?`Next up: ${esc(n.w.name)} ${n.d}.`:`Your routine has no workout days yet. Set them in Workouts.`}</p></div>`}
+ h+=`<button class="sec" data-a="other">${left.length?"Start a different workout":"Start a workout anyway"}</button>`;
  return h}
-function card(w){return `<div class="box wk"><div class="top"><div><h3>${esc(w.name)}</h3><span class="lbl">${wkName(w)}</span></div><button class="mini" data-a="editWk" data-id="${w.id}" aria-label="Edit ${esc(w.name)}">${svg("settings",18)}</button></div><ul class="exl">${w.ex.map(id=>`<li>${esc(exById(id).name)}</li>`).join("")||"<li>No exercises yet</li>"}</ul><button class="pri" data-a="start" data-id="${w.id}">${svg("play",16)}Start workout</button></div>`}
+function card(w){return `<div class="box wk"><div class="top"><div><h3>${esc(w.name)}</h3><span class="lbl">${w.ex.length} exercises</span></div></div><ul class="exl">${w.ex.map(id=>`<li>${esc(exById(id).name)}</li>`).join("")||"<li>No exercises yet</li>"}</ul><button class="pri" data-a="start" data-id="${w.id}">${svg("play",16)}Start workout</button></div>`}
 
 function vWorkouts(){
- let h=`<div class="hd"><div><div class="date">Your routine</div><h1>Workouts</h1></div><button class="add" data-a="newWk" aria-label="New workout">${svg("plus")}</button></div>`;
- if(!S.workouts.length)return h+`<div class="empty"><b>No workouts yet</b><p>A workout is a list of exercises you repeat on set days, like “Push” on Tuesdays.</p><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button></div>`;
- let wkg="";for(const d of ORDER){const ws=S.workouts.filter(w=>w.days.includes(d));wkg+=`<div class="li"><span class="t" style="flex:0 0 44px"><b>${DS[d]}</b></span><span class="t"><small style="color:${ws.length?"var(--ink)":"var(--mut)"}">${ws.length?ws.map(w=>esc(w.name)).join(", "):"Rest"}</small></span></div>`}
- return h+S.workouts.map(card).join("")+`<h2>Week plan</h2><div class="box">${wkg}</div><button class="sec" data-a="start" data-id="">Start an empty workout</button>`}
+ let h=`<div class="hd"><div><div class="date">Set up your training</div><h1>Workouts</h1></div><button class="add" data-a="newWk" aria-label="New workout">${svg("plus")}</button></div>`;
+ if(!S.workouts.length)return h+`<div class="empty"><b>No workouts yet</b><p>A workout is a list of exercises, like “Push”. Your routine says which day you do it.</p><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button></div>`;
+ const r=curR();
+ let wkg="";for(const d of ORDER){const w=r&&S.workouts.find(x=>x.id===r.days[d]);wkg+=`<div class="li"><span class="t" style="flex:0 0 44px"><b>${DS[d]}</b></span><span class="t"><small style="color:${w?"var(--ink)":"var(--mut)"}">${w?esc(w.name):"Rest"}</small></span></div>`}
+ h+=`<h2>Routine</h2><div class="box"><div class="exh"><b>${r?esc(r.name):"No routine"}</b>${r?`<button class="mini" data-a="editRt" data-id="${r.id}" aria-label="Edit routine">${svg("settings",18)}</button>`:""}</div>${r?wkg:""}</div>`;
+ const others=S.routines.filter(x=>!r||x.id!==r.id);
+ if(others.length)h+=`<div class="box">`+others.map(x=>`<div class="li"><span class="t"><b>${esc(x.name)}</b><small>${ORDER.filter(d=>x.days[d]).length} workout days a week</small></span><button class="mini" data-a="editRt" data-id="${x.id}" aria-label="Edit ${esc(x.name)}">${svg("settings",18)}</button><button class="chip" data-a="useRt" data-id="${x.id}">Use</button></div>`).join("")+`</div>`;
+ h+=`<button class="sec" data-a="newRt">${svg("plus",18)}New routine</button>`;
+ h+=`<h2>Workouts</h2><div class="box">`+S.workouts.map(w=>`<button class="li" data-a="editWk" data-id="${w.id}"><span class="t"><b>${esc(w.name)}</b><small>${w.ex.length} exercises, ${wkName(w)}</small></span>${svg("settings",18)}</button>`).join("")+`</div>`;
+ return h}
 
 function vProgress(){
  let h=`<div class="hd"><div><div class="date">How you’re improving</div><h1>Progress</h1></div></div>`;
@@ -337,6 +363,8 @@ function vProgress(){
  h+=`<h2>Exercise ranks</h2><div class="box">`+ranked.map(([id,s])=>`<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(s)} / 100</small></span>${rk(s)}</button>`).join("")+`</div>`;
  const wkV=[];for(let i=7;i>=0;i--){const e=ad(new Date(),-i*7),st=ad(e,-6);let v=0;S.sessions.forEach(ss=>{if(ss.date>=kf(st)&&ss.date<=kf(e))v+=sessVol(ss)});wkV.push({x:e.getTime(),y:v})}
  h+=`<h2>Weekly volume, all lifts</h2><div class="box">${chart(wkV,v=>{const d=toDisp(v);return d>=1000?Math.round(d/1000)+"k":Math.round(d)})}</div>`;
+ const rec=S.sessions.slice(-10).reverse();
+ h+=`<h2>History</h2><div class="box">`+rec.map(s=>`<button class="li" data-a="sess" data-id="${s.id}"><span class="t"><b>${esc(s.name)}</b><small>${pd(s.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}, ${dur(s.end-s.start)}</small></span><span class="lbl">${fmtV(sessVol(s))}</span></button>`).join("")+`</div>`;
  return h}
 
 function vBody(){
@@ -376,10 +404,15 @@ function vSheet(){const s=sheet;let b="";
  const head=t=>`<div class="grab"></div><div class="sh"><h3>${t}</h3><button class="x" data-a="close" aria-label="Close">${svg("close",16)}</button></div>`;
  if(s.kind==="wk"){const d=s.d;
   b=head(d.id?"Edit workout":"New workout")+`<label class="fl" for="wn">Name</label><input class="txt" id="wn" value="${esc(d.name)}" placeholder="e.g. Push day" maxlength="30" autocomplete="off">
-  <span class="fl">Days</span><div class="days">${ORDER.map(i=>`<button class="${d.days.includes(i)?"s":""}" data-a="wday" data-v="${i}" aria-label="${DS[i]}">${DL[i]}</button>`).join("")}</div>
   <span class="fl">Exercises</span><div class="box" style="padding:12px 14px">${d.ex.length?d.ex.map((id,i)=>`<div class="li" style="padding:8px 0"><span class="t"><b>${esc(exById(id).name)}</b><small>${exById(id).m.map(m=>MUS[m]).join(", ")}</small></span><button class="mini" data-a="wmv" data-v="${i}" data-dir="-1" ${i?"":"disabled"} aria-label="Move up">${svg("up",18)}</button><button class="mini" data-a="wmv" data-v="${i}" data-dir="1" ${i<d.ex.length-1?"":"disabled"} aria-label="Move down">${svg("down",18)}</button><button class="mini" data-a="wrm" data-v="${i}" aria-label="Remove">${svg("close",16)}</button></div>`).join(""):`<p style="margin:0">No exercises yet.</p>`}</div>
   <button class="sec" data-a="pick" data-v="wk">${svg("plus",18)}Add exercise</button>
   <div class="acts">${d.id?`<button class="sec danger" style="width:auto" data-a="delWk">${d.sure?"Confirm":"Delete"}</button>`:""}<button class="pri" data-a="saveWk">${d.id?"Save changes":"Create workout"}</button></div>`}
+ if(s.kind==="rt"){const d=s.d;
+  b=head(d.id?"Edit routine":"New routine")+`<label class="fl" for="rn">Name</label><input class="txt" id="rn" value="${esc(d.name)}" placeholder="e.g. Push pull legs" maxlength="30" autocomplete="off">
+  <span class="fl">Which workout on which day</span><div class="box" style="padding:12px 14px">${ORDER.map(i=>`<div class="li" style="padding:10px 0;align-items:flex-start"><span class="t" style="flex:0 0 40px;padding-top:7px"><b>${DS[i]}</b></span><div class="wrap">${[["","Rest"]].concat(S.workouts.map(w=>[w.id,esc(w.name)])).map(o=>`<button class="chip ${(d.days[i]||"")===o[0]?"s":""}" data-a="rday" data-v="${i}" data-id="${o[0]}">${o[1]}</button>`).join("")}</div></div>`).join("")}</div>
+  <div class="acts">${d.id&&S.routines.length>1?`<button class="sec danger" style="width:auto" data-a="delRt">${d.sure?"Confirm":"Delete"}</button>`:""}<button class="pri" data-a="saveRt">${d.id?"Save changes":"Create routine"}</button></div>`}
+ if(s.kind==="other"){const n=sched(new Date())[0];
+  b=head("Start a workout")+`<div class="box" style="margin-top:10px">`+S.workouts.filter(w=>!n||w.id!==n.id).map(w=>`<button class="li" data-a="start" data-id="${w.id}"><span class="t"><b>${esc(w.name)}</b><small>${w.ex.length} exercises</small></span>${svg("play",16)}</button>`).join("")+`<button class="li" data-a="start" data-id=""><span class="t"><b>Empty workout</b><small>Add exercises as you go</small></span>${svg("play",16)}</button></div>`}
  if(s.kind==="muscle"){const m=s.m,ms=muscleScores(),exs=loggedIds().filter(id=>exById(id).m.includes(m));
   b=head(MUS[m])+`<div class="box" style="margin-top:10px"><div class="exh"><div><div class="big">${ms[m]==null?"Unranked":tierOf(ms[m]).name}</div><div class="lbl">${ms[m]==null?"Log an exercise that works this muscle.":Math.round(ms[m])+" / 100, from your top exercises"}</div></div>${meter(ms[m])}</div></div>`+
   (exs.length?`<div class="box">`+exs.map(id=>[id,bestScore(id)]).sort((a,b)=>b[1]-a[1]).map(([id,sc])=>`<div class="li"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(sc)} / 100</small></span>${rk(sc)}</div>`).join("")+`</div>`:"")+
@@ -390,7 +423,7 @@ function vSheet(){const s=sheet;let b="";
   `<button class="sec danger" data-a="delSess" data-id="${ss.id}">${s.sure?"Tap again to delete":"Delete this workout"}</button>`}
  if(s.kind==="summary"){const r=s.r;
   b=head("Workout complete")+`<div class="sum" style="margin-top:10px"><div class="box"><div class="big">${dur(r.ms)}</div><div class="lbl">Time</div></div><div class="box"><div class="big">${fmtV(r.vol)}</div><div class="lbl">Lifted</div></div></div>
-  <div class="box"><div class="streak"><span class="big">${streakInfo().cur}</span><div class="sub"><b>Workout streak</b><span class="lbl">Keep following your routine.</span></div>${svg("flame",30)}</div></div>`+
+  <div class="box"><div class="streak"><span class="big">${streakInfo().cur}</span><div class="sub"><b>Workout streak</b><span class="lbl">Keep following your routine.</span></div>${flame(30)}</div></div>`+
   (r.ups.length?`<h2>Rank ups</h2><div class="box">${r.ups.map(u=>`<div class="li"><span class="t"><b>${esc(u.name)}</b><small>${u.from} → ${u.to}</small></span>${meter(u.sc)}</div>`).join("")}</div>`:"")+
   (r.prs.length?`<h2>New personal bests</h2><div class="box">${r.prs.map(p=>`<div class="li"><span class="t"><b>${esc(p)}</b></span>${svg("check",18)}</div>`).join("")}</div>`:"")+
   `<button class="pri" data-a="close">Done</button>`}
@@ -435,12 +468,19 @@ const A={
  tab(d){tab=d.v;note="";S._wipe=false;scrollTo(0,0);render()},
  newWk(){sheet={kind:"wk",anim:true,d:{name:"",days:[],ex:[]}};renderSheet()},
  editWk(d){const w=S.workouts.find(x=>x.id===d.id);sheet={kind:"wk",anim:true,d:{...w,days:[...w.days],ex:[...w.ex]}};renderSheet()},
- wday(d){const v=+d.v,a=sheet.d.days,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);renderSheet()},
+ newRt(){sheet={kind:"rt",anim:true,d:{name:"",days:{}}};renderSheet()},
+ editRt(d){const r=S.routines.find(x=>x.id===d.id);sheet={kind:"rt",anim:true,d:{...r,days:{...r.days}}};renderSheet()},
+ rday(d){if(d.id)sheet.d.days[d.v]=d.id;else delete sheet.d.days[d.v];renderSheet()},
+ saveRt(){const d=sheet.d,n=d.name.trim();if(!n){const f=document.getElementById("rn");f.focus();f.placeholder="Give the routine a name";return}
+  const v={name:n,days:d.days};if(d.id)Object.assign(S.routines.find(r=>r.id===d.id),v);else{const r={id:"r"+uid(),...v};S.routines.push(r);S.activeRoutine=r.id}syncDays();save();sheet=null;render()},
+ delRt(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}S.routines=S.routines.filter(r=>r.id!==sheet.d.id);if(!curR())S.activeRoutine=S.routines[0].id;syncDays();save();sheet=null;render()},
+ useRt(d){S.activeRoutine=d.id;syncDays();save();render()},
+ other(){sheet={kind:"other",anim:true};renderSheet()},
  wmv(d){const a=sheet.d.ex,i=+d.v,j=i+ +d.dir;[a[i],a[j]]=[a[j],a[i]];renderSheet()},
  wrm(d){sheet.d.ex.splice(+d.v,1);renderSheet()},
  saveWk(){const d=sheet.d,n=d.name.trim();if(!n){const f=document.getElementById("wn");f.focus();f.placeholder="Give the workout a name";return}
-  const v={name:n,days:d.days,ex:d.ex};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else S.workouts.push({id:"w"+uid(),...v});save();sheet=null;render()},
- delWk(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}S.workouts=S.workouts.filter(w=>w.id!==sheet.d.id);save();sheet=null;render()},
+  const v={name:n,ex:d.ex};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else{S.workouts.push({id:"w"+uid(),days:[],...v});if(!S.routines.length){const r={id:"r"+uid(),name:"My routine",days:{}};S.routines.push(r);S.activeRoutine=r.id}}save();sheet=null;render()},
+ delWk(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}const id=sheet.d.id;S.workouts=S.workouts.filter(w=>w.id!==id);S.routines.forEach(r=>{for(const k in r.days)if(r.days[k]===id)delete r.days[k]});syncDays();save();sheet=null;render()},
  close(){sheet=null;render()},
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
  pclose(){pick=null;renderPick()},
@@ -451,7 +491,7 @@ const A={
  cm(d){const a=pick.custom.m,i=a.indexOf(d.v);i<0?a.push(d.v):a.splice(i,1);renderPick()},
  csave(){const c=pick.custom,n=c.name.trim();if(!n){document.getElementById("cn").focus();return}if(!c.m.length){c.err=1;const el=document.querySelector(".msel");el&&(el.style.outline="2px solid #e5484d",el.style.borderRadius="12px");return}
   const e={id:"c"+uid(),name:n,m:c.m,t:c.t,e:c.t==="r"?30:1};S.custom.push(e);save();pick.custom=null;A.padd({v:e.id})},
- start(d){if(S.live){live=true;render();return}A.close&&(sheet=null);startLive(S.workouts.find(w=>w.id===d.id))},
+ start(d){sheet=null;if(S.live){live=true;render();return}startLive(S.workouts.find(w=>w.id===d.id))},
  resume(){live=true;scrollTo(0,0);render()},
  minimise(){live=false;render()},
  tick(d){const s=S.live.items[d.i].sets[d.j],ex=exById(S.live.items[d.i].ex),p=(lastSets(ex.id)||[])[d.j];
@@ -496,6 +536,7 @@ function alertSheet(msg){sheet={kind:"height",anim:true};const c=document.getEle
 
 function sampleData(){
  S.workouts=[{id:"wpush",name:"Push",days:[2],ex:["bench","ohp","incline","lateral","pushdown"]},{id:"wpull",name:"Pull",days:[3],ex:["deadlift","latpull","cablerow","facepull","dbcurl"]},{id:"wlegs",name:"Legs",days:[4],ex:["squat","rdl","legpress","legcurl","calf"]},{id:"wup",name:"Upper",days:[5],ex:["bench","row","dbpress","pullup","hammer"]}];
+ S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",days:{...S.routines[0].days}}];
  const start={bench:50,ohp:30,incline:16,lateral:7,pushdown:25,deadlift:80,latpull:45,cablerow:45,facepull:15,dbcurl:10,squat:60,rdl:55,legpress:110,legcurl:30,calf:60,row:45,dbpress:14,pullup:5,hammer:11};
  const t=new Date();S.created=kf(ad(t,-84));S.body={h:"180",w:[]};let rnd=1;const R=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
  for(let i=84;i>=1;i--){const d=ad(t,-i),k=kf(d);if(i%7===0)S.body.w.push({d:k,kg:Math.round((74+(84-i)/84*3+R()*.6)*10)/10});
@@ -508,6 +549,7 @@ function sampleData(){
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||t.disabled||!A[t.dataset.a])return;if(t.classList.contains("ov")&&e.target!==t)return;A[t.dataset.a](t.dataset)});
 document.addEventListener("input",e=>{const el=e.target;
  if(el.id==="wn"&&sheet)sheet.d.name=el.value;
+ else if(el.id==="rn"&&sheet)sheet.d.name=el.value;
  else if(el.id==="lname"&&S.live){S.live.name=el.value;saveSoon()}
  else if(el.id==="pq"&&pick){pick.q=el.value;document.getElementById("pl").innerHTML=pickList()}
  else if(el.id==="cn"&&pick&&pick.custom)pick.custom.name=el.value;
