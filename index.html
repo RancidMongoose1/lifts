@@ -181,13 +181,17 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .exb.anim{animation:fold .22s ease}
 @keyframes fold{from{opacity:0;transform:translateY(-6px)}}
 .sww{position:relative;overflow:hidden;border-radius:12px}
-.swc{position:relative;z-index:1;touch-action:pan-y;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.swc{position:relative;z-index:1;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .swc.drag{transition:none}
-.swbg{position:absolute;inset:0;display:none;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;padding:0 14px}
-.sww.r>.swbg{display:flex;background:var(--ink);color:var(--bg)}
-.sww.l>.swbg{display:flex;background:#e5484d;color:#fff;justify-content:flex-end}
+/* the coloured bar sits exactly behind the row's inputs */
+.swbg{position:absolute;inset:0;display:none;justify-content:space-between;border-radius:inherit;overflow:hidden}
+.sww.ss>.swbg{top:4px;bottom:4px;border-radius:12px}
+.sww.su>.swbg{top:3px;bottom:3px;border-radius:10px}
+.sww.r>.swbg{display:flex;background:var(--ink)}
+.sww.l>.swbg{display:flex;background:#e5484d;justify-content:flex-end}
 .sww.r>.swbg .dl,.sww.l>.swbg .ad{display:none}
-.swbg .rm{background:none;color:#fff;font-weight:600;font-size:15px;height:100%;padding:0 6px}
+.sb{width:88px;height:100%;font-size:14px;font-weight:600;flex:none}
+.sb.ad{color:var(--bg)}.sb.dl{color:#fff}
 .sg2{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;gap:8px;align-items:center;padding:4px 0;background:var(--sf)}
 .sg2 .n{color:var(--mut);font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .sg2.ok .cb{background:var(--ink);color:var(--bg);box-shadow:none}
@@ -568,18 +572,18 @@ function vSettings(){
 function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${L.rest?`<button class="rest" data-a="restOff" aria-label="Hide rest timer">Rest <span class="tm2" data-start="${L.rest}">${clock(Date.now()-L.rest)}</span></button>`:""}</span><button class="fin" data-a="finish">Finish</button></div>`;
  h+=`<input class="txt" id="lname" value="${esc(L.name)}" style="font-size:24px;font-weight:700;background:none;padding:6px 0 12px" aria-label="Workout name">`;
- if(!S.tips.swipe&&L.items.length)h+=`<div class="hint"><span>Swipe a set right to add a sub-set (a drop set or weight change), left to delete it. Swipe an exercise name right to add a set, left to remove the exercise.</span><button data-a="tipok">Got it</button></div>`;
+ if(!S.tips.swipe2&&L.items.length)h+=`<div class="hint"><span>Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe left, then tap Delete. Swipe an exercise name the same way to add a set or remove the exercise.</span><button data-a="tipok">Got it</button></div>`;
  L.items.forEach((it,i)=>{const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
-  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><span class="ad">+ Add set</span><span class="dl"><button class="rm swx" data-a="delEx" data-i="${i}">Remove</button></span></div><button class="exhd swc" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}"><span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets</small><small>${lastLine(ex)}</small></span>${end}</button></div>`;
+  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><button class="exhd swc" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}"><span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets</small><small>${lastLine(ex)}</small></span>${end}</button></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}">`;
-   if(!it.sets.length)h+=`<div class="nos">No sets. Swipe the name right to add one.</div>`;
+   if(!it.sets.length)h+=`<div class="nos">No sets. Swipe the name right, then tap + Set.</div>`;
    else h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr ${rp?"rp":""}" style="text-align:center;background:none;padding:0 8px">${rp?"":`<span>${U()}</span>`}<span>Reps</span></span><span></span></div>`;
    it.sets.forEach((s,j)=>{const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
     const inp=(x,k)=>(rp?"":`<input class="in" inputmode="decimal" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="w" value="${esc(x.w)}" aria-label="Weight set ${j+1}${k!=null?", sub-set "+(k+2):""}">`)+`<input class="in" inputmode="numeric" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="r" value="${esc(x.r)}" aria-label="Reps set ${j+1}${k!=null?", sub-set "+(k+2):""}">`;
-    const bg=`<div class="swbg"><span class="ad">+ Sub-set</span><span class="dl">Delete</span></div>`;
-    h+=`<div class="sww${nw&&it._new.k==null?" new":""}">${bg}<div class="swc sg2 ${s.done?"ok":""}" data-sw="set" data-i="${i}" data-j="${j}"><span class="n">${j+1}</span><div class="parts ${br?"br":""}"><div class="pr ${rp?"rp":""}">${inp(s)}</div>`+
-     sub.map((x,k)=>`<div class="sww${nw&&it._new.k===k?" new":""}">${bg.replace("Delete","Delete sub-set")}<div class="swc pr ${rp?"rp":""}" data-sw="sub" data-i="${i}" data-j="${j}" data-k="${k}">${inp(x,k)}</div></div>`).join("")+
+    const bg=`<div class="swbg"><button class="sb ad swx" data-a="addSeg" data-i="${i}" data-j="${j}">+ Sub-set</button><button class="sb dl swx" data-a="delSet" data-i="${i}" data-j="${j}">Delete</button></div>`;
+    h+=`<div class="sww ss${nw&&it._new.k==null?" new":""}">${bg}<div class="swc sg2 ${s.done?"ok":""}" data-sw="set" data-i="${i}" data-j="${j}"><span class="n">${j+1}</span><div class="parts ${br?"br":""}"><div class="pr ${rp?"rp":""}">${inp(s)}</div>`+
+     sub.map((x,k)=>`<div class="sww su${nw&&it._new.k===k?" new":""}"><div class="swbg"><button class="sb dl swx" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}">Delete</button></div><div class="swc pr ${rp?"rp":""}" data-sw="sub" data-i="${i}" data-j="${j}" data-k="${k}">${inp(x,k)}</div></div>`).join("")+
      `</div><button class="cb" data-a="tick" data-i="${i}" data-j="${j}" aria-label="Complete set ${j+1}">${svg("check",18)}</button></div></div>`});
    h+=`</div>`}
   h+=`</div>`;delete it._new});
@@ -642,7 +646,7 @@ function render(){const a=document.getElementById("app");
   a.innerHTML={today:vToday,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
   (S.live?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
- const c=document.getElementById("cal");if(c)c.scrollTop=calTop==null?c.scrollHeight:calTop;
+ swOpen=null;const c=document.getElementById("cal");if(c)c.scrollTop=calTop==null?c.scrollHeight:calTop;
  if(!live&&undo){undo=null;toast()}
  renderSheet();renderPick()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
@@ -695,11 +699,11 @@ const A={
   save();render()},
  exOpen(d){const it=S.live.items[d.i],o=!it.open;S.live.items.forEach(x=>x.open=false);it.open=o;animEx=o?+d.i:-1;save();render();animEx=-1},
  // Sub-sets: extra weight/rep parts of one set (drop sets, weight changes). k = insert after that sub-set.
- addSeg(d){const it=S.live.items[d.i],t=it.sets[+d.j];if(!t)return;t.d=t.d||[];const at=d.k!=null?+d.k+1:0,src=d.k!=null?t.d[+d.k]:t;
+ addSeg(d){const it=S.live.items[d.i],t=it.sets[+d.j];if(!t)return;t.d=t.d||[];const at=t.d.length,src=at?t.d[at-1]:t;
   t.d.splice(at,0,{w:exById(it.ex).t==="r"?"":src.w,r:""});it._new={j:+d.j,k:at};save();render();
   const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${d.j}"][data-k="${at}"][data-f="${exById(it.ex).t==="r"?"r":"w"}"]`);el&&el.focus()},
  delSeg(d){withUndo("Sub-set deleted",()=>S.live.items[d.i].sets[d.j].d.splice(+d.k,1))},
- tipok(){S.tips.swipe=true;save();render()},
+ tipok(){S.tips.swipe2=true;save();render()},
  noop(){},
  cal(){calOpen=!calOpen;calTop=null;render()},
  undo(){if(!undo)return;S.live=JSON.parse(undo.snap);undo=null;save();render();toast()},
@@ -741,27 +745,33 @@ function withUndo(msg,fn){const snap=JSON.stringify(S.live);fn();save();render()
 let toastT;function toast(){clearTimeout(toastT);const c=document.getElementById("ut");
  c.innerHTML=undo&&live?`<div class="toast" role="status"><span>${esc(undo.msg)}</span><button data-a="undo">Undo</button></div>`:"";
  if(undo)toastT=setTimeout(()=>{undo=null;toast()},5000)}
-// Swipe: right adds, left removes. Exercise headers reveal a Remove button instead of deleting at once.
-let sw=null,swOpen=null,noClick=0;const SWT=70,REV=96;
+// Swipe: drag a row sideways to uncover a button, then tap it. Right uncovers "add", left uncovers "delete".
+// Sideways drags win over scrolling as soon as the finger moves more sideways than up or down.
+// A sub-set row only deletes itself; dragging it right moves the whole set, so sub-sets are always added from the set.
+let sw=null,swOpen=null,noClick=0;const REV=88,SNAP=32;
 function swReset(el){if(!el)return;el.classList.remove("drag");el.style.transform="";const w=el.parentElement;setTimeout(()=>{if(!el.style.transform)w.classList.remove("l","r")},220)}
-document.addEventListener("pointerdown",e=>{
- if(swOpen&&!e.target.closest(".swx")){const o=swOpen;swOpen=null;swReset(o);if(o.contains(e.target)){noClick=Date.now();return}}
- const el=e.target.closest("[data-sw]");if(!el||e.button>0||!live)return;
- sw={el,x:e.clientX,y:e.clientY,v:0,on:false,id:e.pointerId}});
-document.addEventListener("pointermove",e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
- if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){sw=null;return}if(Math.abs(dx)<12)return;sw.on=true;sw.el.classList.add("drag");try{sw.el.setPointerCapture(e.pointerId)}catch(x){}
-  if(document.activeElement&&document.activeElement.blur&&sw.el.contains(document.activeElement))document.activeElement.blur()}
- let v=dx;const lim=sw.el.parentElement.offsetWidth*.6;if(Math.abs(v)>lim)v=Math.sign(v)*(lim+(Math.abs(v)-lim)/4);
- sw.v=v;sw.el.style.transform=`translateX(${v}px)`;const w=sw.el.parentElement;w.classList.toggle("r",v>0);w.classList.toggle("l",v<0);
- if(!sw.buzz&&Math.abs(v)>SWT){sw.buzz=1;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}else if(Math.abs(v)<SWT)sw.buzz=0});
-function swEnd(e){if(!sw||e.pointerId!==sw.id)return;const {el,v,on}=sw;sw=null;if(!on)return;noClick=Date.now();
- const d=el.dataset,k=d.sw;
- if(v>SWT){swReset(el);k==="ex"?A.addSet(d):A.addSeg(d);return}
- if(v<-SWT){if(k==="ex"){el.style.transform=`translateX(${-REV}px)`;el.classList.remove("drag");swOpen=el;return}
-  el.classList.remove("drag");el.style.transform="translateX(-110%)";setTimeout(()=>k==="set"?A.delSet(d):A.delSeg(d),160);return}
- swReset(el)}
-document.addEventListener("pointerup",swEnd);
-document.addEventListener("pointercancel",e=>{if(sw&&e.pointerId===sw.id){const el=sw.el;sw=null;swReset(el)}});
+function swDown(t,x,y,id){
+ if(swOpen&&!t.closest(".swx")){const o=swOpen;swOpen=null;swReset(o);if(o.contains(t)){noClick=Date.now();sw=null;return}}
+ const el=t.closest("[data-sw]");sw=el&&live?{el,x,y,v:0,on:false,id}:null}
+// Returns true while this gesture is a sideways drag (so scrolling must be blocked).
+function swMove(x,y){const dx=x-sw.x,dy=y-sw.y;
+ if(!sw.on){if(Math.abs(dx)<4&&Math.abs(dy)<4)return Math.abs(dx)>=Math.abs(dy)&&dx!==0;
+  if(Math.abs(dx)<Math.abs(dy)){sw=null;return false}
+  if(dx>0&&sw.el.dataset.sw==="sub")sw.el=sw.el.parentElement.closest("[data-sw]");
+  sw.on=true;sw.el.classList.add("drag");const a=document.activeElement;if(a&&a.blur&&sw.el.contains(a))a.blur()}
+ let v=dx;if(sw.el.dataset.sw==="sub"&&v>0)v=0;if(Math.abs(v)>REV)v=Math.sign(v)*(REV+(Math.abs(v)-REV)/3);
+ sw.v=v;sw.el.style.transform=`translateX(${v}px)`;const w=sw.el.parentElement;w.classList.toggle("r",v>0);w.classList.toggle("l",v<0);return true}
+function swEnd(){if(!sw)return;const {el,v,on}=sw;sw=null;if(!on)return;noClick=Date.now();
+ if(Math.abs(v)>SNAP){el.classList.remove("drag");el.style.transform=`translateX(${Math.sign(v)*REV}px)`;swOpen=el;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}
+ else swReset(el)}
+document.addEventListener("touchstart",e=>{if(e.touches.length>1){if(sw)swReset(sw.el);sw=null;return}const t=e.touches[0];swDown(e.target,t.clientX,t.clientY,"t")},{passive:true});
+document.addEventListener("touchmove",e=>{if(!sw||sw.id!=="t")return;const t=e.touches[0];if(swMove(t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("touchend",()=>{if(sw&&sw.id==="t")swEnd()});
+document.addEventListener("touchcancel",()=>{if(sw&&sw.id==="t"){const el=sw.el;sw=null;swReset(el)}});
+// Mouse (desktop): same gestures.
+document.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button>0)return;swDown(e.target,e.clientX,e.clientY,"m")});
+document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&sw&&sw.id==="m")swMove(e.clientX,e.clientY)});
+document.addEventListener("pointerup",e=>{if(e.pointerType==="mouse"&&sw&&sw.id==="m")swEnd()});
 document.addEventListener("click",e=>{if(Date.now()-noClick<400&&!e.target.closest(".swx")){e.stopPropagation();e.preventDefault()}},true);
 // Calendar keeps its scroll position across re-renders; it opens at this week (the bottom).
 document.addEventListener("scroll",e=>{if(e.target.id==="cal")calTop=e.target.scrollTop},true);
