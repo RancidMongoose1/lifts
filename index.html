@@ -205,6 +205,9 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .pr.rp{grid-template-columns:minmax(0,1fr)}
 .parts.br .pr{padding:3px 0}
 .new{animation:fold .22s ease}
+.addset{display:flex;align-items:center;gap:6px;padding:10px 0 2px 8px;font-size:14px;font-weight:600;color:var(--ink)}
+.fset{display:flex;align-items:center;gap:12px}.fset+.fset{margin-top:10px}
+.fset span{width:56px;font-size:14px;font-weight:600;flex:none}.fset .seg{flex:1}
 .hint{font-size:13px;color:var(--mut);padding:2px 4px 12px;display:flex;gap:10px;align-items:flex-start}
 .hint span{flex:1}.hint button{font-weight:600;color:var(--ink);font-size:13px;flex:none}
 .nos{font-size:13px;color:var(--mut);padding:6px 0 2px}
@@ -287,7 +290,7 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- const o={units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{}};
+ const o={fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{}};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
  if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
  if(o.routines.length&&!o.routines.some(r=>r.id===o.activeRoutine))o.activeRoutine=o.routines[0].id;
@@ -564,6 +567,7 @@ function vSettings(){
  const seg=(a,cur,opts)=>`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?"s":""}" data-a="${a}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
  return `<div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
  <h2>Units</h2><div class="box">${seg("units",S.units,[["kg","Kilograms"],["lb","Pounds"]])}</div>
+ <h2>New sets and sub-sets</h2><div class="box"><p>What a new set or sub-set starts with during a workout.</p><div class="fset"><span>Weight</span>${seg("fillw",S.fill.w?"c":"b",[["b","Leave blank"],["c","Copy previous"]])}</div><div class="fset"><span>Reps</span>${seg("fillr",S.fill.r?"c":"b",[["b","Leave blank"],["c","Copy previous"]])}</div></div>
  <h2>Rank standards</h2><div class="box"><p>Ranks compare your lifts to strength standards for your bodyweight.</p>${seg("std",S.std,[["m","Men"],["f","Women"]])}</div>
  <h2>Appearance</h2><div class="box">${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>
  <h2>Backup</h2><div class="box"><p>Your workouts never leave this device. Save a backup now and then (choose Save to Files).</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
@@ -572,20 +576,19 @@ function vSettings(){
 function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${L.rest?`<button class="rest" data-a="restOff" aria-label="Hide rest timer">Rest <span class="tm2" data-start="${L.rest}">${clock(Date.now()-L.rest)}</span></button>`:""}</span><button class="fin" data-a="finish">Finish</button></div>`;
  h+=`<input class="txt" id="lname" value="${esc(L.name)}" style="font-size:24px;font-weight:700;background:none;padding:6px 0 12px" aria-label="Workout name">`;
- if(!S.tips.swipe2&&L.items.length)h+=`<div class="hint"><span>Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe left, then tap Delete. Swipe an exercise name the same way to add a set or remove the exercise.</span><button data-a="tipok">Got it</button></div>`;
+ if(!S.tips.swipe3&&L.items.length)h+=`<div class="hint"><span>Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe left, then tap Delete. Swipe an exercise name left to remove it.</span><button data-a="tipok">Got it</button></div>`;
  L.items.forEach((it,i)=>{const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
   h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><button class="exhd swc" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}"><span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets</small><small>${lastLine(ex)}</small></span>${end}</button></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}">`;
-   if(!it.sets.length)h+=`<div class="nos">No sets. Swipe the name right, then tap + Set.</div>`;
-   else h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr ${rp?"rp":""}" style="text-align:center;background:none;padding:0 8px">${rp?"":`<span>${U()}</span>`}<span>Reps</span></span><span></span></div>`;
+   if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr ${rp?"rp":""}" style="text-align:center;background:none;padding:0 8px">${rp?"":`<span>${U()}</span>`}<span>Reps</span></span><span></span></div>`;
    it.sets.forEach((s,j)=>{const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
     const inp=(x,k)=>(rp?"":`<input class="in" inputmode="decimal" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="w" value="${esc(x.w)}" aria-label="Weight set ${j+1}${k!=null?", sub-set "+(k+2):""}">`)+`<input class="in" inputmode="numeric" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="r" value="${esc(x.r)}" aria-label="Reps set ${j+1}${k!=null?", sub-set "+(k+2):""}">`;
     const bg=`<div class="swbg"><button class="sb ad swx" data-a="addSeg" data-i="${i}" data-j="${j}">+ Sub-set</button><button class="sb dl swx" data-a="delSet" data-i="${i}" data-j="${j}">Delete</button></div>`;
     h+=`<div class="sww ss${nw&&it._new.k==null?" new":""}">${bg}<div class="swc sg2 ${s.done?"ok":""}" data-sw="set" data-i="${i}" data-j="${j}"><span class="n">${j+1}</span><div class="parts ${br?"br":""}"><div class="pr ${rp?"rp":""}">${inp(s)}</div>`+
      sub.map((x,k)=>`<div class="sww su${nw&&it._new.k===k?" new":""}"><div class="swbg"><button class="sb dl swx" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}">Delete</button></div><div class="swc pr ${rp?"rp":""}" data-sw="sub" data-i="${i}" data-j="${j}" data-k="${k}">${inp(x,k)}</div></div>`).join("")+
      `</div><button class="cb" data-a="tick" data-i="${i}" data-j="${j}" aria-label="Complete set ${j+1}">${svg("check",18)}</button></div></div>`});
-   h+=`</div>`}
+   h+=`<button class="addset" data-a="addSet" data-i="${i}">${svg("plus",16)}Add set</button></div>`}
   h+=`</div>`;delete it._new});
  h+=`<button class="sec" data-a="pick" data-v="live">${svg("plus",18)}Add exercise</button><div style="height:12px"></div><button class="sec danger" data-a="discard">${S._disc?"Tap again to discard":"Discard workout"}</button>`;
  return h}
@@ -700,15 +703,15 @@ const A={
  exOpen(d){const it=S.live.items[d.i],o=!it.open;S.live.items.forEach(x=>x.open=false);it.open=o;animEx=o?+d.i:-1;save();render();animEx=-1},
  // Sub-sets: extra weight/rep parts of one set (drop sets, weight changes). k = insert after that sub-set.
  addSeg(d){const it=S.live.items[d.i],t=it.sets[+d.j];if(!t)return;t.d=t.d||[];const at=t.d.length,src=at?t.d[at-1]:t;
-  t.d.splice(at,0,{w:exById(it.ex).t==="r"?"":src.w,r:""});it._new={j:+d.j,k:at};save();render();
+  t.d.splice(at,0,{w:S.fill.w&&exById(it.ex).t!=="r"?src.w:"",r:S.fill.r?src.r:""});it._new={j:+d.j,k:at};save();render();
   const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${d.j}"][data-k="${at}"][data-f="${exById(it.ex).t==="r"?"r":"w"}"]`);el&&el.focus()},
  delSeg(d){withUndo("Sub-set deleted",()=>S.live.items[d.i].sets[d.j].d.splice(+d.k,1))},
- tipok(){S.tips.swipe2=true;save();render()},
+ tipok(){S.tips.swipe3=true;save();render()},
  noop(){},
  cal(){calOpen=!calOpen;calTop=null;render()},
  undo(){if(!undo)return;S.live=JSON.parse(undo.snap);undo=null;save();render();toast()},
  restOff(){S.live.rest=null;save();render()},
- addSet(d){const it=S.live.items[d.i],st=it.sets,l=st[st.length-1];st.push({w:l?l.w:"",r:l?l.r:"",done:false,d:[]});if(!it.open){S.live.items.forEach(x=>x.open=false);it.open=true;animEx=+d.i}it._new={j:st.length-1};save();render();animEx=-1},
+ addSet(d){const it=S.live.items[d.i],st=it.sets,l=st[st.length-1];st.push({w:S.fill.w&&l?l.w:"",r:S.fill.r&&l?l.r:"",done:false,d:[]});if(!it.open){S.live.items.forEach(x=>x.open=false);it.open=true;animEx=+d.i}it._new={j:st.length-1};save();render();animEx=-1},
  delSet(d){withUndo("Set "+(+d.j+1)+" deleted",()=>S.live.items[d.i].sets.splice(+d.j,1))},
  delEx(d){const n=exById(S.live.items[d.i].ex).name;withUndo(n+" removed",()=>S.live.items.splice(+d.i,1))},
  discard(){if(!S._disc){S._disc=true;render();setTimeout(()=>{S._disc=false},4000);return}S._disc=false;S.live=null;live=false;save();render()},
@@ -733,7 +736,7 @@ const A={
  logW(){const v=num(document.getElementById("bw").value);if(!(v>20&&v<700)){document.getElementById("bw").focus();return}const w=S.body.w.filter(x=>x.d!==todayK);w.push({d:todayK,kg:toKg(v)});w.sort((a,b)=>a.d<b.d?-1:1);S.body.w=w;save();render()},
  delW(d){S.body.w=S.body.w.filter(x=>x.d!==d.v);save();render()},
  saveH(){const v=num(document.getElementById("bh").value);if(!(v>80&&v<260)){document.getElementById("bh").focus();return}S.body.h=String(Math.round(v));save();sheet=null;render()},
- units(d){S.units=d.v;save();render()},std(d){S.std=d.v;save();render()},theme(d){S.theme=d.v;save();applyTheme();render()},
+ units(d){S.units=d.v;save();render()},fillw(d){S.fill.w=d.v==="c";save();render()},fillr(d){S.fill.r=d.v==="c";save();render()},std(d){S.std=d.v;save();render()},theme(d){S.theme=d.v;save();applyTheme();render()},
  exp(){const name="lifts-backup-"+todayK+".json",txt=JSON.stringify(S);
   try{const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Lifts backup"}).then(()=>{note="Backup shared. Choose Save to Files to keep it.";render()}).catch(()=>{});return}}catch(e){}
   try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);note="Backup saved to your downloads."}catch(e){note="Couldn't save the backup on this device."}render()},
@@ -772,7 +775,7 @@ document.addEventListener("touchcancel",()=>{if(sw&&sw.id==="t"){const el=sw.el;
 document.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button>0)return;swDown(e.target,e.clientX,e.clientY,"m")});
 document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&sw&&sw.id==="m")swMove(e.clientX,e.clientY)});
 document.addEventListener("pointerup",e=>{if(e.pointerType==="mouse"&&sw&&sw.id==="m")swEnd()});
-document.addEventListener("click",e=>{if(Date.now()-noClick<400&&!e.target.closest(".swx")){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener("click",e=>{if(e.target.closest(".swx")){noClick=0;return}if(Date.now()-noClick<400){e.stopPropagation();e.preventDefault()}},true);
 // Calendar keeps its scroll position across re-renders; it opens at this week (the bottom).
 document.addEventListener("scroll",e=>{if(e.target.id==="cal")calTop=e.target.scrollTop},true);
 function alertSheet(msg){sheet={kind:"height",anim:true};const c=document.getElementById("sh");c.innerHTML=`<div class="ov" data-a="close"><div class="sheet up" role="dialog"><div class="grab"></div><div class="sh"><h3>Nothing to save yet</h3><button class="x" data-a="close" aria-label="Close">${svg("close",16)}</button></div><p class="lbl" style="margin:4px 0 20px">${msg}</p><button class="pri" data-a="close">OK</button></div></div>`}
