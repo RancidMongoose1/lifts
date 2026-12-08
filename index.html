@@ -69,6 +69,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .cd.fut{opacity:.35}
 .cd .mo{font-size:10px;font-weight:700;color:var(--ink)}
 .cd.on .mo{color:var(--bg)}
+.cd.on.strk{color:#fff}.cd.on.strk::before{background:#e5484d}.cd.on.strk .mo{color:#fff}.cd.tdy.on.strk span{box-shadow:0 0 0 2px #fff}
 .streak .sub{flex:1}
 .streak .sub b{display:block;font-size:16px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);margin:16px -6px 0}
@@ -78,6 +79,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .d i{width:7px;height:7px;border-radius:50%}
 .d i.sch{box-shadow:inset 0 0 0 1.5px var(--mut)}
 .d i.full{background:#e5484d;box-shadow:none}
+.d i.old{background:var(--ink);box-shadow:none}
 .d i.miss{width:9px;height:2px;margin:2.5px 0;border-radius:1px;background:var(--mut)}
 /* lists */
 .li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
@@ -398,7 +400,7 @@ html{touch-action:manipulation}
 .mc.pw .mw{color:var(--ink)}
 .sheet .calb{background:var(--sf)}
 .tgin{width:48px;height:36px;border:0;border-radius:10px;background:var(--sf);text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);padding:0}
-.gear{width:40px;height:40px;border-radius:50%;background:var(--sf);color:var(--ink);display:grid;place-items:center;flex:none}
+.gear{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 h1.greet{font-size:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -540,10 +542,10 @@ const didOn=k=>S.sessions.some(s=>s.date===k);
 function streakInfo(){let cur=0,best=0,run=0;const start=S.sessions.length?S.sessions.map(s=>s.date).sort()[0]:todayK;
  let d=pd(start<S.created?start:S.created);let g=0,broken=false;const days=[];
  while(kf(d)<=todayK&&g++<2000){days.push(kf(d));d=ad(d,1)}
- days.forEach(k=>{const dd=pd(k),sc=sched(dd).length,did=didOn(k);
-  if(did){run++;if(run>best)best=run}
-  else if(sc&&k!==todayK){run=0}});
- cur=run;return {cur,best}}
+ let from=null;days.forEach(k=>{const dd=pd(k),sc=sched(dd).length,did=didOn(k);
+  if(did){if(!run)from=k;run++;if(run>best)best=run}
+  else if(sc&&k!==todayK){run=0;from=null}});
+ cur=run;return {cur,best,from:run?from:null}}
 
 /* ---------- chart ---------- */
 function chart(pts,fmt){
@@ -652,7 +654,7 @@ const flame=s=>`<span style="color:#e5484d;display:flex">${svg("flame",s)}</span
 function vToday(){
  const t=new Date(),si=streakInfo(),todayW=sched(t),doneToday=S.sessions.filter(s=>s.date===todayK);
  let wk="";for(let i=-3;i<=3;i++){const d=ad(t,i),k=kf(d),sc=sched(d).length,did=didOn(k);
-  const cls=did?"full":sc&&k<todayK?"miss":sc?"sch":"";
+  const cls=did?(si.from&&k>=si.from?"full":"old"):sc&&k<todayK?"miss":sc?"sch":"";
   wk+=`<div class="d ${k===todayK?"tdy":""}">${DL[d.getDay()]}<b>${d.getDate()}</b><i class="${cls}"></i></div>`}
  let h=`<div class="hd"><div><div class="date">${t.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1 class="greet">${greet()}</h1></div><button class="gear" data-a="tab" data-v="settings" aria-label="Settings">${svg("settings",20)}</button></div>`;
  h+=`<div class="box stk ${calOpen?"open":""}" data-a="cal" role="button" aria-expanded="${calOpen}" aria-label="Workout streak ${si.cur}. ${calOpen?"Hide":"Show"} calendar"><div class="streak"><span class="num"><span class="big">${si.cur}</span>${flame(30)}</span><div class="sub"><b>Workout streak</b><span class="lbl">Best ${si.best}</span></div><span class="chev">${svg("down",22)}</span></div>${calOpen?calendar():`<div class="week">${wk}</div>`}</div>`;
@@ -669,12 +671,12 @@ function greet(){const h=new Date().getHours(),p=h>=5&&h<12?"morning":h<17&&h>=1
 function card(w,other){const n=w.ex.length,dl=dayLabel(curR(),new Date());return `<div class="box wk"><h3>${esc(w.name)}</h3><span class="lbl">${dl?dl+", ":""}${n?n+(n===1?" exercise":" exercises"):"No exercises yet"}</span><button class="pri" style="margin-top:14px" data-a="start" data-id="${w.id}">${svg("play",16)}Start workout</button>${other?`<button class="sec" style="margin-top:10px" data-a="other">Start a different workout</button>`:""}</div>`}
 // Streak calendar: every week from the first workout (or the day the app was set up) to this week, Monday first.
 // Each worked-out day is a filled circle.
-function calendar(){const t=new Date(),did=new Set(S.sessions.map(s=>s.date)),dates=[...did].sort();
+function calendar(){const t=new Date(),did=new Set(S.sessions.map(s=>s.date)),dates=[...did].sort(),sf=streakInfo().from;
  let st=pd(dates[0]&&dates[0]<S.created?dates[0]:S.created);const min=ad(t,-7*12);if(st>min)st=min;
  st=ad(st,-((st.getDay()+6)%7));const end=ad(t,6-((t.getDay()+6)%7));let h="",d=st,g=0;
  while(d<=end&&g++<400){h+=`<div class="cw">`;for(let c=0;c<7;c++){const k=kf(d),on=did.has(k),p=c>0&&did.has(kf(ad(d,-1))),nx=c<6&&did.has(kf(ad(d,1)));
    const lab=d.getDate()===1?`<span class="mo">${d.toLocaleDateString(undefined,{month:"short"})}</span>`:d.getDate();
-   h+=`<div class="cd${on?" on":""}${k===todayK?" tdy":""}${k>todayK?" fut":""}" aria-label="${d.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}${on?", worked out":""}"><span>${lab}</span></div>`;d=ad(d,1)}
+   h+=`<div class="cd${on?" on":""}${on&&sf&&k>=sf?" strk":""}${k===todayK?" tdy":""}${k>todayK?" fut":""}" aria-label="${d.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}${on?", worked out":""}"><span>${lab}</span></div>`;d=ad(d,1)}
   h+=`</div>`}
  return `<div class="calh">${["M","T","W","T","F","S","S"].map(x=>`<span>${x}</span>`).join("")}</div><div class="cal" id="cal" data-a="noop">${h}</div>`}
 
@@ -709,6 +711,7 @@ function vRoutine(){
   if(o)h+=`<div class="det">${rRows(r,true)}<div class="btns"><button class="sec" data-a="editRt" data-id="${r.id}">${svg("settings",18)}Edit routine</button></div></div>`}
  else h+=`<div class="box"><p>No active routine yet.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
  h+=vPlan();
+ if(!sr.length)h+=`<div class="sech"><h2>Saved routines</h2><span>0</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">Routines you aren’t using right now are kept here. Make one to switch between plans, like a deload week.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
  if(sr.length){h+=secH("sr","Saved routines",sr.length);if(S.ui.sr){h+=`<div class="car" data-car="sr">${sr.slice(0,CAR).map(x=>rCard(x,"sr:"+x.id)).join("")}</div>`;const x=sr.find(y=>wsel==="sr:"+y.id);
   if(x)h+=`<div class="det fl2">${rRows(x,false)}<div class="btns"><button class="sec" data-a="editRt" data-id="${x.id}">${svg("settings",18)}Edit</button><button class="pri" data-a="useRt" data-id="${x.id}">Make active</button></div></div>`;
   if(sr.length>1)h+=`<button class="see" data-a="all" data-v="r">See all ${sr.length} routines</button>`}}
