@@ -282,6 +282,68 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .msel .s{background:var(--ink);color:var(--bg)}
 .note{font-size:13px;color:var(--mut);margin-top:10px;min-height:1em}
 .sample{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0}
+/* workouts tab: active and saved sections, snapping cards, details */
+.sech{display:flex;justify-content:space-between;align-items:center;width:100%;margin:26px 0 10px;text-align:left;gap:10px}
+.sech h2{margin:0}
+.sech>span{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.sech.cl{background:var(--sf);border-radius:16px;padding:14px 16px;margin:12px 0 0}
+.sech.cl h2{color:var(--ink);font-size:15px}
+.chv{display:flex;color:var(--mut);transition:transform .2s ease}
+.sech.op .chv,.acard.sel .chv{transform:rotate(180deg)}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px 12px;padding:0 20px 2px;scroll-padding:0 20px;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.sech.cl+.car{margin-top:10px}
+.rc{flex:0 0 74%;scroll-snap-align:start;background:var(--sf);border-radius:20px;padding:14px 16px;text-align:left}
+.wc{flex:0 0 42%;scroll-snap-align:start;background:var(--sf);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.rc b,.wc b,.acard b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc b,.acard b{font-size:17px}.wc b{font-size:16px}
+.rc small,.wc small,.acard small{display:block;color:var(--mut);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc.sel,.wc.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.strip{display:flex;gap:4px;margin-top:12px}
+.strip i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.strip i.on{background:var(--ink)}
+.acard{width:100%;background:var(--sf);border-radius:20px;padding:14px 16px;text-align:left;display:block;margin-bottom:12px}
+.acard.sel{box-shadow:inset 0 0 0 2px var(--ink);border-radius:20px 20px 0 0;margin-bottom:0}
+.det{background:var(--sf);border-radius:0 0 20px 20px;padding:4px 16px 16px;margin:0 0 12px;box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink),inset 0 -2px 0 var(--ink)}
+.det.fl2{border-radius:20px;box-shadow:none;padding:14px 16px 16px;animation:fold .22s ease}
+.det .li{padding:9px 0}
+.det .li:first-child{padding-top:9px}
+.det .li .t small{font-size:15px;color:var(--ink)}
+.det .li .t small.r{color:var(--mut)}
+.det .btns{margin-top:14px}
+.det .sec{background:var(--bg)}
+.det .pri,.det .sec{padding:12px 16px}
+.dh{font-size:13px;color:var(--mut);margin:2px 0 2px}
+.wkh{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.02em;padding:12px 0 2px}
+.tdy2{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ink);color:var(--bg);flex:none}
+.see{display:block;margin:0 auto 4px;font-size:13px;font-weight:600;color:var(--mut);padding:6px 10px}
+.pop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);right:20px;z-index:25;background:var(--bg);border-radius:18px;padding:6px;min-width:230px;box-shadow:0 10px 40px rgba(0,0,0,.18),0 0 0 1px var(--line);animation:fold .16s ease}
+.pop button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;font-weight:600;text-align:left}
+.pop button small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.pop button+button{border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+.scr{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:24}
+#app{position:relative}
+/* routine editor */
+.stp{display:flex;align-items:center;justify-content:space-between;background:var(--sf);border-radius:12px;padding:6px 6px 6px 14px}
+.stp b{font-size:17px;font-variant-numeric:tabular-nums}
+.stp .bt{display:flex;gap:6px}
+.stp .ib{width:40px;height:40px;border-radius:10px;background:var(--bg)}
+.stp .ib:disabled{opacity:.3}
+input.txt[type=date]{-webkit-appearance:none;appearance:none;min-height:50px;text-align:left;font-weight:600;font-size:16px}
+.drow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.drow:last-child{border-bottom:0}
+.drow .dlb{flex:0 0 52px;font-weight:600;font-size:15px}
+.drow .sc{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.drow .sc::-webkit-scrollbar{display:none}
+.drow .chip{background:var(--bg);padding:7px 12px}
+.drow .chip.s{background:var(--ink);color:var(--bg)}
+.drow .wrap{gap:6px}
+.drow .ex{width:28px;height:28px;display:grid;place-items:center;color:var(--mut);flex:none}
+.drow.open{align-items:flex-start}
+.drow.open .dlb{padding-top:6px}
+.drow.open .ex{transform:rotate(180deg)}
+.seg button:disabled{opacity:.35}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -330,16 +392,23 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{}};
+ const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw)}};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
  if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
+ o.routines.forEach(r=>rNorm(r,o.created));
  if(o.routines.length&&!o.routines.some(r=>r.id===o.activeRoutine))o.activeRoutine=o.routines[0].id;
  o.custom.forEach(c=>{if(!c.mt)c.mt=guessMt(c.m||[])});
  // The log remembers which days were planned when, so changing routine later doesn't rewrite past streaks.
- if(!o.routineLog.length&&o.routines.length)o.routineLog=[{from:"0000-00-00",days:{...o.routines.find(r=>r.id===o.activeRoutine).days}}];
+ if(!o.routineLog.length&&o.routines.length)o.routineLog=[{from:"0000-00-00",...logOf(o.routines.find(r=>r.id===o.activeRoutine))}];
  return o}
-// A routine maps weekday (0 = Sunday) to a workout id; missing days are rest days.
-function routineFromDays(ws){const days={};ws.forEach(w=>(w.days||[]).forEach(d=>{if(!days[d])days[d]=w.id}));return {id:"r"+uid(),name:"My routine",days}}
+// A routine maps a slot to a workout id; missing slots are rest days.
+// len: 1 to 28 days. mode "week": slots are weekdays (0 = Sunday); at 14 days, week B adds 7 (week A is the week holding start).
+// mode "cycle": slot = days since start, modulo len (Day 1 = slot 0). Only 7 and 14 day routines can be "week".
+function routineFromDays(ws){const days={};ws.forEach(w=>(w.days||[]).forEach(d=>{if(!days[d])days[d]=w.id}));return mkRoutine("My routine",days)}
+function mkRoutine(name,days){return {id:"r"+uid(),name,days:days||{},len:7,mode:"week",start:kf(new Date()),used:Date.now()}}
+function rNorm(r,since){r.days=r.days&&typeof r.days==="object"?r.days:{};r.len=Number.isInteger(r.len)&&r.len>=1&&r.len<=28?r.len:7;
+ r.mode=r.mode==="cycle"||(r.len!==7&&r.len!==14)?"cycle":"week";if(!r.start)r.start=since||kf(new Date());return r}
+function logOf(r){return {days:{...r.days},len:r.len||7,mode:r.mode||"week",start:r.start}}
 let saveT;function save(){clearTimeout(saveT);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,400)}
 function kf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -381,13 +450,31 @@ function overall(){const ms=Object.values(muscleScores()).filter(v=>v!=null);ret
 
 /* ---------- schedule + streak ---------- */
 const curR=()=>S.routines.find(r=>r.id===S.activeRoutine)||null;
-function sched(d){const k=kf(d);let days=(curR()||{days:{}}).days;
- if(k<todayK&&S.routineLog.length){let e=S.routineLog[0];for(const x of S.routineLog)if(x.from<=k)e=x;days=e.days}
- const id=days[d.getDay()],w=id&&S.workouts.find(x=>x.id===id);return w?[w]:[]}
+const dBetween=(a,b)=>Math.round((pd(kf(b))-pd(kf(a)))/864e5);
+const monday=d=>ad(pd(kf(d)),-((d.getDay()+6)%7));
+// Which slot of routine r falls on date d. Old log entries have no mode or len: they are plain weeks.
+function slotOf(r,d){const len=r.len||7;
+ if((r.mode||"week")==="week"){if(len===14){const w=Math.floor(dBetween(monday(pd(r.start||kf(d))),monday(d))/7);return (((w%2)+2)%2)*7+d.getDay()}return d.getDay()}
+ const n=dBetween(pd(r.start),d);return ((n%len)+len)%len}
+// The routine's days in display order: Mon to Sun (twice for 14 days, as week A and B), or Day 1 to Day len.
+function slots(r){if(r.mode==="week")return (r.len===14?[0,1]:[0]).flatMap(w=>ORDER.map(d=>({k:w*7+d,l:DS[d],g:r.len===14?(w?"Week B":"Week A"):""})));
+ return Array.from({length:r.len},(_,i)=>({k:i,l:"Day "+(i+1),g:""}))}
+const wOf=id=>id?S.workouts.find(x=>x.id===id):null;
+// Switching repeat mode keeps every workout on the same dates.
+function toCycle(x){const t=new Date();let m=monday(t);if(x.len===14&&slotOf(x,t)>=7)m=ad(m,-7);
+ const nd={};slots(x).forEach((s,i)=>{if(x.days[s.k])nd[i]=x.days[s.k]});x.mode="cycle";x.start=Object.keys(nd).length?kf(m):todayK;x.days=nd}
+function toWeek(x){const st=pd(x.start),nd={};
+ for(let i=0;i<x.len;i++){const d=ad(st,i),w=x.len===14?(Math.floor(dBetween(monday(st),monday(d))/7)%2):0;if(x.days[i])nd[w*7+d.getDay()]=x.days[i]}
+ x.days=nd;x.mode="week"}
+// "Day 4 of 10" for cycles, "Week B" for two-week routines.
+function dayLabel(r,d){if(!r)return "";if(r.mode==="cycle")return "Day "+(slotOf(r,d)+1)+" of "+r.len;if(r.len===14)return slotOf(r,d)>=7?"Week B":"Week A";return ""}
+function sched(d){const k=kf(d);let r=curR()||{days:{}};
+ if(k<todayK&&S.routineLog.length){let e=S.routineLog[0];for(const x of S.routineLog)if(x.from<=k)e=x;r=e}
+ const w=wOf(r.days[slotOf(r,d)]);return w?[w]:[]}
 // Keep each workout's old days field in step with the active routine, so an older build still shows the same week.
 // Also logs the plan from today on, for streaks.
-function syncDays(){const r=curR();S.workouts.forEach(w=>w.days=r?ORDER.filter(d=>r.days[d]===w.id):[]);
- S.routineLog=S.routineLog.filter(x=>x.from!==todayK);S.routineLog.push({from:todayK,days:r?{...r.days}:{}})}
+function syncDays(){const r=curR();S.workouts.forEach(w=>w.days=r&&r.mode==="week"?ORDER.filter(d=>r.days[d]===w.id):[]);
+ S.routineLog=S.routineLog.filter(x=>x.from!==todayK);S.routineLog.push({from:todayK,...(r?logOf(r):{days:{}})})}
 const didOn=k=>S.sessions.some(s=>s.date===k);
 function streakInfo(){let cur=0,best=0,run=0;const start=S.sessions.length?S.sessions.map(s=>s.date).sort()[0]:todayK;
  let d=pd(start<S.created?start:S.created);let g=0,broken=false;const days=[];
@@ -495,7 +582,7 @@ const pv=(ex,s)=>!s?"–":ex.t==="r"?[s,...(s.d||[])].map(x=>x.r).join(" → ")+
 function sessVol(ss){let v=0;ss.items.forEach(it=>segs(it.sets).forEach(s=>v+=(s.w||0)*s.r));return v}
 function wkDays(w){const r=curR();return r?ORDER.filter(d=>r.days[d]===w.id):[]}
 function wkName(w){const ds=wkDays(w);return ds.length?ds.map(d=>DS[d]).join(", "):"not in your routine"}
-function nextUp(){const t=new Date();for(let i=1;i<=7;i++){const d=ad(t,i),w=sched(d)[0];if(w)return {w,d:i===1?"tomorrow":"on "+d.toLocaleDateString(undefined,{weekday:"long"})}}return null}
+function nextUp(){const t=new Date();for(let i=1;i<=28;i++){const d=ad(t,i),w=sched(d)[0];if(w)return {w,d:i===1?"tomorrow":"on "+d.toLocaleDateString(undefined,i<7?{weekday:"long"}:{weekday:"short",day:"numeric",month:"short"})}}return null}
 
 /* ---------- views ---------- */
 const flame=s=>`<span style="color:#e5484d;display:flex">${svg("flame",s)}</span>`;
@@ -511,10 +598,10 @@ function vToday(){
  const left=todayW.filter(w=>!doneToday.some(s=>s.wid===w.id));
  if(left.length)h+=`<h2>Today’s workout</h2>`+left.map((w,n)=>card(w,n===left.length-1)).join("");
  else if(!doneToday.length){const n=nextUp();
-  h+=`<div class="box"><b style="display:block;font-size:17px">Rest day</b><p style="margin:4px 0 14px;color:var(--mut)">${n?`Next up: ${esc(n.w.name)} ${n.d}.`:`Your routine has no workout days yet. Set them in Workouts.`}</p><button class="sec" data-a="other">Start a workout anyway</button></div>`}
+  h+=`<div class="box"><b style="display:block;font-size:17px">Rest day</b><p style="margin:4px 0 14px;color:var(--mut)">${dayLabel(curR(),t)?dayLabel(curR(),t)+". ":""}${n?`Next up: ${esc(n.w.name)} ${n.d}.`:`Your routine has no workout days yet. Set them in Workouts.`}</p><button class="sec" data-a="other">Start a workout anyway</button></div>`}
  else h+=`<button class="sec" data-a="other">Start a workout anyway</button>`;
  return h}
-function card(w,other){const n=w.ex.length;return `<div class="box wk"><h3>${esc(w.name)}</h3><span class="lbl">${n?n+(n===1?" exercise":" exercises"):"No exercises yet"}</span><button class="pri" style="margin-top:14px" data-a="start" data-id="${w.id}">${svg("play",16)}Start workout</button>${other?`<button class="sec" style="margin-top:10px" data-a="other">Start a different workout</button>`:""}</div>`}
+function card(w,other){const n=w.ex.length,dl=dayLabel(curR(),new Date());return `<div class="box wk"><h3>${esc(w.name)}</h3><span class="lbl">${dl?dl+", ":""}${n?n+(n===1?" exercise":" exercises"):"No exercises yet"}</span><button class="pri" style="margin-top:14px" data-a="start" data-id="${w.id}">${svg("play",16)}Start workout</button>${other?`<button class="sec" style="margin-top:10px" data-a="other">Start a different workout</button>`:""}</div>`}
 // Streak calendar: every week from the first workout (or the day the app was set up) to this week, Monday first.
 // Each worked-out day is a filled circle.
 function calendar(){const t=new Date(),did=new Set(S.sessions.map(s=>s.date)),dates=[...did].sort();
@@ -526,17 +613,51 @@ function calendar(){const t=new Date(),did=new Set(S.sessions.map(s=>s.date)),da
   h+=`</div>`}
  return `<div class="calh">${["M","T","W","T","F","S","S"].map(x=>`<span>${x}</span>`).join("")}</div><div class="cal" id="cal" data-a="noop">${h}</div>`}
 
+// Workouts tab: the active routine and the workouts it uses on top, saved ones in collapsible sections below.
+// One card is open at a time (wsel: "ar", "aw:id", "sr:id" or "sw:id"). Carousels show the 10 most recent; "See all" lists everything.
+let wsel=null,menu=false;const CAR=10;
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+function andList(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+function rSum(r){const n=new Set(Object.values(r.days).filter(wOf)).size;return `${r.mode==="cycle"?"Cycle":"By weekday"}, ${plural(r.len,"day")}, ${plural(n,"workout")}`}
+const strip=r=>`<div class="strip" aria-hidden="true">${slots(r).map(x=>`<i class="${wOf(r.days[x.k])?"on":""}"></i>`).join("")}</div>`;
+function rRows(r,act){const t=act?slotOf(r,new Date()):-1;let h="",g="";
+ slots(r).forEach(x=>{if(x.g&&x.g!==g){g=x.g;h+=`<div class="wkh">${x.g.toUpperCase()}</div>`}const w=wOf(r.days[x.k]);
+  h+=`<div class="li"><span class="t" style="flex:0 0 62px"><b>${x.l}</b></span><span class="t"><small class="${w?"":"r"}">${w?esc(w.name):"Rest"}</small></span>${x.k===t?`<span class="tdy2">Today</span>`:""}</div>`});return h}
+function usedOn(w,r){return r?slots(r).filter(x=>r.days[x.k]===w.id).map(x=>x.l+(x.g?" "+x.g.slice(-1):"")):[]}
+function activeWks(){const r=curR(),a=[];if(r)slots(r).forEach(x=>{const w=wOf(r.days[x.k]);if(w&&!a.includes(w))a.push(w)});return a}
+const lastUse=w=>{let t=0;S.sessions.forEach(s=>{if(s.wid===w.id&&s.start>t)t=s.start});return t};
+function savedWks(){const a=activeWks();return S.workouts.map((w,i)=>[w,i]).filter(x=>!a.includes(x[0])).sort((x,y)=>lastUse(y[0])-lastUse(x[0])||y[1]-x[1]).map(x=>x[0])}
+function savedRts(){return S.routines.map((r,i)=>[r,i]).filter(x=>x[0].id!==S.activeRoutine).sort((x,y)=>(y[0].used||0)-(x[0].used||0)||y[1]-x[1]).map(x=>x[0])}
+function wkDet(w,act){const u=usedOn(w,curR());
+ return `<div class="det fl2"><div class="dh">${act?andList(u)+" in this routine":"Not in your active routine"}</div>${w.ex.length?w.ex.map(id=>{const p=lastSets(id);return `<div class="li"><span class="t"><small>${esc(exById(id).name)}</small></span><span class="lbl">${plural(p?p.length:3,"set")}</span></div>`}).join(""):`<p class="lbl" style="margin:10px 0 0">No exercises yet.</p>`}
+ <div class="btns"><button class="sec" data-a="editWk" data-id="${w.id}">${svg("settings",18)}Edit</button>${S.live?"":`<button class="pri" data-a="start" data-id="${w.id}">${svg("play",16)}Start</button>`}</div></div>`}
+const wCard=(w,k)=>`<button class="wc ${wsel===k?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${wsel===k}"><b>${esc(w.name)}</b><small>${plural(w.ex.length,"exercise")}</small></button>`;
+const rCard=(r,k)=>`<button class="rc ${wsel===k?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${wsel===k}"><b>${esc(r.name)}</b><small>${rSum(r)}</small>${strip(r)}</button>`;
+const secH=(k,t,n)=>`<button class="sech cl ${S.ui[k]?"op":""}" data-a="sec" data-v="${k}" aria-expanded="${S.ui[k]}"><h2>${t}</h2><span>${n}<span class="chv">${svg("down",16)}</span></span></button>`;
 function vWorkouts(){
- let h=`<div class="hd"><div><div class="date">Set up your training</div><h1>Workouts</h1></div><button class="add" data-a="newWk" aria-label="New workout">${svg("plus")}</button></div>`;
+ let h=`<div class="hd"><div><div class="date">Set up your training</div><h1>Workouts</h1></div><button class="add" data-a="plus" aria-label="New routine or workout" aria-expanded="${menu}">${svg("plus")}</button></div>`;
+ if(menu)h+=`<div class="scr" data-a="menuX"></div><div class="pop" role="menu"><button data-a="newRt" role="menuitem">${svg("cal",20)}<span>New routine<small>Plan which workout on which day</small></span></button><button data-a="newWk" role="menuitem">${svg("dumb",20)}<span>New workout<small>A list of exercises</small></span></button></div>`;
  if(!S.workouts.length)return h+`<div class="empty"><b>No workouts yet</b><p>A workout is a list of exercises, like “Push”. Your routine says which day you do it.</p><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button></div>`;
- const r=curR();
- let wkg="";for(const d of ORDER){const w=r&&S.workouts.find(x=>x.id===r.days[d]);wkg+=`<div class="li"><span class="t" style="flex:0 0 44px"><b>${DS[d]}</b></span><span class="t"><small style="color:${w?"var(--ink)":"var(--mut)"}">${w?esc(w.name):"Rest"}</small></span></div>`}
- h+=`<h2>Routine</h2><div class="box"><div class="exh"><b>${r?esc(r.name):"No routine"}</b>${r?`<button class="mini" data-a="editRt" data-id="${r.id}" aria-label="Edit routine">${svg("settings",18)}</button>`:""}</div>${r?wkg:""}</div>`;
- const others=S.routines.filter(x=>!r||x.id!==r.id);
- if(others.length)h+=`<div class="box">`+others.map(x=>`<div class="li"><span class="t"><b>${esc(x.name)}</b><small>${ORDER.filter(d=>x.days[d]).length} workout days a week</small></span><button class="mini" data-a="editRt" data-id="${x.id}" aria-label="Edit ${esc(x.name)}">${svg("settings",18)}</button><button class="chip" data-a="useRt" data-id="${x.id}">Use</button></div>`).join("")+`</div>`;
- h+=`<button class="sec" data-a="newRt">${svg("plus",18)}New routine</button>`;
- h+=`<h2>Workouts</h2><div class="box">`+S.workouts.map(w=>`<button class="li" data-a="editWk" data-id="${w.id}"><span class="t"><b>${esc(w.name)}</b><small>${w.ex.length} exercises, ${wkName(w)}</small></span>${svg("settings",18)}</button>`).join("")+`</div>`;
+ const r=curR(),aw=activeWks(),sr=savedRts(),sw=savedWks();
+ h+=`<div class="sech"><h2>Active routine</h2></div>`;
+ if(r){const o=wsel==="ar";h+=`<button class="acard ${o?"sel":""}" data-a="csel" data-v="ar" aria-expanded="${o}"><div class="top2"><b>${esc(r.name)}</b><span class="chv">${svg("down",18)}</span></div><small>${rSum(r)}</small>${strip(r)}</button>`;
+  if(o)h+=`<div class="det">${rRows(r,true)}<div class="btns"><button class="sec" data-a="editRt" data-id="${r.id}">${svg("settings",18)}Edit routine</button></div></div>`}
+ else h+=`<div class="box"><p>No active routine yet.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
+ h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
+ if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true)}
+ else h+=`<div class="box"><p style="margin:0">Your routine has no workout days yet. Open it above to pick some.</p></div>`;
+ if(sr.length){h+=secH("sr","Saved routines",sr.length);if(S.ui.sr){h+=`<div class="car" data-car="sr">${sr.slice(0,CAR).map(x=>rCard(x,"sr:"+x.id)).join("")}</div>`;const x=sr.find(y=>wsel==="sr:"+y.id);
+  if(x)h+=`<div class="det fl2">${rRows(x,false)}<div class="btns"><button class="sec" data-a="editRt" data-id="${x.id}">${svg("settings",18)}Edit</button><button class="pri" data-a="useRt" data-id="${x.id}">Make active</button></div></div>`;
+  if(sr.length>1)h+=`<button class="see" data-a="all" data-v="r">See all ${sr.length} routines</button>`}}
+ if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
+  if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
  return h}
+// "See all" sheet: search plus Recent or A to Z.
+function allList(){const s=sheet,q=s.q.trim().toLowerCase(),az=(a,b)=>a.name.localeCompare(b.name);
+ if(s.t==="r"){let a=[curR()].filter(Boolean).concat(savedRts()).filter(r=>!q||r.name.toLowerCase().includes(q));if(s.sort==="az")a.sort(az);
+  return a.length?`<div class="box">${a.map(r=>`<div class="li"><span class="t"><b>${esc(r.name)}</b><small>${rSum(r)}</small></span>${r.id===S.activeRoutine?`<span class="tdy2">Active</span>`:`<button class="chip" data-a="useRt" data-id="${r.id}">Make active</button>`}<button class="mini" data-a="editRt" data-id="${r.id}" aria-label="Edit ${esc(r.name)}">${svg("settings",18)}</button></div>`).join("")}</div>`:`<p class="lbl" style="text-align:center;padding:20px">No match.</p>`}
+ const act=activeWks();let a=act.concat(savedWks()).filter(w=>!q||w.name.toLowerCase().includes(q));if(s.sort==="az")a.sort(az);
+ return a.length?`<div class="box">${a.map(w=>`<div class="li"><span class="t"><b>${esc(w.name)}</b><small>${plural(w.ex.length,"exercise")}${act.includes(w)?", in your active routine":""}</small></span><button class="mini" data-a="editWk" data-id="${w.id}" aria-label="Edit ${esc(w.name)}">${svg("settings",18)}</button>${S.live?"":`<button class="mini" data-a="start" data-id="${w.id}" aria-label="Start ${esc(w.name)}">${svg("play",16)}</button>`}</div>`).join("")}</div>`:`<p class="lbl" style="text-align:center;padding:20px">No match.</p>`}
 
 /* ---------- stats ---------- */
 // Per session: best set (est. 1-rep max, or reps), heaviest, volume.
@@ -649,11 +770,22 @@ function vSheet(){const s=sheet;let b="";
   b=head(d.id?"Edit workout":"New workout")+`<label class="fl" for="wn">Name</label><input class="txt" id="wn" value="${esc(d.name)}" placeholder="e.g. Push day" maxlength="30" autocomplete="off">
   <span class="fl">Exercises</span><div class="box" style="padding:12px 14px">${d.ex.length?d.ex.map((id,i)=>`<div class="li" style="padding:8px 0"><span class="t"><b>${esc(exById(id).name)}</b><small>${exById(id).m.map(m=>MUS[m]).join(", ")}</small></span><button class="mini" data-a="wmv" data-v="${i}" data-dir="-1" ${i?"":"disabled"} aria-label="Move up">${svg("up",18)}</button><button class="mini" data-a="wmv" data-v="${i}" data-dir="1" ${i<d.ex.length-1?"":"disabled"} aria-label="Move down">${svg("down",18)}</button><button class="mini" data-a="wrm" data-v="${i}" aria-label="Remove">${svg("close",16)}</button></div>`).join(""):`<p style="margin:0">No exercises yet.</p>`}</div>
   <button class="sec" data-a="pick" data-v="wk">${svg("plus",18)}Add exercise</button>
-  <div class="acts">${d.id?`<button class="sec danger" style="width:auto" data-a="delWk">${d.sure?"Confirm":"Delete"}</button>`:""}<button class="pri" data-a="saveWk">${d.id?"Save changes":"Create workout"}</button></div>`}
- if(s.kind==="rt"){const d=s.d;
+  ${d.sure?(u=>u.length?`<p class="note">Used in ${andList(u.map(r=>esc(r.name)))}. Those days become rest days.</p>`:"")(S.routines.filter(r=>Object.values(r.days).includes(d.id))):""}<div class="acts">${d.id?`<button class="sec danger" style="width:auto" data-a="delWk">${d.sure?"Confirm":"Delete"}</button>`:""}<button class="pri" data-a="saveWk">${d.id?"Save changes":"Create workout"}</button></div>`}
+ if(s.kind==="rt"){const d=s.d,cyc=d.mode==="cycle",wk=d.len===7||d.len===14,t=new Date();
+  const chips=k=>[["","Rest"]].concat(S.workouts.map(w=>[w.id,esc(w.name)])).map(o=>`<button class="chip ${(d.days[k]||"")===o[0]?"s":""}" data-a="rday" data-v="${k}" data-id="${o[0]}">${o[1]}</button>`).join("");
+  let rows="",g="";slots(d).forEach(x=>{if(x.g&&x.g!==g){g=x.g;rows+=`<div class="wkh">${x.g.toUpperCase()}</div>`}
+   const op=d.open===x.k;rows+=`<div class="drow ${op?"open":""}"><span class="dlb">${x.l}</span><div class="${op?"wrap":"sc"}" data-slot="${x.k}">${chips(x.k)}</div><button class="ex" data-a="rexp" data-v="${x.k}" aria-label="${op?"Show fewer workouts":"Show all workouts"}" aria-expanded="${op}">${svg("down",18)}</button></div>`});
+  const ab=!cyc&&d.len===14?(slotOf(d,t)>=7?"B":"A"):"";
   b=head(d.id?"Edit routine":"New routine")+`<label class="fl" for="rn">Name</label><input class="txt" id="rn" value="${esc(d.name)}" placeholder="e.g. Push pull legs" maxlength="30" autocomplete="off">
-  <span class="fl">Which workout on which day</span><div class="box" style="padding:12px 14px">${ORDER.map(i=>`<div class="li" style="padding:10px 0;align-items:flex-start"><span class="t" style="flex:0 0 40px;padding-top:7px"><b>${DS[i]}</b></span><div class="wrap">${[["","Rest"]].concat(S.workouts.map(w=>[w.id,esc(w.name)])).map(o=>`<button class="chip ${(d.days[i]||"")===o[0]?"s":""}" data-a="rday" data-v="${i}" data-id="${o[0]}">${o[1]}</button>`).join("")}</div></div>`).join("")}</div>
+  <span class="fl">Length</span><div class="stp"><b>${plural(d.len,"day")}</b><div class="bt"><button class="ib" data-a="rlen" data-v="-1" ${d.len<=1?"disabled":""} aria-label="One day shorter">${svg("minus",18)}</button><button class="ib" data-a="rlen" data-v="1" ${d.len>=28?"disabled":""} aria-label="One day longer">${svg("plus",18)}</button></div></div>
+  <span class="fl">Repeats</span><div class="seg on-bg"><button class="${cyc?"":"s"}" data-a="rmode" data-v="week" ${wk?"":"disabled"}>By weekday</button><button class="${cyc?"s":""}" data-a="rmode" data-v="cycle">As a cycle</button></div>
+  <div class="note">${cyc?(wk?"Day 1, Day 2 and so on, repeating from the start date.":"By weekday needs 7 or 14 days."):d.len===14?"14 days alternates week A and week B.":"The same workouts every week."}</div>`+
+  (cyc?`<label class="fl" for="rs">Day 1 starts</label><input class="txt" type="date" id="rs" value="${d.start}"><div class="note">Today is Day ${slotOf(d,t)+1}.</div>`:"")+
+  (ab?`<span class="fl">This week is</span><div class="seg on-bg"><button class="${ab==="A"?"s":""}" data-a="rwk" data-v="A">Week A</button><button class="${ab==="B"?"s":""}" data-a="rwk" data-v="B">Week B</button></div>`:"")+
+  `<span class="fl">Which workout on which day</span>${S.workouts.length?`<div class="box" style="padding:4px 12px 4px 14px">${rows}</div>`:`<p class="lbl">Create a workout first, then pick its days here.</p>`}
   <div class="acts">${d.id&&S.routines.length>1?`<button class="sec danger" style="width:auto" data-a="delRt">${d.sure?"Confirm":"Delete"}</button>`:""}<button class="pri" data-a="saveRt">${d.id?"Save changes":"Create routine"}</button></div>`}
+ if(s.kind==="all"){b=head(s.t==="r"?"All routines":"All workouts")+`<div style="position:relative;margin:8px 0 10px"><span style="position:absolute;left:12px;top:13px;color:var(--mut)">${svg("search",20)}</span><input class="txt" id="aq" placeholder="Search" value="${esc(s.q)}" style="padding-left:42px" autocomplete="off"></div>
+  <div class="seg on-bg" style="margin-bottom:12px"><button class="${s.sort==="recent"?"s":""}" data-a="asort" data-v="recent">Recent</button><button class="${s.sort==="az"?"s":""}" data-a="asort" data-v="az">A to Z</button></div><div id="al">${allList()}</div>`}
  if(s.kind==="other"){const n=sched(new Date())[0];
   b=head("Start a workout")+`<div class="box" style="margin-top:10px">`+S.workouts.filter(w=>!n||w.id!==n.id).map(w=>`<button class="li" data-a="start" data-id="${w.id}"><span class="t"><b>${esc(w.name)}</b><small>${w.ex.length} exercises</small></span>${svg("play",16)}</button>`).join("")+`<button class="li" data-a="start" data-id=""><span class="t"><b>Empty workout</b><small>Add exercises as you go</small></span>${svg("play",16)}</button></div>`}
  if(s.kind==="muscle"){const m=s.m,ms=muscleScores(),exs=loggedIds().filter(id=>exById(id).m.includes(m));
@@ -695,17 +827,21 @@ function pickList(){const q=pick.q.trim().toLowerCase(),have=pick.target==="wk"?
  return list.map(e=>`<button class="li" data-a="padd" data-v="${e.id}" ${have.includes(e.id)?"disabled style='opacity:.4'":""}><span class="t"><b>${esc(e.name)}</b><small>${e.m.map(m=>MUS[m]).join(", ")}${e.t==="r"?", reps only":""}</small></span>${have.includes(e.id)?svg("check",18):svg("plus",18)}</button>`).join("")}
 
 /* ---------- render ---------- */
-function render(){const a=document.getElementById("app");
+function render(){const a=document.getElementById("app"),csl={};a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
  if(live&&S.live){a.innerHTML=vLive()}
  else{const T=[["today","Today","cal"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"],["settings","Settings","settings"]];
   a.innerHTML={today:vToday,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
   (S.live?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
+ a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;const c=document.getElementById("cal");if(c)c.scrollTop=calTop==null?c.scrollHeight:calTop;
  if(!live&&undo){undo=null;toast()}
  renderSheet();renderPick()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
-function renderSheet(){keep("sh",c=>{c.innerHTML=sheet?vSheet():""});if(sheet)sheet.anim=false;document.body.style.overflow=sheet||pick?"hidden":""}
+function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
+ keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
+ document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>{if(sl[c.dataset.slot]!=null){c.scrollLeft=sl[c.dataset.slot];return}const x=c.querySelector(".chip.s");if(!x)return;
+  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});if(sheet)sheet.anim=false;document.body.style.overflow=sheet||pick?"hidden":""}
 function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});if(pick)pick.anim=false;document.body.style.overflow=sheet||pick?"hidden":""}
 // Rest timer: counts down from S.restLen after each ticked set. When it ends: sound, buzz, and a card that any tap clears (it also clears itself).
 function restLeft(){const L=S.live;return L&&L.rest&&S.restLen?L.rest+S.restLen*1000-Date.now():0}
@@ -723,21 +859,38 @@ function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id);
  S.live={wid:w?w.id:"",name:w?w.name:"Workout",start:Date.now(),items};save();live=true;scrollTo(0,0);render()}
 function num(v){const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN}
 const A={
- tab(d){tab=d.v;note="";S._wipe=false;scrollTo(0,0);render()},
- newWk(){sheet={kind:"wk",anim:true,d:{name:"",days:[],ex:[]}};renderSheet()},
+ tab(d){tab=d.v;menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
+ newWk(){menu=false;sheet={kind:"wk",anim:true,d:{name:"",days:[],ex:[]}};render()},
+ plus(){menu=!menu;render()},
+ menuX(){menu=false;render()},
+ csel(d){wsel=wsel===d.v?null:d.v;render()},
+ sec(d){S.ui[d.v]=!S.ui[d.v];if(!S.ui[d.v]&&wsel&&wsel.startsWith(d.v+":"))wsel=null;save();render()},
+ all(d){sheet={kind:"all",anim:true,t:d.v,q:"",sort:"recent"};renderSheet()},
+ asort(d){sheet.sort=d.v;renderSheet()},
  editWk(d){const w=S.workouts.find(x=>x.id===d.id);sheet={kind:"wk",anim:true,d:{...w,days:[...w.days],ex:[...w.ex]}};renderSheet()},
- newRt(){sheet={kind:"rt",anim:true,d:{name:"",days:{}}};renderSheet()},
- editRt(d){const r=S.routines.find(x=>x.id===d.id);sheet={kind:"rt",anim:true,d:{...r,days:{...r.days}}};renderSheet()},
- rday(d){if(d.id)sheet.d.days[d.v]=d.id;else delete sheet.d.days[d.v];renderSheet()},
+ newRt(){menu=false;sheet={kind:"rt",anim:true,d:{name:"",days:{},len:7,mode:"week",start:todayK,open:-1}};render()},
+ editRt(d){const r=S.routines.find(x=>x.id===d.id);sheet={kind:"rt",anim:true,d:{...r,days:{...r.days},open:-1}};renderSheet()},
+ rday(d){if(d.id)sheet.d.days[d.v]=d.id;else delete sheet.d.days[d.v];sheet.d.open=-1;renderSheet()},
+ rexp(d){const k=+d.v;sheet.d.open=sheet.d.open===k?-1:k;renderSheet()},
+ rlen(d){const x=sheet.d,n=Math.max(1,Math.min(28,x.len+ +d.v));if(n===x.len)return;
+  if(x.mode==="week"&&n!==7&&n!==14)toCycle(x);
+  x.len=n;if(x.mode==="cycle")for(const k in x.days)if(+k>=n)delete x.days[k];x.open=-1;renderSheet()},
+ rmode(d){const x=sheet.d;if(d.v===x.mode)return;if(d.v==="cycle")toCycle(x);else if(x.len===7||x.len===14)toWeek(x);x.open=-1;renderSheet()},
+ rwk(d){const t=new Date();sheet.d.start=kf(d.v==="A"?monday(t):ad(monday(t),-7));renderSheet()},
  saveRt(){const d=sheet.d,n=d.name.trim();if(!n){const f=document.getElementById("rn");f.focus();f.placeholder="Give the routine a name";return}
-  const v={name:n,days:d.days};if(d.id)Object.assign(S.routines.find(r=>r.id===d.id),v);else{const r={id:"r"+uid(),...v};S.routines.push(r);S.activeRoutine=r.id}syncDays();save();sheet=null;render()},
+  const ok=new Set(slots(d).map(x=>String(x.k))),days={};for(const k in d.days)if(ok.has(String(k))&&wOf(d.days[k]))days[k]=d.days[k];
+  const v={name:n,days,len:d.len,mode:d.mode,start:d.start||todayK};
+  if(d.id){const r=S.routines.find(r=>r.id===d.id);Object.assign(r,v);if(r.id===S.activeRoutine)wsel="ar"}
+  else{const r={...mkRoutine(n),...v};S.routines.push(r);if(!curR()){S.activeRoutine=r.id;wsel="ar"}else{S.ui.sr=true;wsel="sr:"+r.id}}
+  syncDays();save();sheet=null;render()},
  delRt(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}S.routines=S.routines.filter(r=>r.id!==sheet.d.id);if(!curR())S.activeRoutine=S.routines[0].id;syncDays();save();sheet=null;render()},
- useRt(d){S.activeRoutine=d.id;syncDays();save();render()},
+ // Making a routine active starts a cycle at Day 1 today.
+ useRt(d){const r=S.routines.find(x=>x.id===d.id);if(!r)return;if(r.mode==="cycle")r.start=todayK;r.used=Date.now();S.activeRoutine=r.id;wsel="ar";syncDays();save();sheet=null;render();scrollTo(0,0)},
  other(){sheet={kind:"other",anim:true};renderSheet()},
  wmv(d){const a=sheet.d.ex,i=+d.v,j=i+ +d.dir;[a[i],a[j]]=[a[j],a[i]];renderSheet()},
  wrm(d){sheet.d.ex.splice(+d.v,1);renderSheet()},
  saveWk(){const d=sheet.d,n=d.name.trim();if(!n){const f=document.getElementById("wn");f.focus();f.placeholder="Give the workout a name";return}
-  const v={name:n,ex:d.ex};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else{S.workouts.push({id:"w"+uid(),days:[],...v});if(!S.routines.length){const r={id:"r"+uid(),name:"My routine",days:{}};S.routines.push(r);S.activeRoutine=r.id}}save();sheet=null;render()},
+  const v={name:n,ex:d.ex};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else{const w={id:"w"+uid(),days:[],...v};S.workouts.push(w);S.ui.sw=true;wsel="sw:"+w.id;if(!S.routines.length){const r=mkRoutine("My routine");S.routines.push(r);S.activeRoutine=r.id}}save();sheet=null;render()},
  delWk(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}const id=sheet.d.id;S.workouts=S.workouts.filter(w=>w.id!==id);S.routines.forEach(r=>{for(const k in r.days)if(r.days[k]===id)delete r.days[k]});syncDays();save();sheet=null;render()},
  close(){sheet=null;render()},
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
@@ -868,7 +1021,7 @@ function alertSheet(msg){sheet={kind:"height",anim:true};const c=document.getEle
 
 function sampleData(){
  S.workouts=[{id:"wpush",name:"Push",days:[2],ex:["bench","ohp","incline","lateral","pushdown"]},{id:"wpull",name:"Pull",days:[3],ex:["deadlift","latpull","cablerow","facepull","dbcurl"]},{id:"wlegs",name:"Legs",days:[4],ex:["squat","rdl","legpress","legcurl","calf"]},{id:"wup",name:"Upper",days:[5],ex:["bench","row","dbpress","pullup","hammer"]}];
- S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",days:{...S.routines[0].days}}];
+ S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",...logOf(S.routines[0])}];
  const start={bench:50,ohp:30,incline:16,lateral:7,pushdown:25,deadlift:80,latpull:45,cablerow:45,facepull:15,dbcurl:10,squat:60,rdl:55,legpress:110,legcurl:30,calf:60,row:45,dbpress:14,pullup:5,hammer:11};
  const t=new Date();S.created=kf(ad(t,-84));S.body={h:"180",w:[]};let rnd=1;const R=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
  for(let i=84;i>=1;i--){const d=ad(t,-i),k=kf(d);if(i%7===0)S.body.w.push({d:k,kg:Math.round((74+(84-i)/84*3+R()*.6)*10)/10});
@@ -879,9 +1032,11 @@ function sampleData(){
   S.sessions.push({id:"s"+i,date:k,wid:w.id,name:w.name,start:st.getTime(),end:st.getTime()+(48+R()*20)*6e4,items})}}
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||t.disabled||!A[t.dataset.a])return;if(t.classList.contains("ov")&&e.target!==t)return;A[t.dataset.a](t.dataset)});
+document.addEventListener("change",e=>{const el=e.target;if(el.id==="rs"&&sheet&&sheet.kind==="rt"&&el.value){sheet.d.start=el.value;renderSheet()}});
 document.addEventListener("input",e=>{const el=e.target;
  if(el.id==="wn"&&sheet)sheet.d.name=el.value;
  else if(el.id==="rn"&&sheet)sheet.d.name=el.value;
+ else if(el.id==="aq"&&sheet){sheet.q=el.value;document.getElementById("al").innerHTML=allList()}
  else if(el.id==="lname"&&S.live){S.live.name=el.value;saveSoon()}
  else if(el.id==="pq"&&pick){pick.q=el.value;document.getElementById("pl").innerHTML=pickList()}
  else if(el.id==="cn"&&pick&&pick.custom)pick.custom.name=el.value;
