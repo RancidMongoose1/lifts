@@ -505,6 +505,16 @@ html{touch-action:manipulation}
 .gear{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 h1.greet{font-size:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lcar{align-items:flex-start;margin-bottom:12px}
+.lc{flex:0 0 88%;scroll-snap-align:start;background:var(--sf);border-radius:20px;padding:14px 16px 10px}
+.lc h3{margin:0 0 4px;font-size:15px}
+.hpan{position:fixed;left:0;right:0;max-width:480px;margin:0 auto;z-index:4;height:var(--pk,300px);background:var(--sf);border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line),0 -10px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;transition:height .24s cubic-bezier(.2,.8,.2,1),transform .18s ease}
+.hpan.full{height:var(--fl,80vh)}
+.hpan.up{animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.hpg{display:block;width:100%;padding:8px 0 4px;flex:none;touch-action:none}.hpg i{display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.hph{display:flex;align-items:center;gap:8px;padding:0 16px 6px;flex:none;touch-action:none}.hph b{font-size:16px;flex:1}.hph .x{background:var(--bg)}
+.hpc{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.hpc .hs{background:var(--bg);margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -957,12 +967,45 @@ const wCell=w=>w==null?"BW":r1(toDisp(w)).toLocaleString();
 // Workout summary: a table of exercise, sets, average reps and average weight. Tap the heading for the full workout.
 function sessBlock(s,showDate){const d=pd(s.date);return `<div class="hs"><button class="hsh" data-a="sess" data-id="${s.id}"><b>${esc(s.name)}</b><span class="lbl">${showDate?d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+", ":""}${dur(s.end-s.start)}, ${fmtV(sessVol(s))}</span>${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button>
  <table class="tb"><thead><tr><th>Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${s.items.map(it=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);return `<tr><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`}).join("")}</tbody></table></div>`}
-function histBelow(){if(S.ui.cals){if(!hsel)return `<p class="lbl" style="padding:0 4px 8px">Tap a day to see what you lifted.</p>`;const ss=S.sessions.filter(s=>s.date===hsel),d=pd(hsel);
-  return `<div class="det fl2"><div class="dt"><b>${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b>${hsel===todayK?`<span class="tdy2">Today</span>`:""}</div>${ss.length?ss.map(s=>sessBlock(s,false)).join(""):`<p class="lbl" style="margin:6px 0 0">No workout this day.</p>`}</div>`}
+function histBelow(){if(S.ui.cals)return hsel?"":`<p class="lbl" style="padding:0 4px 8px">Tap a day to see what you lifted.</p>`;
  const m=monday(new Date()),a=kf(m),b=kf(ad(m,6)),ss=S.sessions.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>x.start-y.start);
  if(!ss.length)return `<p class="lbl" style="padding:0 4px 8px">No workouts this week yet.</p>`;
  const sets=ss.reduce((n,x)=>n+x.items.reduce((a,it)=>a+it.sets.length,0),0);
  return `<div class="wsum"><span><b>${ss.length}</b>${ss.length===1?"workout":"workouts"}</span><span><b>${sets}</b>sets</span><span><b>${fmtV(ss.reduce((v,x)=>v+sessVol(x),0))}</b>lifted</span></div>`+ss.map(s=>sessBlock(s,true)).join("")}
+// Open history calendar: the chosen day's workouts sit in a panel above the tab bar, so the calendar stays in view.
+// It opens part way (the space under the calendar); swipe or tap the handle up for all of it, down to shrink, down again to close.
+let hp={full:false,k:null};
+function hPanel(){if(!S.ui.cals||!hsel)return "";const ss=S.sessions.filter(s=>s.date===hsel),d=pd(hsel);
+ return `<div class="hpan${hp.full?" full":""}${hp.k?"":" up"}" id="hpan" role="region" aria-label="Workout details"><button class="hpg" data-a="hpt" aria-label="${hp.full?"Show less":"Show more"}"><i></i></button>
+ <div class="hph"><b>${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b>${hsel===todayK?`<span class="tdy2">Today</span>`:""}<button class="x" data-a="hday" data-v="${hsel}" aria-label="Close the details">${svg("close",16)}</button></div>
+ <div class="hpc" id="hpc">${ss.length?ss.map(s=>sessBlock(s,false)).join(""):`<p class="lbl" style="margin:6px 0 0">No workout this day.</p>`}</div></div>`}
+function hpLayout(){const a=document.getElementById("app"),p=document.getElementById("hpan");a.style.paddingBottom="";
+ if(!p){hp.k=null;return}
+ const lb=document.querySelector(".livebar"),tb=document.querySelector(".tabs"),bot=innerHeight-(lb||tb).getBoundingClientRect().top+(lb?8:0);
+ const cb=document.querySelector('.calb[data-k="s"]'),c2=cb&&cb.querySelector(".cal2"),hd=cb&&cb.previousElementSibling;if(!c2)return;
+ const head=cb.getBoundingClientRect().top-hd.getBoundingClientRect().top,rest=cb.offsetHeight-c2.offsetHeight,top=8+head;
+ c2.style.maxHeight=Math.max(150,Math.min(330,innerHeight-bot-240-top-12-rest))+"px";
+ const peek=Math.max(220,innerHeight-bot-top-cb.offsetHeight-12),full=innerHeight-bot-Math.max(48,top);
+ p.style.bottom="0";p.style.paddingBottom=bot+"px";p.style.setProperty("--pk",peek+bot+"px");p.style.setProperty("--fl",full+bot+"px");a.style.paddingBottom=(peek+bot+24)+"px";
+ const sel=c2.querySelector(".mc.sel");if(sel){const y=sel.offsetTop,h=sel.offsetHeight;if(y+h>c2.scrollTop+c2.clientHeight-4)c2.scrollTop=y+h-c2.clientHeight+8;else if(y<c2.scrollTop)c2.scrollTop=y-8}
+ if(!hp.k){const y=hd.getBoundingClientRect().top+scrollY-8;scrollTo({top:y,behavior:"smooth"})}
+ hp.k=hsel}
+addEventListener("resize",()=>{if(document.getElementById("hpan"))hpLayout()});
+// Drag the panel: from the handle or header any time, from the content when it's part way open, or when it's full and scrolled to the top.
+let hd=null;
+document.addEventListener("touchstart",e=>{hd=null;const p=e.target.closest&&e.target.closest("#hpan");if(!p||e.touches.length>1)return;
+ const c=p.querySelector(".hpc"),onC=!!e.target.closest(".hpc");if(onC&&hp.full&&c.scrollTop>0)return;
+ hd={p,onC,y0:e.touches[0].clientY,x0:e.touches[0].clientX,h0:p.getBoundingClientRect().height,t0:Date.now(),on:false,dy:0}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!hd)return;const t=e.touches[0],dy=t.clientY-hd.y0,dx=t.clientX-hd.x0;
+ if(!hd.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){hd=null;return}if(Math.abs(dy)<=8)return;if(hd.onC&&hp.full&&dy<0){hd=null;return}
+  hd.on=true;hd.y0=t.clientY;hd.t0=Date.now();hd.p.style.transition="none"}
+ e.preventDefault();hd.dy=t.clientY-hd.y0;const mx=parseFloat(hd.p.style.getPropertyValue("--fl"))||innerHeight;hd.p.style.height=Math.max(40,Math.min(mx,hd.h0-hd.dy))+"px"},{passive:false});
+function hdEnd(){if(!hd)return;const x=hd;hd=null;if(!x.on)return;noClick=Date.now();const v=x.dy/Math.max(1,Date.now()-x.t0),p=x.p;p.style.transition="";
+ if(x.dy<-40||v<-.45){hp.full=true}
+ else if(x.dy>40||v>.45){if(hp.full&&x.h0-x.dy>parseFloat(p.style.getPropertyValue("--pk"))*.6)hp.full=false;
+  else{p.style.height="";p.style.transform="translateY(110%)";hp.full=false;setTimeout(()=>{hsel=null;render()},180);return}}
+ p.style.height="";p.classList.toggle("full",hp.full);const g=p.querySelector(".hpg");if(g)g.setAttribute("aria-label",hp.full?"Show less":"Show more")}
+document.addEventListener("touchend",hdEnd);document.addEventListener("touchcancel",hdEnd);
 function vPlan(){const m=monday(new Date());
  const key=S.ui.cal?`<span><i></i>Done</span><span style="text-decoration:line-through">Missed</span><span><i class="c"></i>Changed</span>`:Object.keys(S.over).some(k=>k>=kf(m)&&k<=kf(ad(m,6)))?`<span><i class="c"></i>Changed for that day only</span>`:"";
  let h=calBox("r","Your plan",S.ui.cal?"Tap a day to change it":"Tap to plan",calCell,key);
@@ -1004,21 +1047,25 @@ function vStats(){
  prog.view="ov";
  h+=calBox("s","Your history",S.ui.cals?"Tap a day":"Tap to see more weeks",hCell,"")+histBelow();
  const av=prog.mw==="a";
- h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
+ // Hidden for now (George, 8 Dec): weekly hard sets per muscle. Set SHOW_MS to true to bring it back.
+ if(SHOW_MS)h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
  const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))];
- h+=liftTable("Compound lifts",Object.keys(PAT).filter(isComp),pats);
  const iso=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));
- if(iso.length)h+=liftTable("Isolation lifts",iso,pats);
- return h}
+ // Compound and isolation lifts share one swipeable carousel; the switch above shows which you're on and jumps to the other.
+ if(!iso.length)prog.lc=0;
+ h+=`<div class="sech"><h2>Lifts</h2>${iso.length?`<div class="seg sm" id="lseg">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.lc||0)===i?"s":""}" data-a="lcar" data-v="${i}">${t}</button>`).join("")}</div>`:""}</div>`;
+ h+=`<div class="car lcar" data-car="lift"><div class="lc"><h3>Compound</h3>${liftTable(Object.keys(PAT).filter(isComp),pats)}</div>${iso.length?`<div class="lc"><h3>Isolation</h3>${liftTable(iso,pats)}</div>`:""}</div>`;
+ return h+hPanel()}
+const SHOW_MS=false;
 const scaleObj=(o,k)=>{const r={};for(const x in o)r[x]=o[x]*k;return r};
 // A set counts as hard unless you reported more than 4 reps in reserve.
 const hard=x=>x.rir==null||x.rir===""||+x.rir<=4;
 const matchX=(p,q)=>ex=>{const x=xOf(ex);return x.p===p&&(!q||x.q===q)};
 // Hard sets in the week ending `ago` weeks back, for exercises that pass fn.
 function weekHard(fn,ago){const e=ad(new Date(),-ago*7),a=kf(ad(e,-6)),b=kf(e);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.filter(hard).length})});return n}
-function liftTable(title,ps,have){
- return `<div class="sech"><h2>${title}</h2></div><div class="box"><table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>4 weeks</th><th>Hard sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
-  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on?"–":c==null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekHard(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table></div>`}
+function liftTable(ps,have){
+ return `<table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>4 weeks</th><th>Hard sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on?"–":c==null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekHard(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table>`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
@@ -1293,7 +1340,7 @@ function pickList(){const q=pick.q.trim().toLowerCase(),have=pick.target==="wk"?
  return list.map(e=>`<button class="li" data-a="padd" data-v="${e.id}" ${have.includes(e.id)?"disabled style='opacity:.4'":""}><span class="t"><b>${esc(e.name)}</b><small>${e.m.map(m=>MUS[m]).join(", ")}${e.t==="r"?", reps only":""}</small></span>${have.includes(e.id)?svg("check",18):svg("plus",18)}</button>`).join("")}
 
 /* ---------- render ---------- */
-function render(){const a=document.getElementById("app"),csl={};a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
+function render(){const a=document.getElementById("app"),csl={},hc=document.getElementById("hpc"),hcs=hc?hc.scrollTop:0;a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
  if(live&&S.live){a.innerHTML=vLive()}
  else{const T=[["today","Today","cal"],["routine","Routine","rpt"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"]];
   a.innerHTML={today:vToday,routine:vRoutine,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
@@ -1301,6 +1348,8 @@ function render(){const a=document.getElementById("app"),csl={};a.querySelectorA
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;document.querySelectorAll(".cal2").forEach(c=>{const k=c.id.slice(2),t=c.querySelector(".tdy");c.scrollTop=calTop[k]!=null?calTop[k]:k==="r"&&t?t.offsetTop-6:c.scrollHeight});
+ const lc=a.querySelector('.car[data-car="lift"]');if(lc&&csl.lift==null&&prog.lc)lc.scrollLeft=lc.children[1].offsetLeft-20;
+ hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
  renderSheet();renderPick();figAnim()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
@@ -1363,7 +1412,9 @@ const A={
  csel(d){wsel=wsel===d.v?null:d.v;render()},
  cday(d){const k="cal:"+d.v;wsel=wsel===k?null:k;render()},
  calx(d){const k=d.id||"r",u=CALK[k];S.ui[u]=!S.ui[u];calTop[k]=null;if(k==="s")hsel=null;if(k==="r"&&wsel&&wsel.startsWith("cal:"))wsel=null;save();render()},
- hday(d){hsel=hsel===d.v?null:d.v;render()},
+ hday(d){if(!hsel)hp.full=false;hsel=hsel===d.v?null:d.v;render()},
+ hpt(){hp.full=!hp.full;render()},
+ lcar(d){const c=document.querySelector('.car[data-car="lift"]'),i=+d.v;if(!c)return;prog.lc=i;document.querySelectorAll("#lseg button").forEach((b,j)=>b.classList.toggle("s",j===i));c.scrollTo({left:i?c.children[1].offsetLeft-20:0,behavior:"smooth"})},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
  // Picking what the routine already plans removes the change instead of storing a copy.
  cset(d){const b=planOf(pd(d.v))[0];if((b?b.id:"")===d.id)delete S.over[d.v];else S.over[d.v]=d.id;save();render()},
@@ -1600,7 +1651,8 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
  if(el.dataset.tgx==="pct"&&isFinite(v))t.pct=Math.max(30,Math.min(100,Math.round(v*2)/2));
  if(el.dataset.tgx==="tempo"&&isFinite(v))t.tempo[+el.dataset.j]=Math.max(0,Math.min(10,Math.round(v)));
  renderSheet()});
-document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop},true);
+document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop;
+ if(c.dataset&&c.dataset.car==="lift"&&c.children[1]){const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0;if(i!==(prog.lc||0)){prog.lc=i;document.querySelectorAll("#lseg button").forEach((b,j)=>b.classList.toggle("s",j===i))}}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null)){e.target.blur();return}if(e.key==="Escape"){if(pick){pick=null;renderPick()}else if(sheet){sheet=null;render()}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
 document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0])return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||!Array.isArray(v.sessions))throw 0;localStorage.setItem(K,JSON.stringify(v));S=load();applyTheme();note="Backup restored: "+S.sessions.length+" workouts.";}catch(x){note="That file isn't a Lifts backup."}render()};r.readAsText(e.target.files[0])});
