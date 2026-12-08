@@ -413,6 +413,25 @@ html{touch-action:manipulation}
 .chv.up{transform:rotate(180deg)}
 .mc.pw .mw{color:var(--ink)}
 .sheet .calb{background:var(--sf)}
+/* v36: calendars open on tap, tables */
+.calb{position:relative}
+.calb.cwkv{cursor:pointer}.calb .cx{display:flex;align-items:center;justify-content:center;gap:4px;margin:6px auto 2px;font-size:14px;font-weight:600;color:var(--mut)}
+.calb.cfull.notop{padding-top:42px}
+.calc{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;z-index:2}
+.cal2{position:relative;max-height:330px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cal2::-webkit-scrollbar{display:none}
+.mc .mo{font-size:10px;font-weight:700;color:inherit;text-transform:uppercase;letter-spacing:.02em}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin:2px 0 0}
+.tb th{font-size:11px;font-weight:600;color:var(--mut);text-align:right;padding:4px 0 5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb td{padding:7px 0 7px 10px;text-align:right;font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb th:first-child,.tb td:first-child{text-align:left;padding-left:0}
+.tb tr:last-child td{border-bottom:0}
+.tb td.nm{font-weight:500;color:var(--mut);max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
+.tb.full{margin-top:8px}.tb.full td:first-child{color:var(--mut)}.tb.full tr.sub td:first-child{padding-left:10px}
+.tb tr[data-a]{cursor:pointer}
+.tb td.nm b{display:block;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}.tb td.nm small{display:block;font-size:12px;color:var(--mut);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.tb td.nm,.tb th.l{text-align:left}
+.tb td.go{width:18px;padding-left:4px;color:var(--mut)}
 /* targets, set reports, metronome (v33) */
 .tgx{border-top:1px solid var(--line);padding:8px 0 6px}
 .tgxh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tgxh b{flex:1;font-size:15px}
@@ -449,11 +468,14 @@ html{touch-action:manipulation}
 .cmt{margin:0 -20px 10px;padding:0 20px}
 .spk{width:64px;height:26px;flex:none}.spk path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.spk circle{fill:var(--ink)}
 .mbars{display:flex;flex-direction:column;gap:2px}
-.mbr{display:grid;grid-template-columns:88px 1fr 30px;align-items:center;gap:8px;padding:4px 0;background:none;border:0;color:var(--ink);text-align:left;font-size:13.5px}
+.mbr{display:grid;grid-template-columns:84px 1fr 30px 38px;align-items:center;gap:8px;padding:4px 0;background:none;border:0;color:var(--ink);text-align:left;font-size:13.5px}
 .mbr .mt{position:relative;height:14px;border-radius:4px;background:var(--bg)}
 .mbr .band,.cap .band{position:absolute;top:0;bottom:0;background:var(--line);opacity:.9}
 .mbr .bar{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0;background:var(--ink)}
-.mbr .mv{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mbr .mv{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.mbr .tg2{text-align:right;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tb.lt th{vertical-align:bottom;line-height:1.2}.tb.lt td{vertical-align:middle}.tb tr.off td{opacity:.45}
+.tb tr.top td{border-top:1px solid var(--line)}
+.sech .seg.sm{flex:none}
 .cap{font-size:12px;color:var(--mut);margin:14px 0 0;line-height:1.4}
 .cap .band{position:static;display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .chart .br{fill:var(--mut);opacity:.55}.chart .br.cur{fill:var(--ink);opacity:1}
@@ -521,13 +543,45 @@ const FAM={bench:["Bench press","push"],incline:["Incline press","push"],ohp:["O
 squat:["Squat","legs"],legpress:["Leg press","legs"],lunge:["Lunge and split squat","legs"],deadlift:["Deadlift","legs"],hinge:["Romanian deadlift","legs"],legcurl:["Leg curl","legs"],legext:["Leg extension","legs"],calf:["Calf raise","legs"],hipthrust:["Hip thrust","legs"],
 row:["Row","pull"],vpull:["Pull-up and pulldown","pull"],shrug:["Shrug","pull"],rear:["Rear delt","pull"],curl:["Curl","pull"],wrist:["Wrist curl","pull"],abs:["Abs","core"],backext:["Back extension","core"]};
 const LF={};Object.entries({bench:"bench dbbench machpress smithbench",incline:"incline inclinebb inclinemach",ohp:"ohp dbpress machshoulder arnold",fly:"fly pecdeck dbfly",dip:"dip pushup",triext:"pushdown skull ohext dbext",lateral:"lateral cablelat machlat",
-squat:"squat frontsquat goblet kbsquat pendulum hack smithsquat",legpress:"legpress",lunge:"lunge bulgarian walklunge",deadlift:"deadlift sumo trapbar",hinge:"rdl sldl dbrdl goodmorning",legcurl:"legcurl seatedcurl",legext:"legext",calf:"calf seatedcalf",hipthrust:"hipthrust glutebridge",
+squat:"squat frontsquat goblet kbsquat pendulum hack smithsquat",legpress:"legpress",lunge:"lunge bulgarian walklunge",deadlift:"deadlift sumo trapbar",hinge:"rdl sldl dbrdl goodmorning",legcurl:"legcurl seatedcurl",legext:"legext",calf:"calf seatedcalf",hipthrust:"hipthrust glutebridge machthrust",
 row:"row dbrow cablerow tbar machrow",vpull:"pullup latpull chinup",shrug:"shrug dbshrug",rear:"facepull reardelt",curl:"curl dbcurl hammer inclinecurl bayesian preacher cablecurl ezcurl",wrist:"wrist",abs:"legraise crunch abwheel",backext:"backext"}).forEach(([f,ids])=>ids.split(" ").forEach(i=>LF[i]=f));
 // A custom exercise's core lift, guessed from its name when it has none. "" = its own.
 function guessF(n){n=(n||"").toLowerCase();const T=[[/leg curl|hamstring curl/,"legcurl"],[/wrist/,"wrist"],[/curl/,"curl"],[/leg ext/,"legext"],[/incline/,"incline"],[/bench|chest press/,"bench"],[/shoulder press|overhead press|military|arnold/,"ohp"],
  [/rear|reverse fly|face ?pull/,"rear"],[/fly|pec deck|crossover/,"fly"],[/lateral|side raise/,"lateral"],[/pushdown|skull|tricep/,"triext"],[/split|bulgarian|lunge/,"lunge"],[/squat/,"squat"],[/leg press/,"legpress"],
  [/romanian|rdl|stiff|good ?morning/,"hinge"],[/deadlift/,"deadlift"],[/calf/,"calf"],[/hip thrust|glute bridge/,"hipthrust"],[/row/,"row"],[/pull-?up|chin|pulldown/,"vpull"],[/shrug/,"shrug"],[/dip|push-?up/,"dip"],[/crunch|sit-?up|leg raise|ab /,"abs"]];
  for(const [re,f] of T)if(re.test(n))return f;return ""}
+// Movement patterns (v36). Compound lifts by movement path, isolation lifts by joint action.
+// [name, what it covers, compound 1/0, {path: name}]. Each exercise has a pattern, a path within it (or none) and equipment.
+const PAT={hpress:["Horizontal press","Chest press",1,{flat:"Flat",incline:"Incline",decline:"Decline and dips"}],vpress:["Vertical press","Shoulder press",1,{}],
+ legpress:["Leg press","Squat, leg press, lunge",1,{squat:"Squat",machine:"Leg press and hack",single:"Single leg"}],hinge:["Hip hinge","Deadlift, RDL, hip thrust",1,{floor:"Deadlift",topdown:"Romanian and stiff-leg",bridge:"Hip thrust and bridge"}],
+ vpull:["Vertical pull","Pull-up, pulldown",1,{pullup:"Pull-up and chin-up",pulldown:"Pulldown"}],hpull:["Horizontal pull","Row",1,{free:"Free row",supported:"Supported row"}],
+ eflex:["Elbow flexion","Curls",0,{std:"Curl",neutral:"Hammer",behind:"Arm behind the body",preacher:"Preacher"}],eext:["Elbow extension","Triceps",0,{push:"Pushdown",over:"Overhead",lying:"Lying"}],
+ sabd:["Shoulder abduction","Lateral raises",0,{}],shadd:["Horizontal adduction","Chest flies",0,{}],shabd:["Horizontal abduction","Rear delts",0,{}],kext:["Knee extension","Leg extensions",0,{}],
+ kflex:["Knee flexion","Leg curls",0,{lying:"Lying",seated:"Seated"}],plant:["Plantar flexion","Calf raises",0,{standing:"Standing",seated:"Seated"}],selev:["Scapular elevation","Shrugs",0,{}],
+ sflex:["Spinal flexion","Crunches, rollouts",0,{}],hflex:["Hip flexion","Leg raises",0,{}],sext:["Spinal extension","Back extensions",0,{}],wflex:["Wrist flexion","Wrist curls",0,{}]};
+const EQ={bb:"Barbell",db:"Dumbbell",mach:"Machine",cable:"Cable",smith:"Smith machine",bw:"Bodyweight",kb:"Kettlebell",ez:"EZ bar",trap:"Trap bar"};
+const XT={};Object.entries({bench:"hpress flat bb",dbbench:"hpress flat db",machpress:"hpress flat mach",smithbench:"hpress flat smith",pushup:"hpress flat bw",incline:"hpress incline db",inclinebb:"hpress incline bb",inclinemach:"hpress incline mach",dip:"hpress decline bw",
+ ohp:"vpress - bb",dbpress:"vpress - db",machshoulder:"vpress - mach",arnold:"vpress - db",squat:"legpress squat bb",frontsquat:"legpress squat bb",goblet:"legpress squat kb",kbsquat:"legpress squat kb",smithsquat:"legpress squat smith",
+ legpress:"legpress machine mach",hack:"legpress machine mach",pendulum:"legpress machine mach",lunge:"legpress single db",bulgarian:"legpress single db",walklunge:"legpress single db",
+ deadlift:"hinge floor bb",sumo:"hinge floor bb",trapbar:"hinge floor trap",rdl:"hinge topdown bb",sldl:"hinge topdown bb",dbrdl:"hinge topdown db",goodmorning:"hinge topdown bb",hipthrust:"hinge bridge bb",glutebridge:"hinge bridge bb",machthrust:"hinge bridge mach",
+ pullup:"vpull pullup bw",chinup:"vpull pullup bw",latpull:"vpull pulldown cable",row:"hpull free bb",dbrow:"hpull free db",tbar:"hpull free bb",cablerow:"hpull supported cable",machrow:"hpull supported mach",
+ curl:"eflex std bb",ezcurl:"eflex std ez",dbcurl:"eflex std db",cablecurl:"eflex std cable",hammer:"eflex neutral db",inclinecurl:"eflex behind db",bayesian:"eflex behind cable",preacher:"eflex preacher ez",
+ pushdown:"eext push cable",ohext:"eext over cable",dbext:"eext over db",skull:"eext lying ez",lateral:"sabd - db",cablelat:"sabd - cable",machlat:"sabd - mach",fly:"shadd - cable",pecdeck:"shadd - mach",dbfly:"shadd - db",
+ facepull:"shabd - cable",reardelt:"shabd - mach",legext:"kext - mach",legcurl:"kflex lying mach",seatedcurl:"kflex seated mach",calf:"plant standing mach",seatedcalf:"plant seated mach",shrug:"selev - bb",dbshrug:"selev - db",
+ crunch:"sflex - cable",abwheel:"sflex - bw",legraise:"hflex - bw",backext:"sext - bw",wrist:"wflex - db"}).forEach(([id,v])=>{const [p,q,e]=v.split(" ");XT[id]={p,q:q==="-"?"":q,e}});
+// Older custom exercises kept a core lift (f); this maps it to a pattern and path.
+const OLDF={bench:"hpress flat",incline:"hpress incline",ohp:"vpress",fly:"shadd",dip:"hpress decline",triext:"eext push",lateral:"sabd",squat:"legpress squat",legpress:"legpress machine",lunge:"legpress single",deadlift:"hinge floor",hinge:"hinge topdown",
+ legcurl:"kflex lying",legext:"kext",calf:"plant standing",hipthrust:"hinge bridge",row:"hpull free",vpull:"vpull pulldown",shrug:"selev",rear:"shabd",curl:"eflex std",wrist:"wflex",abs:"sflex",backext:"sext"};
+function guessE(n){n=(n||"").toLowerCase();return /smith/.test(n)?"smith":/trap bar/.test(n)?"trap":/ez/.test(n)?"ez":/kettlebell|goblet/.test(n)?"kb":/dumbbell|\bdb\b/.test(n)?"db":/cable|pulldown/.test(n)?"cable":/machine|pec deck|leg press|hack|pendulum/.test(n)?"mach":/barbell/.test(n)?"bb":/push-?up|pull-?up|chin|dip|bodyweight/.test(n)?"bw":"mach"}
+function guessPQ(n){const v=(OLDF[guessF(n)]||"").split(" "),p=v[0]||"",l=(n||"").toLowerCase();let q=v[1]||"";
+ const T={eflex:[[/preacher/,"preacher"],[/hammer/,"neutral"],[/incline|bayesian/,"behind"]],eext:[[/overhead/,"over"],[/skull|lying/,"lying"]],kflex:[[/seated/,"seated"]],plant:[[/seated/,"seated"]],
+  vpull:[[/pull-?up|chin/,"pullup"]],hpull:[[/cable|machine|seated|supported/,"supported"]],legpress:[[/leg press|hack|pendulum/,"machine"]]};
+ (T[p]||[]).some(([re,x])=>re.test(l)&&(q=x));return {p,q}}
+function xOf(ex){if(XT[ex.id])return XT[ex.id];if(ex.p!=null&&ex.p!=="")return {p:ex.p,q:ex.q||"",e:ex.eq||guessE(ex.name)};return {p:"x:"+ex.id,q:"",e:ex.eq||guessE(ex.name)}}
+const patName=p=>PAT[p]?PAT[p][0]:exById(p.slice(2)).name;
+const patSub=p=>PAT[p]?PAT[p][1]:"Your own exercise";
+const isComp=p=>!!(PAT[p]&&PAT[p][2]);
+const pathName=(p,q)=>PAT[p]&&PAT[p][3][q]||"";
 const famOf=ex=>ex.f||LF[ex.id]||"x:"+ex.id;
 const famName=f=>FAM[f]?FAM[f][0]:exById(f.slice(2)).name;
 const famMt=f=>FAM[f]?FAM[f][1]:mtOf(exById(f.slice(2)));
@@ -544,13 +598,13 @@ const LIB=[
 ["bulgarian","Bulgarian split squat","quads glutes","w",.7],["walklunge","Walking lunge","quads glutes","w",.7],["sumo","Sumo deadlift","glutes quads hamstrings lowerback","w",3],["trapbar","Trap bar deadlift","quads glutes hamstrings lowerback","w",3.1],
 ["sldl","Stiff-leg deadlift","hamstrings glutes lowerback","w",2.1],["dbrdl","Dumbbell Romanian deadlift","hamstrings glutes","w",1],["goodmorning","Good morning","hamstrings lowerback glutes","w",1.4],["seatedcurl","Seated leg curl","hamstrings","w",1.2],["seatedcalf","Seated calf raise","calves","w",1.8],["glutebridge","Glute bridge","glutes","w",2.5],
 ["tbar","T-bar row","lats traps biceps","w",1.8],["machrow","Machine row","lats traps biceps","w",1.5],["chinup","Chin-ups","lats biceps","r",25],["dbshrug","Dumbbell shrug","traps","w",1],["reardelt","Reverse pec deck","shoulders traps","w",.8],
-["inclinecurl","Incline dumbbell curl","biceps","w",.35],["bayesian","Bayesian cable curl","biceps","w",.4],["preacher","Preacher curl","biceps","w",.7],["cablecurl","Cable curl","biceps forearms","w",.8],["ezcurl","EZ-bar curl","biceps forearms","w",.85],["abwheel","Ab wheel rollout","abs","r",25]
+["inclinecurl","Incline dumbbell curl","biceps","w",.35],["bayesian","Bayesian cable curl","biceps","w",.4],["preacher","Preacher curl","biceps","w",.7],["cablecurl","Cable curl","biceps forearms","w",.8],["ezcurl","EZ-bar curl","biceps forearms","w",.85],["abwheel","Ab wheel rollout","abs","r",25],["machthrust","Machine hip thrust","glutes hamstrings","w",2.5]
 ].map(a=>({id:a[0],name:a[1],m:a[2].split(" "),t:a[3],e:a[4],f:LF[a[0]],mt:LMT[a[0]]||FAM[LF[a[0]]][1]}));
 const TN=["Beginner","Novice","Intermediate","Advanced","Expert"],TC=["#46a758","#0090ff","#8e4ec6","#f76b15","#e5484d"];
 const DL=["S","M","T","W","T","F","S"],DS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ORDER=[1,2,3,4,5,6,0];
 
 let S=load(),tab="today",sheet=null,pick=null,note="",live=!!S.live,todayK=kf(new Date());
-let prog={view:"ov",fam:null,ex:null,metric:"max",fm:"str",range:"3m",mt:"all"};
+let prog={view:"ov",pat:null,path:null,ex:null,metric:"max",fm:"str",range:"3m",mw:"w"};
 let animEx=-1,undo=null;
 applyTheme();
 
@@ -558,12 +612,12 @@ function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
  const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal),calt:!!(v.ui&&v.ui.calt),cals:!!(v.ui&&v.ui.cals)},over:v.over&&typeof v.over==="object"?v.over:{},nick:typeof v.nick==="string"?v.nick:"",
   met:{on:!v.met||v.met.on!==false,lead:v.met&&[0,3,5].includes(v.met.lead)?v.met.lead:3,def:v.met&&Array.isArray(v.met.def)&&v.met.def.length===4?v.met.def:[3,0,1,0]},
-  rep:["off","tg","all"].includes(v.rep)?v.rep:"tg",rirIn:v.rirIn==="p"?"p":"n",exo:v.exo&&typeof v.exo==="object"?v.exo:{}};
+  rep:["off","tg","all"].includes(v.rep)?v.rep:"tg",rirIn:v.rirIn==="p"?"p":"n",exo:v.exo&&typeof v.exo==="object"?v.exo:{},mtg:v.mtg&&typeof v.mtg==="object"?v.mtg:{}};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
  if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
  o.routines.forEach(r=>rNorm(r,o.created));
  if(o.routines.length&&!o.routines.some(r=>r.id===o.activeRoutine))o.activeRoutine=o.routines[0].id;
- o.custom.forEach(c=>{if(!c.mt)c.mt=guessMt(c.m||[]);if(c.f==null)c.f=guessF(c.name)});
+ o.custom.forEach(c=>{if(!c.mt)c.mt=guessMt(c.m||[]);if(c.p==null){const v=(OLDF[c.f!=null?c.f:guessF(c.name)]||"").split(" ");c.p=v[0]||"";c.q=v[1]||""}if(!c.eq)c.eq=guessE(c.name)});
  // The log remembers which days were planned when, so changing routine later doesn't rewrite past streaks.
  if(!o.routineLog.length&&o.routines.length)o.routineLog=[{from:"0000-00-00",...logOf(o.routines.find(r=>r.id===o.activeRoutine))}];
  return o}
@@ -866,46 +920,53 @@ const MDH=`${["M","T","W","T","F","S","S"].map(x=>`<span class="mdh">${x}</span>
 function mGrid(m,cell,id){const first=ad(m,-((m.getDay()+6)%7));let g="";for(let i=0;i<42;i++){const d=ad(first,i);if(i===35&&d.getMonth()!==m.getMonth())break;g+=cell(d,d.getMonth()!==m.getMonth())}
  return `<div class="mg"${id?` id="${id}"`:""}>${MDH}${g}</div>`}
 const mHead=(m,act,k)=>`<div class="mh"><button class="mini" data-a="${act}"${k?` data-id="${k}"`:""} data-v="-1" aria-label="Previous month">${svg("back",18)}</button><b>${m.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button class="mini" data-a="${act}"${k?` data-id="${k}"`:""} data-v="1" aria-label="Next month" style="transform:scaleX(-1)">${svg("back",18)}</button></div>`;
-function calCell(d,out){const k=kf(d),sel=wsel&&wsel.startsWith("cal:")?wsel.slice(4):"",ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],past=k<todayK;
+function calCell(d,out,q){const k=kf(d),sel=wsel&&wsel.startsWith("cal:")?wsel.slice(4):"",ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],past=k<todayK;
  const lab=ss.length?ss[0].name:pl?pl.name:"",cls=[out?"out":"",k===todayK?"tdy":"",ss.length?"did":"",past&&!ss.length&&pl?"miss":"",k in S.over?"chg":"",k===sel?"sel":""].join(" ");
- return `<button class="mc ${cls}" data-a="cday" data-v="${k}" aria-label="${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}${lab?", "+esc(lab):""}"><span class="mn">${d.getDate()}</span><span class="mw">${esc(lab)||"&nbsp;"}</span></button>`}
+ return `<${q?"div":"button"} class="mc ${cls}"${q?"":` data-a="cday" data-v="${k}"`} aria-label="${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}${lab?", "+esc(lab):""}"><span class="mn">${dnum(d)}</span><span class="mw">${esc(lab)||"&nbsp;"}</span></${q?"div":"button"}>`}
 // The three calendars (Today: streak, Routine: plan, Stats: history) share one box: a caption saying what it's for,
 // a Monday-first week you can step through, and a month view. Only the cells and the key differ.
-const calV={t:{w:0,m:null},r:{w:0,m:null},s:{w:0,m:null}},CALK={t:"calt",r:"cal",s:"cals"};
-const wLab=(m,w)=>w===0?"This week":w===-1?"Last week":w===1?"Next week":m.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" to "+ad(m,6).toLocaleDateString(undefined,{day:"numeric",month:"short"});
-const wHead=(m,w,k)=>`<div class="mh"><button class="mini" data-a="cwk" data-id="${k}" data-v="-1" aria-label="Previous week">${svg("back",18)}</button><button class="wl" data-a="cwk0" data-id="${k}">${wLab(m,w)}</button><button class="mini" data-a="cwk" data-id="${k}" data-v="1" aria-label="Next week" style="transform:scaleX(-1)">${svg("back",18)}</button></div>`;
-const calWeek=k=>ad(monday(new Date()),calV[k].w*7);
-function calBox(k,title,sub,cell,key,top){const t=new Date(),o=S.ui[CALK[k]],c=calV[k];if(!c.m)c.m=new Date(t.getFullYear(),t.getMonth(),1);
- let h=`<div class="sech"><h2>${title}</h2><span>${sub}</span></div><div class="calb" data-k="${k}">${top||""}`;
- if(o)h+=mHead(c.m,"cmon",k)+mGrid(c.m,cell,"mg"+k);
- else{const m=calWeek(k);let g="";for(let i=0;i<7;i++)g+=cell(ad(m,i),false);h+=wHead(m,c.w,k)+`<div class="mg" id="wg${k}">${MDH}${g}</div>`}
- if(key)h+=`<div class="mkey">${key}</div>`;
- return h+`<button class="see cx" data-a="calx" data-id="${k}" aria-expanded="${o}">${o?"Show the week":"Show the month"}<span class="chv${o?" up":""}">${svg("down",14)}</span></button></div>`}
+const CALK={t:"calt",r:"cal",s:"cals"},calTop={};
+// Day number, or the month's short name on the 1st (as in the scrolling calendar).
+const dnum=d=>d.getDate()===1?`<span class="mo">${d.toLocaleDateString(undefined,{month:"short"})}</span>`:d.getDate();
+// Closed: this week; tap anywhere on it to open. Open: every week back to the start (Routine also runs 8 weeks ahead),
+// scrolled to this week, with × in the corner to close. Cells get quiet=true when closed, so a tap opens the calendar.
+function calBox(k,title,sub,cell,key,top){const o=S.ui[CALK[k]],t=new Date();let h=`<div class="sech"><h2>${title}</h2><span>${sub}</span></div>`;
+ if(!o){const m=monday(t);let g="";for(let i=0;i<7;i++)g+=cell(ad(m,i),false,true);
+  return h+`<div class="calb cwkv" data-k="${k}" data-a="calx" data-id="${k}" role="button" aria-expanded="false" aria-label="${title}, open the calendar">${top||""}<div class="mg">${MDH}${g}</div><span class="cx">More weeks<span class="chv">${svg("down",14)}</span></span></div>`}
+ const dates=S.sessions.map(x=>x.date).sort();let st=pd(dates[0]&&dates[0]<S.created?dates[0]:S.created);const min=ad(t,-7*12);if(st>min)st=min;st=monday(st);
+ const end=ad(monday(t),k==="r"?62:6);let g="",d=st,n=0;while(d<=end&&n++<800){g+=cell(d,false,false);d=ad(d,1)}
+ return h+`<div class="calb cfull${top?"":" notop"}" data-k="${k}"><button class="calc" data-a="calx" data-id="${k}" aria-label="Close the calendar">${svg("close",16)}</button>${top||""}<div class="mg">${MDH}</div><div class="cal2" id="cs${k}"><div class="mg">${g}</div></div>${key?`<div class="mkey">${key}</div>`:""}</div>`}
 // Today: red for days in the current streak, ink for earlier workouts; a ring under planned days, a dash under missed ones. Tap a done day to open it.
-const stkCell=from=>(d,out)=>{const k=kf(d),ss=S.sessions.filter(s=>s.date===k),sc=sched(d).length,past=k<todayK;
+const stkCell=from=>(d,out,q)=>{const k=kf(d),ss=S.sessions.filter(s=>s.date===k),sc=sched(d).length,past=k<todayK;
  const cls=[out?"out":"",k===todayK?"tdy":"",ss.length?(from&&k>=from?"did sk":"did"):"",k>todayK?"fut":""].join(" "),mk=ss.length?"":sc&&past?"ms":sc?"pl":"";
  const lab=d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+(ss.length?", worked out":mk==="ms"?", missed":mk==="pl"?", planned":"");
- return ss.length?`<button class="mc ${cls}" data-a="sess" data-id="${ss[0].id}" aria-label="${lab}"><span class="mn">${d.getDate()}</span><i class="mk"></i></button>`:`<div class="mc ${cls}" aria-label="${lab}"><span class="mn">${d.getDate()}</span><i class="mk ${mk}"></i></div>`};
+ return ss.length&&!q?`<button class="mc ${cls}" data-a="sess" data-id="${ss[0].id}" aria-label="${lab}"><span class="mn">${dnum(d)}</span><i class="mk"></i></button>`:`<div class="mc ${cls}" aria-label="${lab}"><span class="mn">${dnum(d)}</span><i class="mk ${mk}"></i></div>`};
 // Stats: what you did. Tap a day for every exercise as sets × reps @ weight.
 let hsel=null;
-function hCell(d,out){const k=kf(d),ss=S.sessions.filter(s=>s.date===k),cls=[out?"out":"",k===todayK?"tdy":"",ss.length?"did":"",k>todayK?"fut":"",k===hsel?"sel":""].join(" ");
- return `<button class="mc ${cls}" data-a="hday" data-v="${k}" aria-label="${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}${ss.length?", "+esc(ss.map(x=>x.name).join(", ")):""}"><span class="mn">${d.getDate()}</span><span class="mw">${ss.length?esc(ss[0].name):"&nbsp;"}</span></button>`}
+function hCell(d,out,q){const k=kf(d),ss=S.sessions.filter(s=>s.date===k),cls=[out?"out":"",k===todayK?"tdy":"",ss.length?"did":"",k>todayK?"fut":"",k===hsel&&!q?"sel":""].join(" ");
+ return `<${q?"div":"button"} class="mc ${cls}"${q?"":` data-a="hday" data-v="${k}"`} aria-label="${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}${ss.length?", "+esc(ss.map(x=>x.name).join(", ")):""}"><span class="mn">${dnum(d)}</span><span class="mw">${ss.length?esc(ss[0].name):"&nbsp;"}</span></${q?"div":"button"}>`}
 // "3 × 8 @ 60 kg" when every set matches; otherwise each set, with sub-sets joined by arrows.
 function setsTxt(ex,sets){if(!sets||!sets.length)return "–";const plain=sets.every(x=>!(x.d&&x.d.length));
  if(ex.t==="r"){const r=sets.map(x=>[x,...(x.d||[])].map(y=>y.r).join("→"));return (r.every(v=>v===r[0])?sets.length+" × "+r[0]:r.join(", "))+" reps"}
  if(plain&&sets.every(x=>x.w===sets[0].w)){const rs=sets.map(x=>x.r);return (rs.every(r=>r===rs[0])?sets.length+" × "+rs[0]:rs.join(", "))+" @ "+fmtW(sets[0].w)}
  return sets.map(x=>[x,...(x.d||[])].map(y=>toDisp(y.w)+"×"+y.r).join("→")).join(", ")+" "+U()}
-function sessBlock(s,showDate){const d=pd(s.date);return `<div class="hs"><button class="hsh" data-a="sess" data-id="${s.id}"><b>${esc(s.name)}</b><span class="lbl">${showDate?d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+", ":""}${dur(s.end-s.start)}, ${fmtV(sessVol(s))}</span>${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button>${s.items.map(it=>{const ex=exById(it.ex);return `<div class="hsr"><span>${esc(ex.name)}</span><span>${setsTxt(ex,it.sets)}</span></div>`}).join("")}</div>`}
-function histBelow(){if(hsel){const ss=S.sessions.filter(s=>s.date===hsel),d=pd(hsel);
+// Averages of the main sets (sub-sets are in the full view): {n, r, w}. w is null for reps-only exercises.
+function avgSets(ex,sets){const n=sets.length;if(!n)return {n:0,r:0,w:null};const r=sets.reduce((a,x)=>a+x.r,0)/n,w=ex.t==="r"?null:sets.reduce((a,x)=>a+(x.w||0),0)/n;return {n,r,w}}
+const r1=v=>Math.round(v*10)/10;
+const wCell=w=>w==null?"BW":r1(toDisp(w)).toLocaleString();
+// Workout summary: a table of exercise, sets, average reps and average weight. Tap the heading for the full workout.
+function sessBlock(s,showDate){const d=pd(s.date);return `<div class="hs"><button class="hsh" data-a="sess" data-id="${s.id}"><b>${esc(s.name)}</b><span class="lbl">${showDate?d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+", ":""}${dur(s.end-s.start)}, ${fmtV(sessVol(s))}</span>${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button>
+ <table class="tb"><thead><tr><th>Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${s.items.map(it=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);return `<tr><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`}).join("")}</tbody></table></div>`}
+function histBelow(){if(S.ui.cals){if(!hsel)return `<p class="lbl" style="padding:0 4px 8px">Tap a day to see what you lifted.</p>`;const ss=S.sessions.filter(s=>s.date===hsel),d=pd(hsel);
   return `<div class="det fl2"><div class="dt"><b>${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b>${hsel===todayK?`<span class="tdy2">Today</span>`:""}</div>${ss.length?ss.map(s=>sessBlock(s,false)).join(""):`<p class="lbl" style="margin:6px 0 0">No workout this day.</p>`}</div>`}
- if(S.ui.cals)return "";const m=calWeek("s"),a=kf(m),b=kf(ad(m,6)),ss=S.sessions.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>x.start-y.start);
- if(!ss.length)return `<p class="lbl" style="padding:0 4px 8px">No workouts ${calV.s.w===0?"this week yet":calV.s.w===-1?"last week":"that week"}.</p>`;
+ const m=monday(new Date()),a=kf(m),b=kf(ad(m,6)),ss=S.sessions.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>x.start-y.start);
+ if(!ss.length)return `<p class="lbl" style="padding:0 4px 8px">No workouts this week yet.</p>`;
  const sets=ss.reduce((n,x)=>n+x.items.reduce((a,it)=>a+it.sets.length,0),0);
  return `<div class="wsum"><span><b>${ss.length}</b>${ss.length===1?"workout":"workouts"}</span><span><b>${sets}</b>sets</span><span><b>${fmtV(ss.reduce((v,x)=>v+sessVol(x),0))}</b>lifted</span></div>`+ss.map(s=>sessBlock(s,true)).join("")}
-function vPlan(){const m=calWeek("r");
+function vPlan(){const m=monday(new Date());
  const key=S.ui.cal?`<span><i></i>Done</span><span style="text-decoration:line-through">Missed</span><span><i class="c"></i>Changed</span>`:Object.keys(S.over).some(k=>k>=kf(m)&&k<=kf(ad(m,6)))?`<span><i class="c"></i>Changed for that day only</span>`:"";
- let h=calBox("r","Your plan","Tap a day to change it",calCell,key);
- const sel=wsel&&wsel.startsWith("cal:")?wsel.slice(4):"";if(sel)h+=dayDet(sel);return h}
+ let h=calBox("r","Your plan",S.ui.cal?"Tap a day to change it":"Tap to plan",calCell,key);
+ const sel=S.ui.cal&&wsel&&wsel.startsWith("cal:")?wsel.slice(4):"";if(sel)h+=dayDet(sel);return h}
 function dayDet(k){const d=pd(k),ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],base=planOf(d)[0],ov=k in S.over,fut=k>=todayK;
  let h=`<div class="det fl2"><div class="dt"><b>${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b>${k===todayK?`<span class="tdy2">Today</span>`:""}</div>`;
  const dl=dayLabel(curR(),d);
@@ -939,84 +1000,93 @@ function vStats(){
  let h=`<div class="hd"><div><div class="date">Your training data</div><h1>Stats</h1></div></div>`;
  if(!ids.length)return h+`<div class="empty"><b>No lifts logged yet</b><p>Finish a workout and your stats appear here.</p></div>`;
  if(prog.view==="ex"&&ids.includes(prog.ex))return vStatsEx(exById(prog.ex));
- if(prog.view==="fam"&&prog.fam&&ids.some(id=>famOf(exById(id))===prog.fam))return vStatsFam(prog.fam);
+ if(prog.view==="pat"&&prog.pat&&ids.some(id=>xOf(exById(id)).p===prog.pat))return vStatsPat(prog.pat,prog.path);
  prog.view="ov";
- h+=calBox("s","Your history","Tap a day to see what you lifted",hCell,"")+histBelow();
- const m28=S.sessions.filter(ss=>pd(ss.date)>ad(new Date(),-28));
- h+=`<div class="sum3"><div class="box"><div class="big">${m28.length}</div><div class="lbl">Workouts, 4 weeks</div></div><div class="box"><div class="big">${weekSets(null,0)}</div><div class="lbl">Sets, 7 days</div></div><div class="box"><div class="big">${prCount(28)}</div><div class="lbl">Records, 4 weeks</div></div></div>`;
- const fams=[...new Set(ids.map(id=>famOf(exById(id))))].filter(f=>prog.mt==="all"||famMt(f)===prog.mt).sort((a,b)=>lastFam(b)-lastFam(a));
- h+=`<div class="sech"><h2>Core lifts</h2><span>Variations combined</span></div><div class="chips cmt">${[["all","All"]].concat(Object.entries(MT)).map(o=>`<button class="chip ${prog.mt===o[0]?"s":""}" data-a="pmt" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
- h+=fams.length?`<div class="box">`+fams.map(f=>{const sr=famSeries(f),c=famChange(sr),nv=new Set(sr.flatMap(p=>p.n)).size;
-  return `<button class="li" data-a="pfam" data-v="${f}"><span class="t"><b>${esc(famName(f))}</b><small>${c==null?"Not enough data yet":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"% in 4 weeks"}${nv>1?", "+nv+" variations":""}</small></span>${spark(sr.filter(p=>p.x>Date.now()-91*864e5))}</button>`}).join("")+`</div>`:`<p class="lbl" style="padding:0 4px">Nothing logged for ${MT[prog.mt]} yet.</p>`;
- h+=`<div class="sech"><h2>Sets per muscle</h2><span>Last 7 days</span></div><div class="box">${muscleBars(muscleSets(7))}</div>`;
- const wkV=[];for(let i=11;i>=0;i--){const e=ad(new Date(),-i*7),st=ad(e,-6);let v=0;S.sessions.forEach(ss=>{if(ss.date>=kf(st)&&ss.date<=kf(e))v+=sessVol(ss)});wkV.push({x:e.getTime(),y:v})}
- h+=`<div class="sech"><h2>Weekly volume</h2><span>All lifts, 12 weeks</span></div><div class="box">${bars(wkV,v=>{const d=toDisp(v);return d>=1000?Math.round(d/1000)+"k":Math.round(d)})}</div>`;
+ h+=calBox("s","Your history",S.ui.cals?"Tap a day":"Tap to see more weeks",hCell,"")+histBelow();
+ const av=prog.mw==="a";
+ h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
+ const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))];
+ h+=liftTable("Compound lifts",Object.keys(PAT).filter(isComp),pats);
+ const iso=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));
+ if(iso.length)h+=liftTable("Isolation lifts",iso,pats);
  return h}
-// Strength of a core lift over time. Each variation is measured against itself; a variation that starts later joins at the
-// family's level at that time, so switching between them doesn't fake a jump. The line is the average of the variations done that day (start = 100).
-function famSeries(f){const by={};
- S.sessions.forEach(ss=>ss.items.forEach(it=>{const ex=exById(it.ex);if(famOf(ex)!==f||!it.sets.length)return;
+const scaleObj=(o,k)=>{const r={};for(const x in o)r[x]=o[x]*k;return r};
+// A set counts as hard unless you reported more than 4 reps in reserve.
+const hard=x=>x.rir==null||x.rir===""||+x.rir<=4;
+const matchX=(p,q)=>ex=>{const x=xOf(ex);return x.p===p&&(!q||x.q===q)};
+// Hard sets in the week ending `ago` weeks back, for exercises that pass fn.
+function weekHard(fn,ago){const e=ad(new Date(),-ago*7),a=kf(ad(e,-6)),b=kf(e);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.filter(hard).length})});return n}
+function liftTable(title,ps,have){
+ return `<div class="sech"><h2>${title}</h2></div><div class="box"><table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>4 weeks</th><th>Hard sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on?"–":c==null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekHard(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table></div>`}
+// Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
+// group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
+function idxSeries(fn){const by={};
+ S.sessions.forEach(ss=>ss.items.forEach(it=>{const ex=exById(it.ex);if(!fn(ex)||!it.sets.length)return;
   const b=Math.max(...segs(it.sets).map(x=>ex.t==="r"?x.r:e1rm(x.w||0,x.r)));if(!(b>0))return;const k=ss.date;(by[k]=by[k]||{})[it.ex]=Math.max(by[k][it.ex]||0,b)}));
  const base={};let I=1;return Object.keys(by).sort().map(k=>{const v=by[k],r=[];for(const id in v){if(!base[id])base[id]=v[id]/I;r.push(v[id]/base[id])}
   I=r.reduce((a,b)=>a+b,0)/r.length;return {x:pd(k).getTime(),y:I*100,n:Object.keys(v)}})}
 // Best of the last 4 weeks against the best of the 9 weeks before.
-function famChange(sr){const now=Date.now(),d=864e5,a=sr.filter(p=>p.x>now-28*d),b=sr.filter(p=>p.x<=now-28*d&&p.x>now-91*d);
+function idxChange(sr){const now=Date.now(),d=864e5,a=sr.filter(p=>p.x>now-28*d),b=sr.filter(p=>p.x<=now-28*d&&p.x>now-91*d);
  if(!a.length||!b.length)return null;const x=Math.max(...a.map(p=>p.y)),y=Math.max(...b.map(p=>p.y));return y?(x-y)/y:null}
-const lastFam=f=>{let t=0;S.sessions.forEach(ss=>{if(ss.start>t&&ss.items.some(it=>famOf(exById(it.ex))===f))t=ss.start});return t};
-// New best (est. 1-rep max, or reps) for any exercise in the last n days.
-function prCount(n){const from=kf(ad(new Date(),-n)),best={};let c=0;
- [...S.sessions].sort((a,b)=>a.start-b.start).forEach(ss=>ss.items.forEach(it=>{const ex=exById(it.ex);if(!it.sets.length)return;const b=Math.max(...segs(it.sets).map(x=>ex.t==="r"?x.r:e1rm(x.w||0,x.r)));
-  if(best[it.ex]!=null&&b>best[it.ex]&&ss.date>from)c++;if(best[it.ex]==null||b>best[it.ex])best[it.ex]=b}));return c}
-// Sets per muscle: the main muscle counts the whole set, helper muscles half.
+// Hard sets per muscle: the main muscle counts the whole set, helper muscles half.
 function muscleSets(days){const from=kf(ad(new Date(),-(days-1))),o={};Object.keys(MUS).forEach(m=>o[m]=0);
- S.sessions.forEach(ss=>{if(ss.date<from)return;ss.items.forEach(it=>{const n=it.sets.length;exById(it.ex).m.forEach((m,i)=>{if(m in o)o[m]+=i?n/2:n})})});return o}
-function muscleBars(o){const mx=Math.max(24,...Object.values(o)),P=v=>Math.min(100,v/mx*100);
- return `<div class="mbars">${Object.keys(MUS).sort((a,b)=>o[b]-o[a]).map(m=>{const v=Math.round(o[m]*2)/2;
-  return `<button class="mbr" data-a="muscle" data-v="${m}" aria-label="${MUS[m]}, ${v} sets"><span class="ml">${MUS[m]}</span><span class="mt"><i class="band" style="left:${P(10)}%;width:${P(20)-P(10)}%"></i>${v?`<i class="bar" style="width:${P(v)}%"></i>`:""}</span><span class="mv">${v}</span></button>`}).join("")}</div>
- <p class="cap"><i class="band"></i>10 to 20 sets a week, a common target. The main muscle counts a full set, helpers half.</p>`}
-// Weekly bars (one per point), labelled at the ends and the tallest.
-function bars(pts,fmt){const W=340,H=150,l=4,r=4,t=18,b=20,n=pts.length,mx=Math.max(1,...pts.map(p=>p.y)),bw=(W-l-r)/n,hi=pts.reduce((a,p,i)=>p.y>pts[a].y?i:a,0);
+ S.sessions.forEach(ss=>{if(ss.date<from)return;ss.items.forEach(it=>{const n=it.sets.filter(hard).length;exById(it.ex).m.forEach((m,i)=>{if(m in o)o[m]+=i?n/2:n})})});return o}
+const mTarget=m=>S.mtg[m]||[10,20];
+function muscleBars(o){const mx=Math.max(24,...Object.values(o),...Object.keys(MUS).map(m=>mTarget(m)[1]+2)),P=v=>Math.min(100,v/mx*100);
+ return `<div class="mbars">${Object.keys(MUS).sort((a,b)=>o[b]-o[a]).map(m=>{const v=Math.round(o[m]*2)/2,t=mTarget(m),st=v<t[0]?"under":v>t[1]?"over":"in";
+  return `<button class="mbr" data-a="mset" data-v="${m}" aria-label="${MUS[m]}, ${v} sets, target ${t[0]} to ${t[1]}"><span class="ml">${MUS[m]}</span><span class="mt"><i class="band" style="left:${P(t[0])}%;width:${P(t[1])-P(t[0])}%"></i>${v?`<i class="bar" style="width:${P(v)}%"></i>`:""}</span><span class="mv">${v}</span><span class="tg2">${t[0]}–${t[1]}</span></button>`}).join("")}</div>
+ <p class="cap"><i class="band"></i>Your target range. Hard sets only (4 or fewer reps left, or not reported). The main muscle counts a full set, helpers half. Tap a muscle to change its target.</p>`}
+// Weekly bars (one per point), labelled at the tallest and with an optional target line.
+function bars(pts,fmt,tgt){const W=340,H=150,l=4,r=4,t=18,b=20,n=pts.length,mx=Math.max(1,...pts.map(p=>p.y),tgt||0),bw=(W-l-r)/n,hi=pts.reduce((a,p,i)=>p.y>pts[a].y?i:a,0);
  const fd=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short"});
  let g=`<line class="gl" x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}"/>`;
  pts.forEach((p,i)=>{const h=p.y/mx*(H-t-b),x=l+i*bw+2;if(h>0)g+=`<path class="br${i===n-1?" cur":""}" d="M${x} ${H-b}V${H-b-h+3}q0 -3 3 -3h${bw-10}q3 0 3 3V${H-b}Z"><title>Week to ${fd(p.x)}: ${fmt(p.y)}</title></path>`;
   if(i===hi&&h>0)g+=`<text x="${x+(bw-4)/2}" y="${H-b-h-5}" text-anchor="middle">${fmt(p.y)}</text>`});
- return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly volume">${g}<text x="${l}" y="${H-5}">${fd(pts[0].x)}</text><text x="${W-r}" y="${H-5}" text-anchor="end">This week</text></svg>`}
-function spark(pts){if(pts.length<2)return `<span class="spk"></span>`;const W=64,H=26,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs)||x0+1,y0=Math.min(...ys),y1=Math.max(...ys);
- const X=x=>2+(x-x0)/((x1-x0)||1)*(W-4),Y=y=>H-3-(y-y0)/((y1-y0)||1)*(H-6);
- return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${pts.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join("")}"/><circle cx="${X(pts[pts.length-1].x)}" cy="${Y(pts[pts.length-1].y)}" r="2.5"/></svg>`}
-function vStatsFam(f){const all=famSeries(f),days={"1m":30,"3m":91,"1y":365,"all":1e5}[prog.range],from=Date.now()-days*864e5,vids=[...new Set(all.flatMap(p=>p.n))];
- let h=back("Stats")+`<div class="hd"><div><div class="date">${MT[famMt(f)]||"Core lift"}</div><h1 style="font-size:28px">${esc(famName(f))}</h1></div></div>`;
- const ms=[["str","Strength"],["vol","Volume"],["sets","Sets"]];let ch;
- if(prog.fm==="str")ch=chart(all.filter(p=>p.x>=from-864e5),v=>Math.round(v)+"%");
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly bars">${g}<text x="${l}" y="${H-5}">${fd(pts[0].x)}</text><text x="${W-r}" y="${H-5}" text-anchor="end">This week</text></svg>`}
+// Pattern page (q empty) or path page. Paths list on a pattern page; exercises on a path page or a pattern without paths.
+function vStatsPat(p,q){const fn=matchX(p,q),all=idxSeries(fn),days={"1m":30,"3m":91,"1y":365,"all":1e5}[prog.range],from=Date.now()-days*864e5;
+ const exIds=loggedIds().filter(id=>fn(exById(id))),one=exIds.length===1?exById(exIds[0]):null;
+ let h=back(q?patName(p):"Stats")+`<div class="hd"><div><div class="date">${q?patName(p):(PAT[p]?(isComp(p)?"Compound":"Isolation")+": "+patSub(p):"Your own exercise")}</div><h1 style="font-size:28px">${esc(q?pathName(p,q):patName(p))}</h1></div></div>`;
+ const ms=[["str","Strength"],["sets","Hard sets"],["ton","Tonnage"]];let ch;
+ if(prog.fm==="str")ch=one?chart(exPoints(one).filter(x=>x.t>=from-864e5).map(x=>({x:x.t,y:x.best})),one.t==="r"?(v=>Math.round(v)):(v=>Math.round(toDisp(v)))):chart(all.filter(x=>x.x>=from-864e5),v=>Math.round(v)+"%");
  else{const nw=Math.min(52,Math.max(4,Math.ceil(Math.min(days,(Date.now()-(all.length?all[0].x:Date.now()))/864e5+7)/7))),pts=[];
-  for(let i=nw-1;i>=0;i--){const e=ad(new Date(),-i*7),a=kf(ad(e,-6)),b=kf(e);let v=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{const ex=exById(it.ex);if(famOf(ex)!==f)return;
-   v+=prog.fm==="sets"?it.sets.length:segs(it.sets).reduce((t,x)=>t+(ex.t==="r"?x.r:(x.w||0)*x.r),0)})});pts.push({x:e.getTime(),y:v})}
+  for(let i=nw-1;i>=0;i--){const e=ad(new Date(),-i*7),a=kf(ad(e,-6)),b=kf(e);let v=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{const ex=exById(it.ex);if(!fn(ex))return;
+   v+=prog.fm==="sets"?it.sets.filter(hard).length:segs(it.sets).reduce((t,x)=>t+(ex.t==="r"?x.r:(x.w||0)*x.r),0)})});pts.push({x:e.getTime(),y:v})}
   ch=bars(pts,prog.fm==="sets"?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=1000?Math.round(d/100)/10+"k":Math.round(d)}))}
- const c=famChange(all),last=all.length?all[all.length-1].y-100:0;
+ const c=idxChange(all),last=all.length?all[all.length-1].y-100:0;
  h+=`<div class="box"><div class="ctl"><div class="seg">${ms.map(m=>`<button class="${prog.fm===m[0]?"s":""}" data-a="pfm" data-v="${m[0]}">${m[1]}</button>`).join("")}</div></div>${ch}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
- <div class="st"><span><b>${(last>=0?"+":"−")+Math.abs(Math.round(last))}%</b>Since you started</span><span><b>${c==null?"–":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</b>Last 4 weeks</span><span><b>${all.length}</b>Sessions</span></div>
- ${prog.fm==="str"?`<p class="cap">Each variation is compared with itself, then averaged, so switching between them doesn’t skew the line. Start = 100%.</p>`:""}</div>`;
- h+=`<div class="sech"><h2>Variations</h2><span>Tracked on their own</span></div><div class="box">`+vids.map(id=>{const ex=exById(id),pts=exPoints(ex),b=Math.max(...pts.map(p=>p.best)),lt=Math.max(...pts.map(p=>p.t));
-  return `<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(ex.name)}</b><small>${ex.t==="r"?"Best set "+b+" reps":"Est. max "+fmtW(b)}, ${plural(pts.length,"session")}, last ${new Date(lt).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</small></span>${svg("down",18).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button>`}).join("")+`</div>`;
- const rec=S.sessions.filter(ss=>ss.items.some(it=>famOf(exById(it.ex))===f)).sort((a,b)=>b.start-a.start).slice(0,6);
- h+=`<div class="sech"><h2>Recent</h2></div><div class="box">`+rec.map(ss=>`<div class="li"><span class="t"><b>${pd(ss.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</b>${ss.items.filter(it=>famOf(exById(it.ex))===f).map(it=>{const ex=exById(it.ex);return `<small style="white-space:normal">${vids.length>1?esc(ex.name)+": ":""}${setsTxt(ex,it.sets)}</small>`}).join("")}</span></div>`).join("")+`</div>`;
+ <div class="st"><span><b>${(last>=0?"+":"−")+Math.abs(Math.round(last))}%</b>Since you started</span><span><b>${c==null?"–":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</b>Last 4 weeks</span><span><b>${weekHard(fn,0)}</b>Hard sets this week</span></div>
+ ${prog.fm==="str"?`<p class="cap">${one?"Estimated 1-rep max for each workout.":"Each exercise is compared with itself, then averaged, so mixing them (say, deadlifts and hip thrusts) gives one line. Start = 100%."}</p>`:prog.fm==="sets"?`<p class="cap">Hard sets each week: 4 or fewer reps left, or not reported.</p>`:`<p class="cap">Weight × reps, added up each week.</p>`}</div>`;
+ const paths=!q&&PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
+ if(paths.length)h+=`<div class="sech"><h2>Variations</h2><span>Tap to split them out</span></div><div class="box"><table class="tb lt"><thead><tr><th>Variation</th><th>Strength<br>4 weeks</th><th>Hard sets<br>this week</th><th></th></tr></thead><tbody>${paths.map(k=>{const f=matchX(p,k),cc=idxChange(idxSeries(f)),n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
+  return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td>${cc==null?"New":(cc>=0?"+":"−")+Math.abs(Math.round(cc*100))+"%"}</td><td>${weekHard(f,0)}</td><td class="go">${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</td></tr>`}).join("")}</tbody></table></div>`;
+ if(!paths.length||exIds.some(id=>!xOf(exById(id)).q)){const list=paths.length?exIds.filter(id=>!xOf(exById(id)).q):exIds;
+  h+=`<div class="sech"><h2>Exercises</h2></div><div class="box"><table class="tb lt"><thead><tr><th>Exercise</th><th>Est. max<br>${U()}</th><th>Best set<br>${U()}</th><th>Reps</th><th></th></tr></thead><tbody>${list.map(id=>{const ex=exById(id),b=bestOf(ex);
+   return `<tr data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(ex.name)}</b><small>${EQ[xOf(ex).e]||""}</small></td><td>${ex.t==="r"?"–":wCell(b.m)}</td><td>${ex.t==="r"?"BW":wCell(b.w)}</td><td>${b.r}</td><td class="go">${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</td></tr>`}).join("")}</tbody></table></div>`}
+ const rec=S.sessions.filter(ss=>ss.items.some(it=>fn(exById(it.ex)))).sort((a,b)=>b.start-a.start).slice(0,8);
+ h+=`<div class="sech"><h2>Recent</h2></div><div class="box"><table class="tb"><thead><tr><th>Date</th><th class="l">Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.flatMap(ss=>ss.items.filter(it=>fn(exById(it.ex))).map(it=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
+  return `<tr><td>${pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`})).join("")}</tbody></table></div>`;
  return h}
+// Best set by estimated 1-rep max: {m: est. max, w, r}.
+function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=ex.t==="r"?x.r:e1rm(x.w||0,x.r);if(m>b.m)b={m,w:ex.t==="r"?null:x.w,r:x.r}})}));return b}
 function vStatsEx(ex){
  const days={"1m":30,"3m":91,"1y":365,"all":1e5}[prog.range],from=Date.now()-days*864e5,all=exPoints(ex);
  let hv=0,mx=0;all.forEach(p=>{if(p.best>mx)mx=p.best;if(p.heavy>hv)hv=p.heavy});
  const pts=all.filter(p=>p.t>=from-864e5).map(p=>({x:p.t,y:p[prog.metric==="max"?"best":prog.metric==="heavy"?"heavy":"vol"]}));
  const fmt=ex.t==="r"?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=10000?Math.round(d/1000)+"k":Math.round(d)});
  const ms=[["max",ex.t==="r"?"Best set":"Est. max"],["heavy",ex.t==="r"?"Most reps":"Heaviest"],["vol",ex.t==="r"?"Total reps":"Volume"]];
- const fm=famOf(ex);
- let h=back(prog.fam===fm?famName(fm):"Stats")+`<div class="hd"><div><div class="date">${MT[mtOf(ex)]}</div><h1 style="font-size:28px">${esc(ex.name)}</h1></div></div>`;
+ const xx=xOf(ex);
+ let h=back(prog.pat===xx.p?(prog.path?pathName(xx.p,prog.path):patName(xx.p)):"Stats")+`<div class="hd"><div><div class="date">${esc(patName(xx.p))}${xx.q?", "+esc(pathName(xx.p,xx.q)).toLowerCase():""}${EQ[xx.e]?", "+EQ[xx.e].toLowerCase():""}</div><h1 style="font-size:28px">${esc(ex.name)}</h1></div></div>`;
  h+=`<div class="box"><div class="ctl"><div class="seg">${ms.map(m=>`<button class="${prog.metric===m[0]?"s":""}" data-a="pmet" data-v="${m[0]}">${m[1]}</button>`).join("")}</div></div>
  ${chart(pts,fmt)}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
  <div class="st"><span><b>${ex.t==="r"?mx:fmtW(mx)}</b>${ex.t==="r"?"Best set":"Est. 1-rep max"}</span><span><b>${ex.t==="r"?hv:fmtW(hv)}</b>${ex.t==="r"?"Most reps":"Heaviest"}</span><span><b>${all.length}</b>Sessions</span></div></div>`;
  h+=`<button class="sec" style="margin-bottom:8px" data-a="calib" data-v="${ex.id}">${svg("scale",18)}Find my weight</button>${S.exo[ex.id]&&S.exo[ex.id].note?`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`:""}`;
  const recent=S.sessions.filter(ss=>ss.items.some(i=>i.ex===ex.id)).slice(-5).reverse();
- h+=`<h2>Recent sets</h2><div class="box">`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id);return `<div class="li"><span class="t"><b>${pd(ss.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</b><small style="white-space:normal">${it.sets.map(x=>pv(ex,x)).join(", ")}</small></span></div>`}).join("")+`</div>`;
+ h+=`<h2>Recent sets</h2><div class="box"><table class="tb"><thead><tr><th>Date</th><th>Set</th><th>${ex.t==="r"?"":U()}</th><th>Reps</th></tr></thead><tbody>`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id);
+  return it.sets.map((x,j)=>`<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${j+1}</td><td>${ex.t==="r"?"":wCell(x.w)}</td><td>${x.r}${(x.d||[]).length?" + "+x.d.map(y=>(ex.t==="r"?"":wCell(y.w)+" "+U()+" × ")+y.r).join(", "):""}</td></tr>`).join("")}).join("")+`</tbody></table></div>`;
  return h}
 
 /* ---------- ranks ---------- */
@@ -1174,7 +1244,11 @@ function vSheet(){const s=sheet;let b="";
   `<p class="lbl">Exercises that work it: ${allEx().filter(e=>e.m.includes(m)).map(e=>esc(e.name)).join(", ")}.</p>`}
  if(s.kind==="sess"){const ss=S.sessions.find(x=>x.id===s.id);if(!ss){sheet=null;return""}
   b=head(esc(ss.name))+`<p class="lbl" style="margin:0 0 12px">${pd(ss.date).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}, ${dur(ss.end-ss.start)}, ${fmtV(sessVol(ss))} lifted</p>`+
-  ss.items.map(it=>{const ex=exById(it.ex);return `<div class="box"><b>${esc(ex.name)}</b><div class="lbl" style="margin-top:6px;line-height:1.7">${it.sets.map((x,j)=>`Set ${j+1}: ${pv(ex,x)}`).join("<br>")}</div></div>`}).join("")+
+  ss.items.map(it=>{const ex=exById(it.ex),rows=[];it.sets.forEach((x,j)=>{rows.push([String(j+1),x]);(x.d||[]).forEach((y,k)=>rows.push([(j+1)+"abcdefgh"[k+1],y]))});
+   const C=[["Set",r=>r[0]],ex.t==="r"?null:[U(),r=>r1(toDisp(r[1].w||0)).toLocaleString()],["Reps",r=>r[1].r]];
+   [["rir","RIR",v=>v],["rir","Effort",(v,x)=>effort(x.r,v)+"%"],["te","Down s",v=>v],["tc","Up s",v=>v],["rs","Stretch",v=>v==="f"?"Full":"Part"],["rc","Squeeze",v=>v==="f"?"Full":"Part"]].forEach(([f,n,fmt])=>{if(it.sets.some(x=>x[f]!=null&&x[f]!==""))C.push([n,r=>r[1][f]!=null&&r[1][f]!==""?fmt(r[1][f],r[1]):"–"])});
+   const cs=C.filter(Boolean);
+   return `<div class="box"><b>${esc(ex.name)}</b><table class="tb full"><thead><tr>${cs.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr class="${r[0].length>1&&isNaN(r[0])?"sub":""}">${cs.map(c=>`<td>${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}).join("")+
   `<button class="sec danger" data-a="delSess" data-id="${ss.id}">${s.sure?"Tap again to delete":"Delete this workout"}</button>`}
  if(s.kind==="summary"){const r=s.r;
   b=head("Workout complete")+`<div class="sum" style="margin-top:10px"><div class="box"><div class="big">${dur(r.ms)}</div><div class="lbl">Time</div></div><div class="box"><div class="big">${fmtV(r.vol)}</div><div class="lbl">Lifted</div></div></div>
@@ -1187,6 +1261,13 @@ function vSheet(){const s=sheet;let b="";
   <div class="box" style="margin-top:16px">${chart(w.slice(-60).map(x=>({x:pd(x.d).getTime(),y:x.kg})),v=>Math.round(toDisp(v)))}</div>`+
   (w.length?`<div class="box">`+w.slice(-8).reverse().map(x=>`<div class="li"><span class="t"><b>${toDisp(x.kg)} ${U()}</b></span><span class="lbl">${pd(x.d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</span><button class="mini" data-a="delW" data-v="${x.d}" aria-label="Delete">${svg("close",16)}</button></div>`).join("")+`</div>`:"")}
  if(s.kind==="calib")b=head("Find my weight")+vCalib(s.d);
+ if(s.kind==="mset"){const m=s.m,t=mTarget(m),from=kf(ad(new Date(),-6)),rows={};
+  S.sessions.forEach(ss=>{if(ss.date<from)return;ss.items.forEach(it=>{const ex=exById(it.ex),i=ex.m.indexOf(m);if(i<0)return;const n=it.sets.filter(hard).length;rows[it.ex]=rows[it.ex]||{n:0,k:i?.5:1};rows[it.ex].n+=n})});
+  const tot=Object.values(rows).reduce((a,r)=>a+r.n*r.k,0),a4=Math.round(muscleSets(28)[m]/4*2)/2;
+  b=head(MUS[m])+`<div class="sum"><div class="box"><div class="big">${Math.round(tot*2)/2}</div><div class="lbl">Hard sets this week</div></div><div class="box"><div class="big">${a4}</div><div class="lbl">4-week average</div></div></div>
+  <span class="fl">Weekly target</span><div class="box">${[["0","At least"],["1","At most"]].map(([k,n])=>`<div class="tgr"><span>${n}</span><div class="bt"><button class="ib" data-a="mtgs" data-k="${k}" data-v="-1" aria-label="${n} fewer">${svg("minus",16)}</button><b>${t[+k]}</b><button class="ib" data-a="mtgs" data-k="${k}" data-v="1" aria-label="${n} more">${svg("plus",16)}</button></div></div>`).join("")}${S.mtg[m]?`<button class="see" data-a="mtgr">Back to 10 to 20</button>`:""}</div>
+  <span class="fl">This week’s sets</span><div class="box">${Object.keys(rows).length?`<table class="tb"><thead><tr><th>Exercise</th><th>Hard sets</th><th>Counts as</th><th>Total</th></tr></thead><tbody>${Object.entries(rows).map(([id,r])=>`<tr><td class="nm">${esc(exById(id).name)}</td><td>${r.n}</td><td>${r.k===1?"Full":"Half"}</td><td>${r.n*r.k}</td></tr>`).join("")}</tbody></table>`:`<p class="lbl" style="margin:0">Nothing for ${MUS[m].toLowerCase()} in the last 7 days.</p>`}</div>
+  <button class="sec" data-a="muscle" data-v="${m}">Rank and exercises</button>`}
  if(s.kind==="rest"){const L=S.live,run=L&&restLeft()>0,opts=[0,30,45,60,90,120,150,180,240,300];
   b=head("Rest timer")+`<p class="lbl" style="margin:0">Starts when you tick a set and lets you know when it's time for the next one.</p><div class="rlen">${opts.map(o=>`<button class="${S.restLen===o?"s":""}" data-a="restLen" data-v="${o}">${o?clock(o*1000):"Off"}</button>`).join("")}</div>`+
   (run?`<button class="sec" style="margin-top:16px" data-a="restSkip">Skip this rest</button>`:"")}
@@ -1198,13 +1279,16 @@ function vPick(){const p=pick;
  if(p.custom){const c=p.custom;return `<div class="ov" data-a="pclose"><div class="sheet" role="dialog">${head}<label class="fl" for="cn">Name</label><input class="txt" id="cn" value="${esc(c.name)}" maxlength="40" placeholder="e.g. Machine chest press">
   <span class="fl">Tracked by</span><div class="seg on-bg">${[["w","Weight and reps"],["r","Reps only"]].map(o=>`<button class="${c.t===o[0]?"s":""}" data-a="ct" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>
   <span class="fl">Movement</span><div class="seg on-bg">${Object.keys(MT).map(k=>`<button class="${(c.mt||guessMt(c.m))===k?"s":""}" data-a="cmt" data-v="${k}">${MT[k]}</button>`).join("")}</div>
-  <span class="fl">Core lift</span><div class="msel">${[["","Its own"]].concat(Object.keys(FAM).map(f=>[f,FAM[f][0]])).map(o=>`<button class="${(c.f??guessF(c.name))===o[0]?"s":""}" data-a="cfam" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>
+  ${(()=>{const g=c.p!=null?{p:c.p,q:c.q||""}:guessPQ(c.name),pt=PAT[g.p],eq=c.eq||guessE(c.name);
+   return `<span class="fl">Movement</span><div class="msel">${[["","Its own"]].concat(Object.keys(PAT).map(k=>[k,PAT[k][0]])).map(o=>`<button class="${g.p===o[0]?"s":""}" data-a="cpat" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`+
+   (pt&&Object.keys(pt[3]).length?`<span class="fl">Variation</span><div class="msel">${Object.entries(pt[3]).map(([q,n])=>`<button class="${(g.q||Object.keys(pt[3])[0])===q?"s":""}" data-a="cpath" data-v="${q}">${n}</button>`).join("")}</div>`:"")+
+   `<span class="fl">Equipment</span><div class="msel">${Object.entries(EQ).map(([k,n])=>`<button class="${eq===k?"s":""}" data-a="ceq" data-v="${k}">${n}</button>`).join("")}</div>`})()}
   <span class="fl">Muscles worked</span><div class="msel">${Object.keys(MUS).map(m=>`<button class="${c.m.includes(m)?"s":""}" data-a="cm" data-v="${m}">${MUS[m]}</button>`).join("")}</div>
   <div class="acts"><button class="sec" style="width:auto" data-a="cback">Back</button><button class="pri" data-a="csave">Save exercise</button></div></div></div>`}
  return `<div class="ov" data-a="pclose"><div class="sheet tall ${p.anim?"up":""}" role="dialog">${head}<div style="position:relative;margin:8px 0 12px"><span style="position:absolute;left:12px;top:13px;color:var(--mut)">${svg("search",20)}</span><input class="txt" id="pq" placeholder="Search exercises" value="${esc(p.q)}" style="padding-left:42px" autocomplete="off"></div>
   <button class="sec" data-a="cnew" style="margin-bottom:8px">${svg("plus",18)}Create your own exercise</button><div id="pl">${pickList()}</div></div></div>`}
 function pickList(){const q=pick.q.trim().toLowerCase(),have=pick.target==="wk"?sheet.d.ex:S.live?S.live.items.map(i=>i.ex):[];
- const list=allEx().filter(e=>!q||e.name.toLowerCase().includes(q)||famName(famOf(e)).toLowerCase().includes(q)||e.m.some(m=>MUS[m].toLowerCase().includes(q)));
+ const list=allEx().filter(e=>!q||e.name.toLowerCase().includes(q)||(patName(xOf(e).p)+" "+patSub(xOf(e).p)).toLowerCase().includes(q)||e.m.some(m=>MUS[m].toLowerCase().includes(q)));
  if(!list.length)return `<p class="lbl" style="text-align:center;padding:20px">No match. Create it as your own exercise.</p>`;
  return list.map(e=>`<button class="li" data-a="padd" data-v="${e.id}" ${have.includes(e.id)?"disabled style='opacity:.4'":""}><span class="t"><b>${esc(e.name)}</b><small>${e.m.map(m=>MUS[m]).join(", ")}${e.t==="r"?", reps only":""}</small></span>${have.includes(e.id)?svg("check",18):svg("plus",18)}</button>`).join("")}
 
@@ -1216,7 +1300,7 @@ function render(){const a=document.getElementById("app"),csl={};a.querySelectorA
   (S.live?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
- swOpen=null;
+ swOpen=null;document.querySelectorAll(".cal2").forEach(c=>{const k=c.id.slice(2),t=c.querySelector(".tdy");c.scrollTop=calTop[k]!=null?calTop[k]:k==="r"&&t?t.offsetTop-6:c.scrollHeight});
  if(!live&&undo){undo=null;toast()}
  renderSheet();renderPick();figAnim()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
@@ -1242,11 +1326,6 @@ function sdEnd(){if(!sd)return;const x=sd;sd=null;if(!x.on)return;const v=x.dy/M
  if(x.dy>120||(x.dy>40&&v>.45)){x.sh.style.transform="translateY(110%)";noClick=Date.now();setTimeout(()=>{if(x.pk){pick=null;renderPick()}else{sheet=null;render()}},170)}
  else x.sh.style.transform=""}
 document.addEventListener("touchend",sdEnd);document.addEventListener("touchcancel",sdEnd);
-// Swipe the month grid sideways to change month.
-let msw=null;
-document.addEventListener("touchstart",e=>{const g=e.target.closest&&e.target.closest(".calb[data-k] .mg");msw=g?{x:e.touches[0].clientX,y:e.touches[0].clientY,k:g.closest(".calb").dataset.k,wk:g.id.startsWith("wg")}:null},{passive:true});
-document.addEventListener("touchend",e=>{if(!msw)return;const m=msw,t=e.changedTouches[0],dx=t.clientX-m.x,dy=t.clientY-m.y;msw=null;
- if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){noClick=Date.now();const v=dx<0?1:-1;if(m.wk)A.cwk({id:m.k,v});else A.cmon({id:m.k,v})}});
 // Drag the handle to reorder exercises in the workout editor.
 let drg=null;
 document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest(".grip");if(!g||!sheet||sheet.kind!=="wk")return;e.preventDefault();
@@ -1283,9 +1362,7 @@ const A={
  menuX(){menu=false;render()},
  csel(d){wsel=wsel===d.v?null:d.v;render()},
  cday(d){const k="cal:"+d.v;wsel=wsel===k?null:k;render()},
- cmon(d){const c=calV[d.id||"r"];c.m=new Date(c.m.getFullYear(),c.m.getMonth()+ +d.v,1);render()},
- cwk(d){calV[d.id].w+= +d.v;if(d.id==="s")hsel=null;render()},cwk0(d){calV[d.id].w=0;render()},
- calx(d){const k=d.id||"r",u=CALK[k];S.ui[u]=!S.ui[u];const t=new Date();calV[k].m=new Date(t.getFullYear(),t.getMonth(),1);calV[k].w=0;if(k==="s")hsel=null;save();render()},
+ calx(d){const k=d.id||"r",u=CALK[k];S.ui[u]=!S.ui[u];calTop[k]=null;if(k==="s")hsel=null;if(k==="r"&&wsel&&wsel.startsWith("cal:"))wsel=null;save();render()},
  hday(d){hsel=hsel===d.v?null:d.v;render()},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
  // Picking what the routine already plans removes the change instead of storing a copy.
@@ -1337,12 +1414,14 @@ const A={
   const tp=document.querySelector("#sh .tgp");if(tp)tp.scrollIntoView({block:"center"})}else{const p=lastSets(d.v);S.live.items.forEach(x=>x.open=false);S.live.items.push({ex:d.v,open:true,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))});save();pick=null;render()}},
  cnew(){pick.custom={name:pick.q.trim(),t:"w",m:[],mt:""};renderPick()},
  cmt(d){pick.custom.mt=d.v;renderPick()},
- cfam(d){const c=pick.custom,el=document.getElementById("cn");if(el)c.name=el.value;c.f=d.v;if(d.v&&FAM[d.v]&&!c.mt)c.mt=FAM[d.v][1];renderPick()},
+ cpat(d){const c=pick.custom,el=document.getElementById("cn");if(el)c.name=el.value;c.p=d.v;const ps=PAT[d.v]?Object.keys(PAT[d.v][3]):[];c.q=ps.includes(guessPQ(c.name).q)?guessPQ(c.name).q:ps[0]||"";renderPick()},
+ cpath(d){const c=pick.custom,el=document.getElementById("cn");if(el)c.name=el.value;if(c.p==null){const g=guessPQ(c.name);c.p=g.p}c.q=d.v;renderPick()},
+ ceq(d){const c=pick.custom,el=document.getElementById("cn");if(el)c.name=el.value;c.eq=d.v;renderPick()},
  cback(){pick.custom=null;renderPick()},
  ct(d){pick.custom.t=d.v;renderPick()},
  cm(d){const a=pick.custom.m,i=a.indexOf(d.v);i<0?a.push(d.v):a.splice(i,1);renderPick()},
  csave(){const c=pick.custom,n=c.name.trim();if(!n){document.getElementById("cn").focus();return}if(!c.m.length){c.err=1;const el=document.querySelector(".msel");el&&(el.style.outline="2px solid #e5484d",el.style.borderRadius="12px");return}
-  const e={id:"c"+uid(),name:n,m:c.m,t:c.t,e:c.t==="r"?30:1,mt:c.mt||guessMt(c.m),f:c.f??guessF(n)};S.custom.push(e);save();pick.custom=null;A.padd({v:e.id})},
+  const e={id:"c"+uid(),name:n,m:c.m,t:c.t,e:c.t==="r"?30:1,mt:c.mt||guessMt(c.m),...(()=>{const g=c.p!=null?{p:c.p,q:c.q||""}:guessPQ(n);if(g.p&&!g.q&&PAT[g.p])g.q=Object.keys(PAT[g.p][3])[0]||"";return g})(),eq:c.eq||guessE(n)};S.custom.push(e);save();pick.custom=null;A.padd({v:e.id})},
  start(d){sheet=null;if(S.live){live=true;render();return}startLive(S.workouts.find(w=>w.id===d.id))},
  resume(){live=true;scrollTo(0,0);render()},
  minimise(){live=false;render()},
@@ -1401,9 +1480,12 @@ const A={
   tab="today";sheet={kind:"summary",anim:true,r:{ms:end-L.start,vol:sessVol(ss),ups,prs}};scrollTo(0,0);render()},
  sess(d){sheet={kind:"sess",id:d.id,anim:true};renderSheet()},
  delSess(d){if(!sheet.sure){sheet.sure=true;renderSheet();return}S.sessions=S.sessions.filter(s=>s.id!==d.id);save();sheet=null;render()},
- pex(d){if(tab!=="stats"||prog.view!=="fam")prog.fam=null;prog.ex=d.v;prog.view="ex";tab="stats";sheet=null;render();scrollTo(0,0)},
- pfam(d){prog.fam=d.v;prog.view="fam";render();scrollTo(0,0)},pfm(d){prog.fm=d.v;render()},pmt(d){prog.mt=d.v;render()},
- pback(){prog.view=prog.view==="ex"&&prog.fam===famOf(exById(prog.ex))?"fam":"ov";render();scrollTo(0,0)},
+ pex(d){if(tab!=="stats"||prog.view!=="pat"){prog.pat=null;prog.path=null}prog.ex=d.v;prog.view="ex";tab="stats";sheet=null;render();scrollTo(0,0)},
+ ppat(d){prog.pat=d.v;prog.path=null;prog.view="pat";render();scrollTo(0,0)},ppath(d){prog.path=d.v;prog.view="pat";render();scrollTo(0,0)},pfm(d){prog.fm=d.v;render()},pmw(d){prog.mw=d.v;render()},
+ pback(){if(prog.view==="ex"&&prog.pat===xOf(exById(prog.ex)).p)prog.view="pat";else if(prog.view==="pat"&&prog.path)prog.path=null;else{prog.view="ov";prog.pat=prog.path=null}render();scrollTo(0,0)},
+ mset(d){sheet={kind:"mset",m:d.v,anim:true};renderSheet()},
+ mtgs(d){const m=sheet.m,t=[...mTarget(m)],k=+d.k;t[k]=Math.max(0,Math.min(40,t[k]+ +d.v));if(t[0]>t[1])k?t[0]=t[1]:t[1]=t[0];S.mtg[m]=t;save();renderSheet();render()},
+ mtgr(){delete S.mtg[sheet.m];save();renderSheet();render()},
  pmet(d){prog.metric=d.v;render()},prng(d){prog.range=d.v;render()},
  muscle(d){sheet={kind:"muscle",m:d.v,anim:true};renderSheet()},
  weight(){sheet={kind:"weight",anim:true};renderSheet()},
@@ -1518,6 +1600,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
  if(el.dataset.tgx==="pct"&&isFinite(v))t.pct=Math.max(30,Math.min(100,Math.round(v*2)/2));
  if(el.dataset.tgx==="tempo"&&isFinite(v))t.tempo[+el.dataset.j]=Math.max(0,Math.min(10,Math.round(v)));
  renderSheet()});
+document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null)){e.target.blur();return}if(e.key==="Escape"){if(pick){pick=null;renderPick()}else if(sheet){sheet=null;render()}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
 document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0])return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||!Array.isArray(v.sessions))throw 0;localStorage.setItem(K,JSON.stringify(v));S=load();applyTheme();note="Backup restored: "+S.sessions.length+" workouts.";}catch(x){note="That file isn't a Lifts backup."}render()};r.readAsText(e.target.files[0])});
