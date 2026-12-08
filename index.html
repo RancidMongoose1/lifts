@@ -208,9 +208,11 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .exf{display:flex;align-items:center;gap:10px;margin-top:10px}
 .exf .sec{flex:1 1 0;padding:12px 8px;font-size:14px;background:var(--bg);white-space:nowrap;height:46px}
 .exf .sec{max-width:none}
-.exrm{display:flex;justify-content:flex-end;margin:2px 0 8px}
-.exrm button{height:34px;padding:0 14px;border-radius:12px;background:var(--bg);color:#e5484d;font-size:14px;font-weight:600;transition:transform .1s ease,opacity .1s ease}
-.exrm button:active{transform:scale(.94);opacity:.75}
+.exhd{cursor:pointer;user-select:none;-webkit-user-select:none}
+.exhd .nm{display:flex;align-items:center;gap:10px;min-width:0}
+.exhd .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rmb{flex:none;white-space:nowrap;height:30px;padding:0 12px;border-radius:10px;background:var(--bg);color:#e5484d;font-size:13px;font-weight:600;transition:transform .1s ease,opacity .1s ease}
+.rmb:active{transform:scale(.94);opacity:.75}
 /* button mode: the selected set is highlighted and its buttons slide open beneath it */
 .sgw{border-radius:14px;transition:background-color .2s ease}
 .bm .sgw.sel,.bm .sgw.sel .sg2,.bm .sgw.sel .pr{background:var(--hl)}
@@ -619,9 +621,8 @@ function vLive(){const L=S.live;
  if(!S.tips[hk]&&L.items.length)h+=`<div class="hint"><span>${tip}</span><button data-a="tipok" data-v="${hk}">Got it</button></div>`;
  L.items.forEach((it,i)=>{const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
-  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><button class="exhd swc" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets</small><small>${lastLine(ex)}</small></span>${end}</button></div>`;
+  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><span class="nm"><b>${esc(ex.name)}</b>${it.open&&!SD?`<button class="rmb" data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button>`:""}</span><small>${nd} of ${it.sets.length} sets</small><small>${lastLine(ex)}</small></span>${end}</div></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
-   if(!SD)h+=`<div class="exrm"><button data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button></div>`;
    if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr ${rp?"rp":""}" style="text-align:center;background:none;padding:0 8px">${rp?"":`<span>${U()}</span>`}<span>Reps</span></span><span></span></div>`;
    const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);
    it.sets.forEach((s,j)=>{const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
