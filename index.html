@@ -615,7 +615,7 @@ function vSettings(){
 
 function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${restLeft()>0?`<button class="rest on" data-a="restMenu" aria-label="Rest timer">Rest <span class="tm3">${clock(restLeft()+999)}</span></button>`:`<button class="rest" data-a="restMenu" aria-label="Rest timer settings">Rest timer ${S.restLen?clock(S.restLen*1000):"off"}</button>`}</span><button class="fin" data-a="finish">Finish</button></div>`;
- h+=`<input class="txt" id="lname" value="${esc(L.name)}" style="font-size:24px;font-weight:700;background:none;padding:6px 0 12px" aria-label="Workout name">`;
+ h+=`<h1 style="font-size:24px;margin:6px 0 12px;overflow-wrap:anywhere">${esc(L.name)}</h1>`;
  const SA=S.ctl.add==="swipe",SD=S.ctl.del==="swipe",hk="sw_"+S.ctl.add+S.ctl.del;
  const tip=[SA?"Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe an exercise name right to add a set.":"Tap a set to show its + button for adding a sub-set.",SD?"Swipe left, then tap Delete, to delete a set, sub-set or exercise.":""].filter(Boolean).join(" ");
  if(!S.tips[hk]&&L.items.length)h+=`<div class="hint"><span>${tip}</span><button data-a="tipok" data-v="${hk}">Got it</button></div>`;
@@ -624,7 +624,7 @@ function vLive(){const L=S.live;
   h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><span class="nm"><b>${esc(ex.name)}</b>${it.open&&!SD?`<button class="rmb" data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button>`:""}</span><small>${nd} of ${it.sets.length} sets</small><small>${lastLine(ex)}</small></span>${end}</div></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
    if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr ${rp?"rp":""}" style="text-align:center;background:none;padding:0 8px">${rp?"":`<span>${U()}</span>`}<span>Reps</span></span><span></span></div>`;
-   const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);
+   const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);// -1 = none selected
    it.sets.forEach((s,j)=>{const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
     const inp=(x,k)=>(rp?"":`<input class="in" inputmode="decimal" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="w" value="${esc(x.w)}" aria-label="Weight set ${j+1}${k!=null?", sub-set "+(k+2):""}">`)+`<input class="in" inputmode="numeric" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="r" value="${esc(x.r)}" aria-label="Reps set ${j+1}${k!=null?", sub-set "+(k+2):""}">`;
     const bg=`<div class="swbg"><button class="sb ad swx" data-a="addSeg" data-i="${i}" data-j="${j}">+ Sub-set</button><button class="sb dl swx" data-a="delSet" data-i="${i}" data-j="${j}">Delete</button></div>`;
@@ -765,7 +765,7 @@ const A={
   it.sel=+d.j;t.d.splice(at,0,{w:S.fill.w&&exById(it.ex).t!=="r"?src.w:"",r:S.fill.r?src.r:""});it._new={j:+d.j,k:at};save();render();
   const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${d.j}"][data-k="${at}"][data-f="${exById(it.ex).t==="r"?"r":"w"}"]`);el&&el.focus()},
  delSeg(d){withUndo("Sub-set deleted",()=>S.live.items[d.i].sets[d.j].d.splice(+d.k,1))},
- selSet(d){selectSet(+d.i,+d.j)},
+ selSet(){},
  popSeg(d){const t=S.live.items[d.i].sets[d.j];if(t&&t.d&&t.d.length)A.delSeg({i:d.i,j:d.j,k:t.d.length-1})},
  rmEx(d){const it=S.live.items[d.i];if(!it._rm){it._rm=true;render();setTimeout(()=>{if(it._rm){it._rm=false;render()}},3000);return}it._rm=false;A.delEx(d)},
  ctladd(d){S.ctl.add=d.v;save();render()},ctldel(d){S.ctl.del=d.v;save();render()},
@@ -812,7 +812,15 @@ const A={
 };
 function selectSet(i,j){const it=S.live&&S.live.items[i];if(!it||it.sel===j)return;it.sel=j;saveSoon();
  document.querySelectorAll(`.sgw[data-i="${i}"]`).forEach(g=>g.classList.toggle("sel",+g.dataset.j===j))}
-document.addEventListener("click",e=>{const g=live&&e.target.closest&&e.target.closest(".sgw");if(g&&!e.target.closest(".sact,.sxm,.sxp"))selectSet(+g.dataset.i,+g.dataset.j)},true);
+// Tap a set to select it; tap the selected set (or the box you're typing in) again to deselect it and close the number pad.
+let wasFocused=null;document.addEventListener("pointerdown",e=>{wasFocused=e.target.tagName==="INPUT"&&e.target===document.activeElement?e.target:null},true);
+document.addEventListener("click",e=>{const g=live&&e.target.closest&&e.target.closest(".sgw");if(!g||e.target.closest(".sact,.sxm,.sxp,.cb"))return;
+ const i=+g.dataset.i,j=+g.dataset.j,inp=e.target.tagName==="INPUT";
+ if(inp&&wasFocused===e.target){e.target.blur();deselectSet(i);return}
+ if(!inp&&g.classList.contains("sel")){deselectSet(i);return}
+ selectSet(i,j)},true);
+function deselectSet(i){const it=S.live&&S.live.items[i];if(!it)return;it.sel=-1;saveSoon();const a=document.activeElement;if(a&&a.tagName==="INPUT")a.blur();
+ document.querySelectorAll(`.sgw[data-i="${i}"]`).forEach(g=>g.classList.remove("sel"))}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".sact button,.exf button,.sxm"))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},true);
 document.addEventListener("click",e=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&e.target.tagName!=="INPUT"&&!e.target.closest("label"))a.blur()},true);
 document.addEventListener("focusin",e=>{const el=e.target;if(live&&el.classList&&el.classList.contains("in")&&el.dataset.j!=null)selectSet(+el.dataset.i,+el.dataset.j)});
