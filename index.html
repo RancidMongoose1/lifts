@@ -363,6 +363,32 @@ input.txt[type=date]{-webkit-appearance:none;appearance:none;min-height:50px;tex
 .tgr .bt b{min-width:26px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
 .tgr .ib{width:36px;height:36px;border-radius:10px;background:var(--sf)}
 .tgp .see{margin:4px auto 2px}
+/* planning calendar (Workouts tab) */
+.calb{background:var(--sf);border-radius:20px;padding:10px 8px 8px;margin-bottom:12px}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:0 2px 4px}
+.mh b{font-size:16px}
+.mh .mini{color:var(--ink)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;touch-action:pan-y}
+.mdh{font-size:11px;color:var(--mut);text-align:center;font-weight:600;padding:4px 0}
+.mc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 1px 5px;border-radius:10px;min-height:50px;width:100%}
+.mc .mn{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.mc .mw{font-size:9.5px;line-height:1.2;font-weight:600;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc.did .mn{background:var(--ink);color:var(--bg)}
+.mc.did .mw{color:var(--ink)}
+.mc.tdy .mn{box-shadow:0 0 0 2px var(--ink)}
+.mc.tdy.did .mn{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.mc.miss .mw{text-decoration:line-through}
+.mc.chg .mw{text-decoration:underline dotted;text-underline-offset:2px}
+.mc.out{opacity:.3}
+.mc.sel{background:var(--bg)}
+.mkey{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--mut);padding:8px 0 2px}
+.mkey i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin-right:4px;vertical-align:-1px}
+.mkey i.o{background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.det .chips{margin:6px -16px 4px;padding:0 16px 2px}
+.det .chip{background:var(--bg)}
+.det .chip.s{background:var(--ink);color:var(--bg)}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 4px}
+.dt b{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -412,7 +438,7 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw)}};
+ const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw)},over:v.over&&typeof v.over==="object"?v.over:{}};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
  if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
  o.routines.forEach(r=>rNorm(r,o.created));
@@ -488,7 +514,10 @@ function toWeek(x){const st=pd(x.start),nd={};
  x.days=nd;x.mode="week"}
 // "Day 4 of 10" for cycles, "Week B" for two-week routines.
 function dayLabel(r,d){if(!r)return "";if(r.mode==="cycle")return "Day "+(slotOf(r,d)+1)+" of "+r.len;if(r.len===14)return slotOf(r,d)>=7?"Week B":"Week A";return ""}
-function sched(d){const k=kf(d);let r=curR()||{days:{}};
+// One-off changes from the calendar: S.over[date] = workout id, or "" for a rest day. They win over the routine.
+function sched(d){const k=kf(d);if(k in S.over){const w=wOf(S.over[k]);return w?[w]:[]}return planOf(d)}
+// What the routine (or, for past days, the routine in use then) plans for date d.
+function planOf(d){const k=kf(d);let r=curR()||{days:{}};
  if(k<todayK&&S.routineLog.length){let e=S.routineLog[0];for(const x of S.routineLog)if(x.from<=k)e=x;r=e}
  const w=wOf(r.days[slotOf(r,d)]);return w?[w]:[]}
 // Keep each workout's old days field in step with the active routine, so an older build still shows the same week.
@@ -665,15 +694,37 @@ function vWorkouts(){
  if(r){const o=wsel==="ar";h+=`<button class="acard ${o?"sel":""}" data-a="csel" data-v="ar" aria-expanded="${o}"><div class="top2"><b>${esc(r.name)}</b><span class="chv">${svg("down",18)}</span></div><small>${rSum(r)}</small>${strip(r)}</button>`;
   if(o)h+=`<div class="det">${rRows(r,true)}<div class="btns"><button class="sec" data-a="editRt" data-id="${r.id}">${svg("settings",18)}Edit routine</button></div></div>`}
  else h+=`<div class="box"><p>No active routine yet.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
- h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
- if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true)}
- else h+=`<div class="box"><p style="margin:0">Your routine has no workout days yet. Open it above to pick some.</p></div>`;
  if(sr.length){h+=secH("sr","Saved routines",sr.length);if(S.ui.sr){h+=`<div class="car" data-car="sr">${sr.slice(0,CAR).map(x=>rCard(x,"sr:"+x.id)).join("")}</div>`;const x=sr.find(y=>wsel==="sr:"+y.id);
   if(x)h+=`<div class="det fl2">${rRows(x,false)}<div class="btns"><button class="sec" data-a="editRt" data-id="${x.id}">${svg("settings",18)}Edit</button><button class="pri" data-a="useRt" data-id="${x.id}">Make active</button></div></div>`;
   if(sr.length>1)h+=`<button class="see" data-a="all" data-v="r">See all ${sr.length} routines</button>`}}
+ h+=vPlan();
+ h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
+ if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true)}
+ else h+=`<div class="box"><p style="margin:0">Your routine has no workout days yet. Open it above to pick some.</p></div>`;
  if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
   if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
  return h}
+// Planning calendar: a month grid. Past days show what was done (filled circle, crossed-out name if a planned workout was missed);
+// today and future show the plan. Tap a day for details; from today on, a day can be changed just for that date (S.over).
+let calM=null;
+function vPlan(){const t=new Date();if(!calM)calM=new Date(t.getFullYear(),t.getMonth(),1);
+ const first=ad(calM,-((calM.getDay()+6)%7)),sel=wsel&&wsel.startsWith("cal:")?wsel.slice(4):"";
+ let g="";for(let i=0;i<42;i++){const d=ad(first,i);if(i===35&&d.getMonth()!==calM.getMonth())break;const k=kf(d),ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],past=k<todayK;
+  const lab=ss.length?ss[0].name:pl?pl.name:"",cls=[d.getMonth()!==calM.getMonth()?"out":"",k===todayK?"tdy":"",ss.length?"did":"",past&&!ss.length&&pl?"miss":"",k in S.over?"chg":"",k===sel?"sel":""].join(" ");
+  g+=`<button class="mc ${cls}" data-a="cday" data-v="${k}" aria-label="${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}${lab?", "+esc(lab):""}"><span class="mn">${d.getDate()}</span><span class="mw">${esc(lab)||"&nbsp;"}</span></button>`}
+ let h=`<div class="sech"><h2>Calendar</h2><span>Tap a day to plan it</span></div><div class="calb"><div class="mh"><button class="mini" data-a="cmon" data-v="-1" aria-label="Previous month">${svg("back",18)}</button><b>${calM.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button class="mini" data-a="cmon" data-v="1" aria-label="Next month" style="transform:scaleX(-1)">${svg("back",18)}</button></div>
+ <div class="mg" id="mg">${["M","T","W","T","F","S","S"].map(x=>`<span class="mdh">${x}</span>`).join("")}${g}</div><div class="mkey"><span><i></i>Done</span><span><i class="o"></i>Today</span><span style="text-decoration:line-through">Missed</span><span style="text-decoration:underline dotted">Changed</span></div></div>`;
+ if(sel)h+=dayDet(sel);return h}
+function dayDet(k){const d=pd(k),ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],base=planOf(d)[0],ov=k in S.over,fut=k>=todayK;
+ let h=`<div class="det fl2"><div class="dt"><b>${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b>${k===todayK?`<span class="tdy2">Today</span>`:""}</div>`;
+ const dl=dayLabel(curR(),d);
+ h+=`<div class="dh">${pl?"Planned: "+esc(pl.name):"Rest day"}${ov?` (changed for this day${base?", routine says "+esc(base.name):", routine says rest"})`:dl&&fut?" ("+dl+")":""}</div>`;
+ if(ss.length)h+=ss.map(s=>`<button class="li" data-a="sess" data-id="${s.id}"><span class="t"><small>${esc(s.name)}</small></span><span class="lbl">${dur(s.end-s.start)}</span></button>`).join("");
+ else if(!fut&&pl)h+=`<p class="lbl" style="margin:6px 0 0">Not done.</p>`;
+ if(fut){h+=`<div class="dh" style="margin-top:10px">Change this day only</div><div class="chips">${[["","Rest"]].concat(S.workouts.map(w=>[w.id,esc(w.name)])).map(o=>`<button class="chip ${(pl?pl.id:"")===o[0]?"s":""}" data-a="cset" data-v="${k}" data-id="${o[0]}">${o[1]}</button>`).join("")}</div>`;
+  const bt=(ov?`<button class="sec" data-a="cclr" data-v="${k}">Back to routine</button>`:"")+(k===todayK&&pl&&!ss.some(s=>s.wid===pl.id)&&!S.live?`<button class="pri" data-a="start" data-id="${pl.id}">${svg("play",16)}Start</button>`:"");
+  if(bt)h+=`<div class="btns">${bt}</div>`}
+ return h+`</div>`}
 // "See all" sheet: search plus Recent or A to Z.
 function allList(){const s=sheet,q=s.q.trim().toLowerCase(),az=(a,b)=>a.name.localeCompare(b.name);
  if(s.t==="r"){let a=[curR()].filter(Boolean).concat(savedRts()).filter(r=>!q||r.name.toLowerCase().includes(q));if(s.sort==="az")a.sort(az);
@@ -882,6 +933,11 @@ function sdEnd(){if(!sd)return;const x=sd;sd=null;if(!x.on)return;const v=x.dy/M
  if(x.dy>120||(x.dy>40&&v>.45)){x.sh.style.transform="translateY(110%)";noClick=Date.now();setTimeout(()=>{if(x.pk){pick=null;renderPick()}else{sheet=null;render()}},170)}
  else x.sh.style.transform=""}
 document.addEventListener("touchend",sdEnd);document.addEventListener("touchcancel",sdEnd);
+// Swipe the month grid sideways to change month.
+let msw=null;
+document.addEventListener("touchstart",e=>{const g=e.target.closest&&e.target.closest("#mg");msw=g?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+document.addEventListener("touchend",e=>{if(!msw)return;const t=e.changedTouches[0],dx=t.clientX-msw.x,dy=t.clientY-msw.y;msw=null;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){noClick=Date.now();A.cmon({v:dx<0?1:-1})}});
 // Drag the handle to reorder exercises in the workout editor.
 let drg=null;
 document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest(".grip");if(!g||!sheet||sheet.kind!=="wk")return;e.preventDefault();
@@ -916,6 +972,11 @@ const A={
  plus(){menu=!menu;render()},
  menuX(){menu=false;render()},
  csel(d){wsel=wsel===d.v?null:d.v;render()},
+ cday(d){const k="cal:"+d.v;wsel=wsel===k?null:k;render()},
+ cmon(d){calM=new Date(calM.getFullYear(),calM.getMonth()+ +d.v,1);render()},
+ // Picking what the routine already plans removes the change instead of storing a copy.
+ cset(d){const b=planOf(pd(d.v))[0];if((b?b.id:"")===d.id)delete S.over[d.v];else S.over[d.v]=d.id;save();render()},
+ cclr(d){delete S.over[d.v];save();render()},
  sec(d){S.ui[d.v]=!S.ui[d.v];if(!S.ui[d.v]&&wsel&&wsel.startsWith(d.v+":"))wsel=null;save();render()},
  all(d){sheet={kind:"all",anim:true,t:d.v,q:"",sort:"recent"};renderSheet()},
  asort(d){sheet.sort=d.v;renderSheet()},
@@ -949,7 +1010,7 @@ const A={
  saveWk(){const d=sheet.d,n=d.name.trim();if(!n){const f=document.getElementById("wn");f.focus();f.placeholder="Give the workout a name";return}
   const rest={},tg={};d.ex.forEach(id=>{if(d.rest[id]!=null)rest[id]=d.rest[id];if(d.tg[id])tg[id]=d.tg[id]});
   const v={name:n,ex:d.ex,rest,tg};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else{const w={id:"w"+uid(),days:[],...v};S.workouts.push(w);S.ui.sw=true;wsel="sw:"+w.id;if(!S.routines.length){const r=mkRoutine("My routine");S.routines.push(r);S.activeRoutine=r.id}}save();sheet=null;render()},
- delWk(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}const id=sheet.d.id;S.workouts=S.workouts.filter(w=>w.id!==id);S.routines.forEach(r=>{for(const k in r.days)if(r.days[k]===id)delete r.days[k]});syncDays();save();sheet=null;render()},
+ delWk(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}const id=sheet.d.id;S.workouts=S.workouts.filter(w=>w.id!==id);for(const k in S.over)if(S.over[k]===id)delete S.over[k];S.routines.forEach(r=>{for(const k in r.days)if(r.days[k]===id)delete r.days[k]});syncDays();save();sheet=null;render()},
  close(){sheet=null;render()},
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
  pclose(){pick=null;renderPick()},
