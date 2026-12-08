@@ -205,9 +205,9 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .pr.rp{grid-template-columns:minmax(0,1fr)}
 .parts.br .pr{padding:3px 0}
 .new{animation:fold .22s ease}
-.exf{display:flex;align-items:center;gap:12px;margin-top:10px}
-.exf .sec{flex:1;padding:12px 16px;font-size:15px;background:var(--bg)}
-.exf .rmx{font-size:14px;font-weight:600;color:#e5484d;padding:12px 4px;margin-left:auto}
+.exf{display:flex;align-items:center;gap:10px;margin-top:10px}
+.exf .sec{flex:1 1 0;padding:12px 8px;font-size:14px;background:var(--bg);white-space:nowrap;height:46px}
+.exf .rmx{color:#e5484d}
 /* button mode: the selected set is highlighted and its buttons slide open beneath it */
 .sgw{border-radius:14px;transition:background-color .2s ease}
 .bm .sgw.sel,.bm .sgw.sel .sg2,.bm .sgw.sel .pr{background:var(--hl)}
@@ -216,14 +216,15 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .sact>div{overflow:hidden;display:flex;gap:8px;flex-wrap:wrap;padding-left:42px}
 .sgw.sel .sact{grid-template-rows:1fr;opacity:1;pointer-events:auto}
 .sgw.sel .sact>div{padding-bottom:10px;padding-top:2px}
-.sact button{font-size:14px;font-weight:600;height:40px;padding:0 16px;border-radius:999px;background:var(--bg);transition:transform .1s ease,opacity .1s ease}
-.sact button:active,.exf button:active,.sxm:active{transform:scale(.94);opacity:.75}
+.sact button{font-size:14px;font-weight:600;height:36px;padding:0 4px;transition:transform .1s ease,opacity .1s ease}
+.sact button:active,.exf button:active,.sxm:active,.sxp:active{transform:scale(.94);opacity:.75}
 .sact .danger{color:#e5484d}
 .sgw.sel>.sww .n{color:var(--ink)}
-.parts.mx .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}
-.parts.mx .pr.rp{grid-template-columns:minmax(0,1fr) 30px}
+.parts.mx .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}
+.parts.mx .pr.rp{grid-template-columns:minmax(0,1fr) 32px}
 .sxm{width:30px;height:30px;align-self:center;border-radius:50%;background:var(--bg);color:#e5484d;display:grid;place-items:center;visibility:hidden}
-.sgw.sel .sxm{visibility:visible}
+.sxp{width:30px;height:30px;align-self:center;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;visibility:hidden}
+.sgw.sel .sxm,.sgw.sel .sxp{visibility:visible}
 /* rest timer */
 .lhd .rest{display:flex;align-items:center;gap:4px}
 .lhd .rest.on{color:var(--ink);font-weight:600}
@@ -610,7 +611,7 @@ function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${restLeft()>0?`<button class="rest on" data-a="restMenu" aria-label="Rest timer">Rest <span class="tm3">${clock(restLeft()+999)}</span></button>`:`<button class="rest" data-a="restMenu" aria-label="Rest timer settings">Rest timer ${S.restLen?clock(S.restLen*1000):"off"}</button>`}</span><button class="fin" data-a="finish">Finish</button></div>`;
  h+=`<input class="txt" id="lname" value="${esc(L.name)}" style="font-size:24px;font-weight:700;background:none;padding:6px 0 12px" aria-label="Workout name">`;
  const SA=S.ctl.add==="swipe",SD=S.ctl.del==="swipe",hk="sw_"+S.ctl.add+S.ctl.del;
- const tip=[SA?"Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe an exercise name right to add a set.":"Tap a set to show its + Sub-set button.",SD?"Swipe left, then tap Delete, to delete a set, sub-set or exercise.":""].filter(Boolean).join(" ");
+ const tip=[SA?"Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe an exercise name right to add a set.":"Tap a set to show its + button for adding a sub-set.",SD?"Swipe left, then tap Delete, to delete a set, sub-set or exercise.":""].filter(Boolean).join(" ");
  if(!S.tips[hk]&&L.items.length)h+=`<div class="hint"><span>${tip}</span><button data-a="tipok" data-v="${hk}">Got it</button></div>`;
  L.items.forEach((it,i)=>{const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
@@ -621,13 +622,13 @@ function vLive(){const L=S.live;
    it.sets.forEach((s,j)=>{const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
     const inp=(x,k)=>(rp?"":`<input class="in" inputmode="decimal" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="w" value="${esc(x.w)}" aria-label="Weight set ${j+1}${k!=null?", sub-set "+(k+2):""}">`)+`<input class="in" inputmode="numeric" data-i="${i}" data-j="${j}"${k!=null?` data-k="${k}"`:""} data-f="r" value="${esc(x.r)}" aria-label="Reps set ${j+1}${k!=null?", sub-set "+(k+2):""}">`;
     const bg=`<div class="swbg"><button class="sb ad swx" data-a="addSeg" data-i="${i}" data-j="${j}">+ Sub-set</button><button class="sb dl swx" data-a="delSet" data-i="${i}" data-j="${j}">Delete</button></div>`;
-    h+=`<div class="sgw ${j===selJ?"sel":""}" data-i="${i}" data-j="${j}"><div class="sww ss${nw&&it._new.k==null?" new":""}">${bg}<div class="swc sg2 ${s.done?"ok":""}" data-sw="set" data-i="${i}" data-j="${j}">${SA?`<i class="cue"></i>`:""}<button class="n" data-a="selSet" data-i="${i}" data-j="${j}" aria-label="Select set ${j+1}">${j+1}</button><div class="parts ${br?"br":""}${br&&!SD?" mx":""}"><div class="pr ${rp?"rp":""}">${inp(s)}${br&&!SD?"<span></span>":""}</div>`+
-     sub.map((x,k)=>`<div class="sww su${nw&&it._new.k===k?" new":""}"><div class="swbg"><button class="sb dl swx" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}">Delete</button></div><div class="swc pr ${rp?"rp":""}" data-sw="sub" data-i="${i}" data-j="${j}" data-k="${k}">${inp(x,k)}${SD?"":`<button class="sxm" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Remove sub-set ${k+2}">${svg("minus",16)}</button>`}</div></div>`).join("")+
+    h+=`<div class="sgw ${j===selJ?"sel":""}" data-i="${i}" data-j="${j}"><div class="sww ss${nw&&it._new.k==null?" new":""}">${bg}<div class="swc sg2 ${s.done?"ok":""}" data-sw="set" data-i="${i}" data-j="${j}">${SA?`<i class="cue"></i>`:""}<button class="n" data-a="selSet" data-i="${i}" data-j="${j}" aria-label="Select set ${j+1}">${j+1}</button><div class="parts ${br?"br":""}${SA&&SD?"":" mx"}"><div class="pr ${rp?"rp":""}">${inp(s)}${SA&&SD?"":SA?"<span></span>":`<button class="sxp" data-a="addSeg" data-i="${i}" data-j="${j}" aria-label="Add sub-set to set ${j+1}">${svg("plus",16)}</button>`}</div>`+
+     sub.map((x,k)=>`<div class="sww su${nw&&it._new.k===k?" new":""}"><div class="swbg"><button class="sb dl swx" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}">Delete</button></div><div class="swc pr ${rp?"rp":""}" data-sw="sub" data-i="${i}" data-j="${j}" data-k="${k}">${inp(x,k)}${SA&&SD?"":SD?"<span></span>":`<button class="sxm" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Remove sub-set ${k+2}">${svg("minus",16)}</button>`}</div></div>`).join("")+
      `</div><button class="cb" data-a="tick" data-i="${i}" data-j="${j}" aria-label="Complete set ${j+1}">${svg("check",18)}</button></div></div>`;
     // Buttons mode: small actions under the selected set only.
-    const acts=(SA?"":`<button data-a="addSeg" data-i="${i}" data-j="${j}">+ Sub-set</button>`)+(SD?"":`<button class="danger" data-a="delSet" data-i="${i}" data-j="${j}">Delete set</button>`);
+    const acts=SD?"":`<button class="danger" data-a="delSet" data-i="${i}" data-j="${j}">Remove set</button>`;
     h+=(acts?`<div class="sact"><div>${acts}</div></div>`:"")+`</div>`});
-   const rmx=SD?"":`<button class="rmx" data-a="delEx" data-i="${i}">Remove exercise</button>`;
+   const rmx=SD?"":`<button class="sec rmx" data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button>`;
    if(!SA||rmx)h+=`<div class="exf">${SA?"":`<button class="sec" data-a="addSet" data-i="${i}">${svg("plus",18)}Add set</button>`}${rmx}</div>`;
    h+=`</div>`}
   h+=`</div>`;delete it._new});
@@ -808,6 +809,7 @@ function selectSet(i,j){const it=S.live&&S.live.items[i];if(!it||it.sel===j)retu
  document.querySelectorAll(`.sgw[data-i="${i}"]`).forEach(g=>g.classList.toggle("sel",+g.dataset.j===j))}
 document.addEventListener("pointerdown",e=>{const g=live&&e.target.closest&&e.target.closest(".sgw");if(g&&!e.target.closest(".sact,.sxm"))selectSet(+g.dataset.i,+g.dataset.j)},true);
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".sact button,.exf button,.sxm"))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},true);
+document.addEventListener("click",e=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&e.target.tagName!=="INPUT"&&!e.target.closest("label"))a.blur()},true);
 document.addEventListener("focusin",e=>{const el=e.target;if(live&&el.classList&&el.classList.contains("in")&&el.dataset.j!=null)selectSet(+el.dataset.i,+el.dataset.j)});
 // Deletes during a workout are undoable for a few seconds.
 function withUndo(msg,fn){const snap=JSON.stringify(S.live);fn();save();render();undo={snap,msg};toast()}
@@ -820,7 +822,8 @@ let toastT;function toast(){clearTimeout(toastT);const c=document.getElementById
 let sw=null,swOpen=null,noClick=0;const REV=88,SNAP=32;
 function swReset(el){if(!el)return;el.classList.remove("drag");el.style.transform="";const w=el.parentElement;setTimeout(()=>{if(!el.style.transform)w.classList.remove("l","r")},220)}
 function swDown(t,x,y,id){
- if(swOpen&&!t.closest(".swx")){const o=swOpen;swOpen=null;swReset(o);if(o.contains(t)){noClick=Date.now();sw=null;return}}
+ if(swOpen&&!t.closest(".swx")){const o=swOpen;swOpen=null;swReset(o);noClick=Date.now();sw=null;return}
+ if(sw&&sw.on)return;
  const el=t.closest("[data-sw]");sw=el&&live?{el,x,y,v:0,on:false,id}:null}
 // Returns true while this gesture is a sideways drag (so scrolling must be blocked).
 function swMove(x,y){const dx=x-sw.x,dy=y-sw.y;
