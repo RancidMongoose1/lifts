@@ -421,6 +421,13 @@ html{touch-action:manipulation}
 .exf .sec svg{flex:none}
 .metro{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:20px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .metro div{flex:1}.metro b{display:block;font-size:26px;letter-spacing:-.02em}.metro span{font-size:13px;opacity:.7}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}
+.cal label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--mut)}.cal .tgin{width:100%;background:var(--bg)}
+.calrir{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--mut)}.calrir>span{display:block;margin:4px 0 6px}
+.calrir .rq{display:flex;gap:4px}.calrir .rq button{flex:1;height:34px;border-radius:10px;background:var(--bg);font-weight:600;font-size:14px;color:var(--ink)}.calrir .rq button.s{background:var(--ink);color:var(--bg)}
+.calout{background:var(--ink);color:var(--bg);border-radius:20px;padding:16px 18px;margin:14px 0 4px;text-align:center}
+.calout b{display:block;font-size:34px;letter-spacing:-.02em;margin:2px 0}.calout span{display:block;font-size:13px;opacity:.75;line-height:1.4}.calout .why{opacity:1;margin-top:8px}
+.exf2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.exf2 .chip{display:flex;align-items:center;gap:6px;background:var(--bg);font-size:13px;padding:8px 12px}.exf2 .chip.s{background:var(--ink)}
 .metro button{background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 16px;font-weight:700}
 /* stats (v32) */
 .sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 4px}
@@ -965,6 +972,7 @@ function vStatsEx(ex){
  ${chart(pts,fmt)}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
  <div class="st"><span><b>${ex.t==="r"?mx:fmtW(mx)}</b>${ex.t==="r"?"Best set":"Est. 1-rep max"}</span><span><b>${ex.t==="r"?hv:fmtW(hv)}</b>${ex.t==="r"?"Most reps":"Heaviest"}</span><span><b>${all.length}</b>Sessions</span></div></div>`;
+ h+=`<button class="sec" style="margin-bottom:8px" data-a="calib" data-v="${ex.id}">${svg("scale",18)}Find my weight</button>${S.exo[ex.id]&&S.exo[ex.id].note?`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`:""}`;
  const recent=S.sessions.filter(ss=>ss.items.some(i=>i.ex===ex.id)).slice(-5).reverse();
  h+=`<h2>Recent sets</h2><div class="box">`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id);return `<div class="li"><span class="t"><b>${pd(ss.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</b><small style="white-space:normal">${it.sets.map(x=>pv(ex,x)).join(", ")}</small></span></div>`}).join("")+`</div>`;
  return h}
@@ -1009,7 +1017,7 @@ function vLive(){const L=S.live;
  if(!S.tips[hk]&&L.items.length)h+=`<div class="hint"><span>${tip}</span><button data-a="tipok" data-v="${hk}">Got it</button></div>`;
  L.items.forEach((it,i)=>{const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
-  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><span class="nm"><b>${esc(ex.name)}</b>${it.open&&!SD?`<button class="rmb" data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button>`:""}</span><small>${nd} of ${it.sets.length} sets</small>${it.tg?`<small>Target ${tgTxt(it.tg)} reps${it.tg.pct&&pctW(it.ex,it.tg.pct)!=null?" @ "+fmtW(pctW(it.ex,it.tg.pct)):""}</small>${tgX(it.tg).length?`<small>${tgX(it.tg).join(", ")}</small>`:""}`:""}<small>${lastLine(ex)}</small></span>${end}</div></div>`;
+  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><span class="nm"><b>${esc(ex.name)}</b>${it.open&&!SD?`<button class="rmb" data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button>`:""}</span><small>${nd} of ${it.sets.length} sets</small>${it.tg?`<small>Target ${tgTxt(it.tg)} reps${it.tg.pct&&pctW(it.ex,it.tg.pct)!=null?" @ "+fmtW(pctW(it.ex,it.tg.pct)):""}</small>${tgX(it.tg).length?`<small>${tgX(it.tg).join(", ")}</small>`:""}`:""}<small>${lastLine(ex)}</small>${S.exo[it.ex]&&S.exo[it.ex].note?`<small>Machine: ${esc(S.exo[it.ex].note)}</small>`:""}</span>${end}</div></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
    if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr ${rp?"rp":""}" style="text-align:center;background:none;padding:0 8px">${rp?"":`<span>${U()}</span>`}<span>Reps</span></span><span></span></div>`;
    const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);// -1 = none selected
@@ -1024,7 +1032,8 @@ function vLive(){const L=S.live;
     const acts=SD?"":`<button class="danger" data-a="delSet" data-i="${i}" data-j="${j}">${svg("minus",16)}Remove set</button>`;
     h+=(acts?`<div class="sact"><div>${acts}</div></div>`:"")+setRep(it,s,i,j,j===curSet(it))+`</div>`});
    const mt=S.met.on&&!rp?(it.tg&&it.tg.tempo||S.met.def):null;
-   if(!SA||mt)h+=`<div class="exf">${SA?"":`<button class="sec" data-a="addSet" data-i="${i}">${svg("plus",18)}Add set</button>`}${mt?`<button class="sec" data-a="metro" data-i="${i}" aria-label="Metronome, tempo ${tempoTxt(mt)}">${svg("metro",18)}${metro&&metro.i===i?"Stop":"Tempo "+tempoTxt(mt)}</button>`:""}</div>`;
+   if(!SA)h+=`<div class="exf"><button class="sec" data-a="addSet" data-i="${i}">${svg("plus",18)}Add set</button></div>`;
+   h+=`<div class="exf2">${rp?"":`<button class="chip" data-a="calib" data-i="${i}">${svg("scale",16)}Find my weight</button>`}${mt?`<button class="chip${metro&&metro.i===i?" s":""}" data-a="metro" data-i="${i}" aria-label="Metronome, tempo ${tempoTxt(mt)}">${svg("metro",16)}${metro&&metro.i===i?"Stop tempo":"Tempo "+tempoTxt(mt)}</button>`:""}</div>`;
    h+=`</div>`}
   h+=`</div>`;delete it._new});
  h+=`<button class="sec" data-a="pick" data-v="live">${svg("plus",18)}Add exercise</button><div style="height:12px"></div><button class="sec danger" data-a="discard">${S._disc?"Tap again to discard":"Discard workout"}</button>`;
@@ -1040,6 +1049,34 @@ function setRep(it,s,i,j,cur){const w=repWants(it),t=it.tg||{},R=num(s.r)||t.r1|
  if(w.tempo)h+=`<div class="rr"><span>Seconds${t.tempo?`, aim ${t.tempo[0]} down, ${t.tempo[2]} up`:""}</span><div class="rq"><label>Down<input class="rin" inputmode="decimal" data-i="${i}" data-j="${j}" data-f="te" value="${esc(s.te||"")}" placeholder="${t.tempo?t.tempo[0]:"–"}"></label><label>Up<input class="rin" inputmode="decimal" data-i="${i}" data-j="${j}" data-f="tc" value="${esc(s.tc||"")}" placeholder="${t.tempo?t.tempo[2]:"–"}"></label></div></div>`;
  if(w.rom)h+=`<div class="rr"><span>Range of motion</span><div class="rq">${[["rs","Stretch"],["rc","Squeeze"]].map(([f,n])=>`<div class="rq"><em>${n}</em>${[["f","Full"],["p","Part"]].map(o=>`<button class="${s[f]===o[0]?"s":""}${t.rom&&t.rom[f==="rs"?"s":"c"]===o[0]?" tg":""}" data-a="rep" data-i="${i}" data-j="${j}" data-f="${f}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`).join("")}</div></div>`;
  return h+`</div>`}
+// Warm-up calibrator ("Find my weight"): a light test set or two at the machine gives an estimated 1-rep max,
+// and from that the weight to set for the target (or a chosen goal). It doesn't build a workout. Machine settings and
+// the machine's weight steps are kept per exercise in S.exo.
+const GOALS={str:["Strength",3,6,2],mus:["Muscle",8,12,2],end:["Endurance",15,20,3]};
+function calTarget(d){const it=d.i>=0&&S.live?S.live.items[d.i]:null,t=it&&it.tg;
+ if(t&&!d.goal)return {r0:t.r0,r1:t.r1,rir:t.rir?Math.round(t.rir.reduce((a,b)=>a+b,0)/t.rir.length):2,pct:t.pct||null,tempo:t.tempo||null,from:"target"};
+ const g=GOALS[d.goal||"mus"];return {r0:g[1],r1:g[2],rir:g[3],pct:null,tempo:null,from:g[0]}}
+function calRes(d){const ok=d.tests.filter(x=>num(x.w)>0&&num(x.r)>0);if(!ok.length)return null;
+ const ests=ok.map(x=>e1rm(toKg(num(x.w)),Math.round(num(x.r))+(+x.rir||0))),m=Math.max(...ests),T=calTarget(d),st=wStep(d.id),mid=Math.round((T.r0+T.r1)/2);
+ let w=T.pct?m*T.pct/100:m/(1+Math.min(mid+T.rir,15)/30),why="";
+ const last=ok[ok.length-1],te=num(last.te),tt=T.tempo||S.met.def;if(isFinite(te)&&te+1<=tt[0]){w*=.95;why=`Your lowering took ${te} s, quicker than the ${tt[0]} s you’ll use, so this is 5% lighter.`}
+ return {m,w:Math.max(0,Math.round(w/st)*st),T,mid,why}}
+function vCalib(d){const ex=exById(d.id),T=calTarget(d),o=S.exo[d.id]||{};
+ let h=`<p class="cap" style="margin:0 0 10px"><b style="color:var(--ink)">${esc(ex.name)}</b>. Pick a light weight you could lift about 10 times, do one set at your normal tempo, then fill it in. Add a heavier set for a closer answer.</p>`;
+ const it=d.i>=0&&S.live?S.live.items[d.i]:null;
+ h+=`<span class="fl">Aiming for</span>`+(it&&it.tg?`<div class="seg on-bg"><button class="${!d.goal?"s":""}" data-a="calg" data-v="">This workout</button>${Object.keys(GOALS).map(k=>`<button class="${d.goal===k?"s":""}" data-a="calg" data-v="${k}">${GOALS[k][0]}</button>`).join("")}</div>`:`<div class="seg on-bg">${Object.keys(GOALS).map(k=>`<button class="${(d.goal||"mus")===k?"s":""}" data-a="calg" data-v="${k}">${GOALS[k][0]}</button>`).join("")}</div>`)+
+  `<p class="cap" style="margin:6px 0 0">${T.r0===T.r1?T.r0:T.r0+" to "+T.r1} reps with ${T.rir} left${T.pct?", at "+T.pct+"% of your max":""}${T.tempo?", tempo "+tempoTxt(T.tempo):""}.</p>`;
+ h+=d.tests.map((x,n)=>`<span class="fl">Test set ${n+1}</span><div class="box cal">${ex.t==="r"?"":`<label><span>${U()}</span><input class="tgin" inputmode="decimal" data-cal="w" data-n="${n}" value="${esc(x.w)}" aria-label="Weight"></label>`}<label><span>Reps</span><input class="tgin" inputmode="numeric" data-cal="r" data-n="${n}" value="${esc(x.r)}" aria-label="Reps"></label><label><span>Down s</span><input class="tgin" inputmode="decimal" data-cal="te" data-n="${n}" value="${esc(x.te)}" aria-label="Lowering seconds"></label><label><span>Up s</span><input class="tgin" inputmode="decimal" data-cal="tc" data-n="${n}" value="${esc(x.tc)}" aria-label="Lifting seconds"></label>
+  <div class="calrir"><span>Reps left in the tank</span><div class="rq">${[0,1,2,3,4,5].map(v=>`<button class="${+x.rir===v&&x.rir!==""?"s":""}" data-a="calr" data-n="${n}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div></div></div>`).join("");
+ if(d.tests.length<3)h+=`<button class="see" data-a="calt">Add a heavier test set</button>`;
+ h+=`<div id="calres">${calResHtml(d)}</div>`;
+ h+=`<span class="fl">This machine</span><div class="box"><span class="fl" style="margin-top:0">Weight steps (${U()})</span><div class="chips" style="margin:0 0 4px;padding:0">${(S.units==="lb"?[2.5,5,10,15]:[1,2,2.5,5,10]).map(v=>{const kg=toKg(v),cur=Math.abs(wStep(d.id)-kg)<.01;return `<button class="chip ${cur?"s":""}" style="background:${cur?"var(--ink)":"var(--bg)"}" data-a="cals" data-v="${kg}">${v}</button>`}).join("")}</div>
+  <label class="fl" for="calnote">Settings</label><input class="txt" id="calnote" value="${esc(o.note||"")}" placeholder="e.g. Seat 4, back pad 2, handles middle" maxlength="60" style="background:var(--bg)"></div>`;
+ h+=`<div class="acts">${it&&ex.t!=="r"?`<button class="pri" data-a="caluse" ${calRes(d)?"":"disabled"}>Use this weight</button>`:`<button class="pri" data-a="close">Done</button>`}</div>`;
+ return h}
+function calResHtml(d){const r=calRes(d),ex=exById(d.id);if(!r)return `<p class="cap" style="text-align:center;padding:10px 0">Fill in a test set to see your weight.</p>`;
+ if(ex.t==="r")return `<div class="calout"><span>You could do about</span><b>${Math.round(r.m)} reps</b><span>in one all-out set</span></div>`;
+ return `<div class="calout"><span>Set the machine to</span><b>${fmtW(r.w)}</b><span>for about ${r.mid} reps with ${r.T.rir} left. Estimated 1-rep max ${fmtW(r.m)}.</span>${r.why?`<span class="why">${r.why}</span>`:""}</div>`}
 // Metronome: a count-in, then a tone at the start of each part of the rep and a soft tick every second.
 let metro=null;
 function tone(f,len,vol){if(!actx)return;try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);const st=actx.currentTime;g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(vol||.3,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+len);o.start(st);o.stop(st+len+.02)}catch(e){}}
@@ -1099,6 +1136,7 @@ function vSheet(){const s=sheet;let b="";
   b=head("Weight")+`<label class="fl" for="bw">Today’s weight (${U()})</label><div class="btns"><input class="txt" id="bw" inputmode="decimal" placeholder="${w.length?toDisp(w[w.length-1].kg):""}"><button class="pri" style="width:auto" data-a="logW">Log</button></div>
   <div class="box" style="margin-top:16px">${chart(w.slice(-60).map(x=>({x:pd(x.d).getTime(),y:x.kg})),v=>Math.round(toDisp(v)))}</div>`+
   (w.length?`<div class="box">`+w.slice(-8).reverse().map(x=>`<div class="li"><span class="t"><b>${toDisp(x.kg)} ${U()}</b></span><span class="lbl">${pd(x.d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</span><button class="mini" data-a="delW" data-v="${x.d}" aria-label="Delete">${svg("close",16)}</button></div>`).join("")+`</div>`:"")}
+ if(s.kind==="calib")b=head("Find my weight")+vCalib(s.d);
  if(s.kind==="rest"){const L=S.live,run=L&&restLeft()>0,opts=[0,30,45,60,90,120,150,180,240,300];
   b=head("Rest timer")+`<p class="lbl" style="margin:0">Starts when you tick a set and lets you know when it's time for the next one.</p><div class="rlen">${opts.map(o=>`<button class="${S.restLen===o?"s":""}" data-a="restLen" data-v="${o}">${o?clock(o*1000):"Off"}</button>`).join("")}</div>`+
   (run?`<button class="sec" style="margin-top:16px" data-a="restSkip">Skip this rest</button>`:"")}
@@ -1258,6 +1296,11 @@ const A={
  start(d){sheet=null;if(S.live){live=true;render();return}startLive(S.workouts.find(w=>w.id===d.id))},
  resume(){live=true;scrollTo(0,0);render()},
  minimise(){live=false;render()},
+ calib(d){const i=d.i!=null&&d.i!==""?+d.i:-1,id=i>=0?S.live.items[i].ex:d.v;sheet={kind:"calib",anim:true,d:{id,i,goal:"",tests:[{w:"",r:"",rir:"",te:"",tc:""}]}};renderSheet()},
+ calg(d){sheet.d.goal=d.v;renderSheet()},calr(d){const x=sheet.d.tests[+d.n];x.rir=x.rir===d.v?"":d.v;renderSheet()},
+ calt(){const d=sheet.d,l=d.tests[d.tests.length-1];d.tests.push({w:"",r:"",rir:"",te:l.te,tc:l.tc});renderSheet()},
+ cals(d){const id=sheet.d.id;S.exo[id]={...(S.exo[id]||{}),step:+d.v};save();renderSheet()},
+ caluse(){const d=sheet.d,r=calRes(d);if(!r)return;const it=S.live.items[d.i];it.sets.forEach(x=>{if(!x.done)x.w=String(toDisp(r.w))});save();sheet=null;render()},
  rep(d){const s=S.live.items[d.i].sets[d.j],v=d.f==="rir"?+d.v:d.v;s[d.f]=s[d.f]===v?"":v;save();render()},
  metro(d){if(metro&&metro.i===+d.i)metroStop();else metroStart(+d.i)},metroOff(){metroStop()},
  tick(d){const it=S.live.items[d.i],s=it.sets[d.j],ex=exById(it.ex),av=lastAvg(ex.id);
@@ -1412,6 +1455,8 @@ document.addEventListener("input",e=>{const el=e.target;
  else if(el.id==="lname"&&S.live){S.live.name=el.value;saveSoon()}
  else if(el.id==="pq"&&pick){pick.q=el.value;document.getElementById("pl").innerHTML=pickList()}
  else if(el.id==="cn"&&pick&&pick.custom)pick.custom.name=el.value;
+ else if(el.dataset&&el.dataset.cal&&sheet&&sheet.kind==="calib"){sheet.d.tests[+el.dataset.n][el.dataset.cal]=el.value;const c=document.getElementById("calres");if(c)c.innerHTML=calResHtml(sheet.d);const u=document.querySelector('[data-a="caluse"]');if(u)u.disabled=!calRes(sheet.d)}
+ else if(el.id==="calnote"&&sheet&&sheet.kind==="calib"){const id=sheet.d.id;S.exo[id]={...(S.exo[id]||{}),note:el.value.trim()};saveSoon()}
  else if(el.classList.contains("rin")&&S.live){S.live.items[el.dataset.i].sets[el.dataset.j][el.dataset.f]=el.value;saveSoon()}
  else if(el.classList.contains("in")&&S.live){let s=S.live.items[el.dataset.i].sets[el.dataset.j];if(el.dataset.k!=null)s=s.d[el.dataset.k];s[el.dataset.f]=el.value;saveSoon()}});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.tgx==null||!sheet||sheet.kind!=="wk")return;const t=sheet.d.tg[sheet.d.ex[+el.dataset.i]],v=num(el.value);if(!t)return;
