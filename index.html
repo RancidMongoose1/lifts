@@ -77,8 +77,8 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .d.tdy b{background:var(--ink);color:var(--bg)}
 .d i{width:7px;height:7px;border-radius:50%}
 .d i.sch{box-shadow:inset 0 0 0 1.5px var(--mut)}
-.d i.full{background:var(--ink);box-shadow:none}
-.d i.miss{box-shadow:inset 0 0 0 1.5px #e5484d}
+.d i.full{background:#e5484d;box-shadow:none}
+.d i.miss{width:9px;height:2px;margin:2.5px 0;border-radius:1px;background:var(--mut)}
 /* lists */
 .li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .li:last-child{border-bottom:0;padding-bottom:0}
@@ -378,7 +378,10 @@ input.txt[type=date]{-webkit-appearance:none;appearance:none;min-height:50px;tex
 .mc.tdy .mn{box-shadow:0 0 0 2px var(--ink)}
 .mc.tdy.did .mn{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
 .mc.miss .mw{text-decoration:line-through}
-.mc.chg .mw{text-decoration:underline dotted;text-underline-offset:2px}
+.mc{position:relative}
+.mc.chg::after{content:"";position:absolute;top:4px;right:calc(50% - 19px);width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--sf)}
+.mc.chg.sel::after{box-shadow:0 0 0 1.5px var(--bg)}
+.mkey .c{width:6px;height:6px}
 .mc.out{opacity:.3}
 .mc.sel{background:var(--bg)}
 .mkey{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--mut);padding:8px 0 2px}
@@ -395,6 +398,8 @@ html{touch-action:manipulation}
 .mc.pw .mw{color:var(--ink)}
 .sheet .calb{background:var(--sf)}
 .tgin{width:48px;height:36px;border:0;border-radius:10px;background:var(--sf);text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);padding:0}
+.gear{width:40px;height:40px;border-radius:50%;background:var(--sf);color:var(--ink);display:grid;place-items:center;flex:none}
+h1.greet{font-size:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -408,6 +413,7 @@ html{touch-action:manipulation}
 {
 const K="lifts-offline-v1";
 const IC={
+rpt:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>',
 grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/>',
 cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
 dumb:'<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
@@ -444,7 +450,7 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal)},over:v.over&&typeof v.over==="object"?v.over:{}};
+ const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal)},over:v.over&&typeof v.over==="object"?v.over:{},nick:typeof v.nick==="string"?v.nick:""};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
  if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
  o.routines.forEach(r=>rNorm(r,o.created));
@@ -648,16 +654,18 @@ function vToday(){
  let wk="";for(let i=-3;i<=3;i++){const d=ad(t,i),k=kf(d),sc=sched(d).length,did=didOn(k);
   const cls=did?"full":sc&&k<todayK?"miss":sc?"sch":"";
   wk+=`<div class="d ${k===todayK?"tdy":""}">${DL[d.getDay()]}<b>${d.getDate()}</b><i class="${cls}"></i></div>`}
- let h=`<div class="hd"><div><div class="date">${t.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1>Today</h1></div></div>`;
+ let h=`<div class="hd"><div><div class="date">${t.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1 class="greet">${greet()}</h1></div><button class="gear" data-a="tab" data-v="settings" aria-label="Settings">${svg("settings",20)}</button></div>`;
  h+=`<div class="box stk ${calOpen?"open":""}" data-a="cal" role="button" aria-expanded="${calOpen}" aria-label="Workout streak ${si.cur}. ${calOpen?"Hide":"Show"} calendar"><div class="streak"><span class="num"><span class="big">${si.cur}</span>${flame(30)}</span><div class="sub"><b>Workout streak</b><span class="lbl">Best ${si.best}</span></div><span class="chev">${svg("down",22)}</span></div>${calOpen?calendar():`<div class="week">${wk}</div>`}</div>`;
  if(!S.workouts.length){return h+`<div class="empty"><div class="ib">${svg("dumb",26)}</div><b>No workouts yet</b><p>Create a workout, then choose its days in your routine.</p><div class="row2"><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button><button class="sec inl" data-a="sample">Load sample data</button></div></div>`}
  if(doneToday.length)h+=`<h2>Done today</h2>`+doneToday.map(s=>`<button class="box li" style="border:0;padding:16px" data-a="sess" data-id="${s.id}"><span class="ib">${svg("check")}</span><span class="t"><b>${esc(s.name)}</b><small>${dur(s.end-s.start)}, ${s.items.length} exercises, ${fmtV(sessVol(s))} lifted</small></span></button>`).join("");
  const left=todayW.filter(w=>!doneToday.some(s=>s.wid===w.id));
  if(left.length)h+=`<h2>Today’s workout</h2>`+left.map((w,n)=>card(w,n===left.length-1)).join("");
  else if(!doneToday.length){const n=nextUp();
-  h+=`<div class="box"><b style="display:block;font-size:17px">Rest day</b><p style="margin:4px 0 14px;color:var(--mut)">${dayLabel(curR(),t)?dayLabel(curR(),t)+". ":""}${n?`Next up: ${esc(n.w.name)} ${n.d}.`:`Your routine has no workout days yet. Set them in Workouts.`}</p><button class="sec" data-a="other">Start a workout anyway</button></div>`}
+  h+=`<div class="box"><b style="display:block;font-size:17px">Rest day</b><p style="margin:4px 0 14px;color:var(--mut)">${dayLabel(curR(),t)?dayLabel(curR(),t)+". ":""}${n?`Next up: ${esc(n.w.name)} ${n.d}.`:`Your routine has no workout days yet. Set them on the Routine page.`}</p><button class="sec" data-a="other">Start a workout anyway</button></div>`}
  else h+=`<button class="sec" data-a="other">Start a workout anyway</button>`;
  return h}
+// Morning 5:00 to 11:59, afternoon to 16:59, evening to 21:59, night otherwise.
+function greet(){const h=new Date().getHours(),p=h>=5&&h<12?"morning":h<17&&h>=12?"afternoon":h>=17&&h<22?"evening":"night";return "Good "+p+(S.nick?", "+esc(S.nick):"")}
 function card(w,other){const n=w.ex.length,dl=dayLabel(curR(),new Date());return `<div class="box wk"><h3>${esc(w.name)}</h3><span class="lbl">${dl?dl+", ":""}${n?n+(n===1?" exercise":" exercises"):"No exercises yet"}</span><button class="pri" style="margin-top:14px" data-a="start" data-id="${w.id}">${svg("play",16)}Start workout</button>${other?`<button class="sec" style="margin-top:10px" data-a="other">Start a different workout</button>`:""}</div>`}
 // Streak calendar: every week from the first workout (or the day the app was set up) to this week, Monday first.
 // Each worked-out day is a filled circle.
@@ -691,22 +699,28 @@ function wkDet(w,act){const u=usedOn(w,curR());
 const wCard=(w,k)=>`<button class="wc ${wsel===k?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${wsel===k}"><b>${esc(w.name)}</b><small>${plural(w.ex.length,"exercise")}</small></button>`;
 const rCard=(r,k)=>`<button class="rc ${wsel===k?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${wsel===k}"><b>${esc(r.name)}</b><small>${rSum(r)}</small>${strip(r)}</button>`;
 const secH=(k,t,n)=>`<button class="sech cl ${S.ui[k]?"op":""}" data-a="sec" data-v="${k}" aria-expanded="${S.ui[k]}"><h2>${t}</h2><span>${n}<span class="chv">${svg("down",16)}</span></span></button>`;
-function vWorkouts(){
- let h=`<div class="hd"><div><div class="date">Set up your training</div><h1>Workouts</h1></div><button class="add" data-a="plus" aria-label="New routine or workout" aria-expanded="${menu}">${svg("plus")}</button></div>`;
- if(menu)h+=`<div class="scr" data-a="menuX"></div><div class="pop" role="menu"><button data-a="newRt" role="menuitem">${svg("cal",20)}<span>New routine<small>Plan which workout on which day</small></span></button><button data-a="newWk" role="menuitem">${svg("dumb",20)}<span>New workout<small>A list of exercises</small></span></button></div>`;
- if(!S.workouts.length)return h+`<div class="empty"><b>No workouts yet</b><p>A workout is a list of exercises, like “Push”. Your routine says which day you do it.</p><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button></div>`;
- const r=curR(),aw=activeWks(),sr=savedRts(),sw=savedWks();
+// Routine page: the active routine, this week / month calendar, then saved routines.
+function vRoutine(){
+ let h=`<div class="hd"><div><div class="date">Plan your training</div><h1>Routine</h1></div><button class="add" data-a="newRt" aria-label="New routine">${svg("plus")}</button></div>`;
+ if(!S.workouts.length)return h+`<div class="empty"><b>Create a workout first</b><p>A routine says which workout you do on which day, so it needs at least one workout.</p><button class="pri inl" data-a="goNewWk">${svg("plus",18)}Create workout</button></div>`;
+ const r=curR(),sr=savedRts();
  h+=`<div class="sech"><h2>Active routine</h2></div>`;
  if(r){const o=wsel==="ar";h+=`<button class="acard ${o?"sel":""}" data-a="csel" data-v="ar" aria-expanded="${o}"><div class="top2"><b>${esc(r.name)}</b><span class="chv">${svg("down",18)}</span></div><small>${rSum(r)}</small>${strip(r)}</button>`;
   if(o)h+=`<div class="det">${rRows(r,true)}<div class="btns"><button class="sec" data-a="editRt" data-id="${r.id}">${svg("settings",18)}Edit routine</button></div></div>`}
  else h+=`<div class="box"><p>No active routine yet.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
  h+=vPlan();
- h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
- if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true)}
- else h+=`<div class="box"><p style="margin:0">Your routine has no workout days yet. Open it above to pick some.</p></div>`;
  if(sr.length){h+=secH("sr","Saved routines",sr.length);if(S.ui.sr){h+=`<div class="car" data-car="sr">${sr.slice(0,CAR).map(x=>rCard(x,"sr:"+x.id)).join("")}</div>`;const x=sr.find(y=>wsel==="sr:"+y.id);
   if(x)h+=`<div class="det fl2">${rRows(x,false)}<div class="btns"><button class="sec" data-a="editRt" data-id="${x.id}">${svg("settings",18)}Edit</button><button class="pri" data-a="useRt" data-id="${x.id}">Make active</button></div></div>`;
   if(sr.length>1)h+=`<button class="see" data-a="all" data-v="r">See all ${sr.length} routines</button>`}}
+ return h}
+// Workouts page: workouts the active routine uses, then saved ones.
+function vWorkouts(){
+ let h=`<div class="hd"><div><div class="date">Your exercise lists</div><h1>Workouts</h1></div><button class="add" data-a="newWk" aria-label="New workout">${svg("plus")}</button></div>`;
+ if(!S.workouts.length)return h+`<div class="empty"><b>No workouts yet</b><p>A workout is a list of exercises, like “Push”. Your routine says which day you do it.</p><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button></div>`;
+ const aw=activeWks(),sw=savedWks();
+ h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
+ if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true)}
+ else h+=`<div class="box"><p style="margin:0">Your routine has no workout days yet. Pick some on the Routine page.</p></div>`;
  if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
   if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
  return h}
@@ -724,8 +738,9 @@ function calCell(d,out){const k=kf(d),sel=wsel&&wsel.startsWith("cal:")?wsel.sli
 // Workouts tab calendar: this week by default; expands to the month. Tap a day to plan it.
 function vPlan(){const t=new Date(),open=S.ui.cal;if(!calM)calM=new Date(t.getFullYear(),t.getMonth(),1);
  let h=`<div class="sech"><h2>${open?"Calendar":"This week"}</h2><span>Tap a day to plan it</span></div><div class="calb">`;
- if(open)h+=mHead(calM,"cmon")+mGrid(calM,calCell,"mg")+`<div class="mkey"><span><i></i>Done</span><span><i class="o"></i>Today</span><span style="text-decoration:line-through">Missed</span><span style="text-decoration:underline dotted">Changed</span></div>`;
- else{const m=monday(t);let g="";for(let i=0;i<7;i++)g+=calCell(ad(m,i),false);h+=`<div class="mg">${MDH}${g}</div>`}
+ if(open)h+=mHead(calM,"cmon")+mGrid(calM,calCell,"mg")+`<div class="mkey"><span><i></i>Done</span><span><i class="o"></i>Today</span><span style="text-decoration:line-through">Missed</span><span><i class="c"></i>Changed</span></div>`;
+ else{const m=monday(t);let g="";for(let i=0;i<7;i++)g+=calCell(ad(m,i),false);h+=`<div class="mg">${MDH}${g}</div>`;
+  if(Object.keys(S.over).some(k=>k>=kf(m)&&k<=kf(ad(m,6))))h+=`<div class="mkey"><span><i class="c"></i>Changed for that day only</span></div>`}
  h+=`<button class="see cx" data-a="calx" aria-expanded="${open}">${open?"Show this week":"Show the month"}<span class="chv${open?" up":""}">${svg("down",14)}</span></button></div>`;
  const sel=wsel&&wsel.startsWith("cal:")?wsel.slice(4):"";if(sel)h+=dayDet(sel);return h}
 function dayDet(k){const d=pd(k),ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],base=planOf(d)[0],ov=k in S.over,fut=k>=todayK;
@@ -812,7 +827,8 @@ function vRanks(){
 
 function vSettings(){
  const seg=(a,cur,opts)=>`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?"s":""}" data-a="${a}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
- return `<div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
+ return `<button class="bk" data-a="tab" data-v="today">${svg("back",18)}Today</button><div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
+ <h2>You</h2><div class="box"><label class="fl" for="nick" style="margin-top:0">Nickname</label><input class="txt" id="nick" value="${esc(S.nick)}" placeholder="Used in the greeting on Today" maxlength="24" autocomplete="off" style="background:var(--bg)"></div>
  <h2>Units</h2><div class="box">${seg("units",S.units,[["kg","Kilograms"],["lb","Pounds"]])}</div>
  <h2>Workout controls</h2><div class="box"><p>How you add and delete sets, sub-sets and exercises during a workout.</p><div class="fset"><span>Adding</span>${seg("ctladd",S.ctl.add,[["swipe","Swipe"],["btn","Buttons"]])}</div><div class="fset"><span>Deleting</span>${seg("ctldel",S.ctl.del,[["swipe","Swipe"],["btn","Buttons"]])}</div></div>
  <h2>Undo messages</h2><div class="box"><p>Show an Undo bar after deleting during a workout.</p>${[["ex","Exercises"],["set","Sets"],["sub","Sub-sets"]].map(([k,n])=>`<div class="fset"><span style="width:76px">${n}</span>${seg("undoset",S.undo[k]?"on":"off",[["on","On"],["off","Off"]]).replace(/data-a="undoset"/g,`data-a="undoset" data-k="${k}"`)}</div>`).join("")}</div>
@@ -917,8 +933,8 @@ function pickList(){const q=pick.q.trim().toLowerCase(),have=pick.target==="wk"?
 /* ---------- render ---------- */
 function render(){const a=document.getElementById("app"),csl={};a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
  if(live&&S.live){a.innerHTML=vLive()}
- else{const T=[["today","Today","cal"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"],["settings","Settings","settings"]];
-  a.innerHTML={today:vToday,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
+ else{const T=[["today","Today","cal"],["routine","Routine","rpt"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"]];
+  a.innerHTML={today:vToday,routine:vRoutine,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
   (S.live?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
@@ -985,6 +1001,7 @@ const A={
  tab(d){tab=d.v;menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
  newWk(){menu=false;sheet={kind:"wk",anim:true,d:{name:"",days:[],ex:[],rest:{},tg:{},ropen:-1,topen:-1}};render()},
  plus(){menu=!menu;render()},
+ goNewWk(){tab="workouts";scrollTo(0,0);A.newWk()},
  menuX(){menu=false;render()},
  csel(d){wsel=wsel===d.v?null:d.v;render()},
  cday(d){const k="cal:"+d.v;wsel=wsel===k?null:k;render()},
@@ -1176,6 +1193,7 @@ document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.datas
 document.addEventListener("input",e=>{const el=e.target;
  if(el.id==="wn"&&sheet)sheet.d.name=el.value;
  else if(el.id==="rn"&&sheet)sheet.d.name=el.value;
+ else if(el.id==="nick"){S.nick=el.value.trim();saveSoon()}
  else if(el.dataset&&el.dataset.tgi!=null&&sheet&&sheet.kind==="wk"){const t=sheet.d.tg[sheet.d.ex[+el.dataset.tgi]],v=parseInt(el.value,10);if(t&&v>0)t[el.dataset.f]=Math.min(el.dataset.f==="s"?10:50,v)}
  else if(el.id==="aq"&&sheet){sheet.q=el.value;document.getElementById("al").innerHTML=allList()}
  else if(el.id==="lname"&&S.live){S.live.name=el.value;saveSoon()}
