@@ -344,6 +344,16 @@ input.txt[type=date]{-webkit-appearance:none;appearance:none;min-height:50px;tex
 .drow.open .dlb{padding-top:6px}
 .drow.open .ex{transform:rotate(180deg)}
 .seg button:disabled{opacity:.35}
+/* workout editor rows: drag handle and rest per exercise */
+.wrow{position:relative;background:var(--sf);transition:transform .15s ease}
+.wrow.drg{transition:none;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:12px}
+.grip{touch-action:none;cursor:grab;color:var(--mut);display:grid;place-items:center;width:28px;height:40px;margin-left:-6px;flex:none;-webkit-user-select:none;user-select:none}
+.rpill{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:600;color:var(--mut)}
+.rpill.set{color:var(--ink)}
+.rlen.sm{margin:2px 0 10px;grid-template-columns:repeat(4,1fr);gap:6px}
+.rlen.sm button{height:38px;border-radius:11px;background:var(--bg);font-size:13px}
+.rlen.sm .s{background:var(--ink);color:var(--bg)}
+.sheet{will-change:transform}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -357,6 +367,7 @@ input.txt[type=date]{-webkit-appearance:none;appearance:none;min-height:50px;tex
 {
 const K="lifts-offline-v1";
 const IC={
+grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/>',
 cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
 dumb:'<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
 chart:'<path d="M4 20h16"/><path d="M5 15l4-4 3 3 7-8"/>',
@@ -768,7 +779,7 @@ function vSheet(){const s=sheet;let b="";
  const head=t=>`<div class="grab"></div><div class="sh"><h3>${t}</h3><button class="x" data-a="close" aria-label="Close">${svg("close",16)}</button></div>`;
  if(s.kind==="wk"){const d=s.d;
   b=head(d.id?"Edit workout":"New workout")+`<label class="fl" for="wn">Name</label><input class="txt" id="wn" value="${esc(d.name)}" placeholder="e.g. Push day" maxlength="30" autocomplete="off">
-  <span class="fl">Exercises</span><div class="box" style="padding:12px 14px">${d.ex.length?d.ex.map((id,i)=>`<div class="li" style="padding:8px 0"><span class="t"><b>${esc(exById(id).name)}</b><small>${exById(id).m.map(m=>MUS[m]).join(", ")}</small></span><button class="mini" data-a="wmv" data-v="${i}" data-dir="-1" ${i?"":"disabled"} aria-label="Move up">${svg("up",18)}</button><button class="mini" data-a="wmv" data-v="${i}" data-dir="1" ${i<d.ex.length-1?"":"disabled"} aria-label="Move down">${svg("down",18)}</button><button class="mini" data-a="wrm" data-v="${i}" aria-label="Remove">${svg("close",16)}</button></div>`).join(""):`<p style="margin:0">No exercises yet.</p>`}</div>
+  <span class="fl">Exercises</span><div class="box" style="padding:12px 14px">${d.ex.length?d.ex.map((id,i)=>{const rv=d.rest[id],op=d.ropen===i;return `<div class="li wrow" data-i="${i}" style="padding:8px 0"><span class="grip" aria-hidden="true">${svg("grip",20)}</span><span class="t"><b>${esc(exById(id).name)}</b><small>${exById(id).m.map(m=>MUS[m]).join(", ")}</small><button class="rpill ${rv!=null?"set":""}" data-a="wrest" data-v="${i}" aria-expanded="${op}">Rest ${rv==null?"default ("+(S.restLen?clock(S.restLen*1000):"off")+")":rv?clock(rv*1000):"off"}</button></span><button class="mini" data-a="wrm" data-v="${i}" aria-label="Remove">${svg("close",16)}</button></div>${op?`<div class="rlen sm">${[[null,"Default"],[0,"Off"],[30],[60],[90],[120],[180],[240],[300]].map(o=>`<button class="${(rv==null?null:rv)===o[0]?"s":""}" data-a="wrv" data-i="${i}" data-v="${o[0]==null?"":o[0]}">${o[1]||clock(o[0]*1000)}</button>`).join("")}</div>`:""}`}).join(""):`<p style="margin:0">No exercises yet.</p>`}</div>
   <button class="sec" data-a="pick" data-v="wk">${svg("plus",18)}Add exercise</button>
   ${d.sure?(u=>u.length?`<p class="note">Used in ${andList(u.map(r=>esc(r.name)))}. Those days become rest days.</p>`:"")(S.routines.filter(r=>Object.values(r.days).includes(d.id))):""}<div class="acts">${d.id?`<button class="sec danger" style="width:auto" data-a="delWk">${d.sure?"Confirm":"Delete"}</button>`:""}<button class="pri" data-a="saveWk">${d.id?"Save changes":"Create workout"}</button></div>`}
  if(s.kind==="rt"){const d=s.d,cyc=d.mode==="cycle",wk=d.len===7||d.len===14,t=new Date();
@@ -841,10 +852,40 @@ function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".she
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
  document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>{if(sl[c.dataset.slot]!=null){c.scrollLeft=sl[c.dataset.slot];return}const x=c.querySelector(".chip.s");if(!x)return;
-  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});if(sheet)sheet.anim=false;document.body.style.overflow=sheet||pick?"hidden":""}
-function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});if(pick)pick.anim=false;document.body.style.overflow=sheet||pick?"hidden":""}
+  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});if(sheet)sheet.anim=false;lockScroll(!!(sheet||pick))}
+function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});if(pick)pick.anim=false;lockScroll(!!(sheet||pick))}
+// While a sheet is open the page behind can't move. overflow:hidden alone doesn't stop iPhone Safari, so the body is pinned in place.
+function lockScroll(on){const b=document.body,st=b.style;
+ if(on&&!("lk" in b.dataset)){const y=scrollY;b.dataset.lk=y;st.position="fixed";st.top=-y+"px";st.left="0";st.right="0";st.overflow="hidden"}
+ else if(!on&&"lk" in b.dataset){const y=+b.dataset.lk;delete b.dataset.lk;st.position=st.top=st.left=st.right=st.overflow="";scrollTo(0,y)}}
+// Swipe a sheet down to close it: from the handle or title at any time, or from the content when it's scrolled to the top.
+let sd=null;
+document.addEventListener("touchstart",e=>{sd=null;const sh=e.target.closest&&e.target.closest(".sheet");if(!sh||e.touches.length>1)return;
+ if(e.target.closest(".sc,.car,.grip,input,textarea,select"))return;
+ if(!e.target.closest(".grab,.sh")&&sh.scrollTop>0)return;
+ sd={sh,y0:e.touches[0].clientY,x0:e.touches[0].clientX,t0:Date.now(),dy:0,on:false,pk:!!sh.closest("#pk")}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!sd)return;const t=e.touches[0],dy=t.clientY-sd.y0,dx=t.clientX-sd.x0;
+ if(!sd.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){sd=null;return}if(dy<-6||(dy>6&&sd.sh.scrollTop>0)){sd=null;return}if(dy<=8)return;sd.on=true;sd.y0=t.clientY;sd.t0=Date.now();sd.sh.style.transition="none"}
+ e.preventDefault();sd.dy=Math.max(0,t.clientY-sd.y0);sd.sh.style.transform=`translateY(${sd.dy}px)`},{passive:false});
+function sdEnd(){if(!sd)return;const x=sd;sd=null;if(!x.on)return;const v=x.dy/Math.max(1,Date.now()-x.t0);x.sh.style.transition="transform .18s ease";
+ if(x.dy>120||(x.dy>40&&v>.45)){x.sh.style.transform="translateY(110%)";noClick=Date.now();setTimeout(()=>{if(x.pk){pick=null;renderPick()}else{sheet=null;render()}},170)}
+ else x.sh.style.transform=""}
+document.addEventListener("touchend",sdEnd);document.addEventListener("touchcancel",sdEnd);
+// Drag the handle to reorder exercises in the workout editor.
+let drg=null;
+document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest(".grip");if(!g||!sheet||sheet.kind!=="wk")return;e.preventDefault();
+ if(sheet.d.ropen>=0){sheet.d.ropen=-1;renderSheet();return}
+ const row=g.closest(".wrow");drg={row,rows:[...row.parentNode.querySelectorAll(".wrow")],i:+row.dataset.i,to:+row.dataset.i,y0:e.clientY,h:row.getBoundingClientRect().height,id:e.pointerId};
+ row.classList.add("drg");try{g.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener("pointermove",e=>{if(!drg||e.pointerId!==drg.id)return;e.preventDefault();const dy=e.clientY-drg.y0,n=drg.rows.length;
+ drg.to=Math.max(0,Math.min(n-1,drg.i+Math.round(dy/drg.h)));drg.row.style.transform=`translateY(${dy}px)`;
+ drg.rows.forEach((r,j)=>{if(r===drg.row)return;r.style.transform=j>drg.i&&j<=drg.to?`translateY(${-drg.h}px)`:j<drg.i&&j>=drg.to?`translateY(${drg.h}px)`:""})});
+function drgEnd(e){if(!drg||e.pointerId!==drg.id)return;const x=drg;drg=null;const a=sheet.d.ex,[m]=a.splice(x.i,1);a.splice(x.to,0,m);noClick=Date.now();renderSheet()}
+document.addEventListener("pointerup",drgEnd);document.addEventListener("pointercancel",drgEnd);
 // Rest timer: counts down from S.restLen after each ticked set. When it ends: sound, buzz, and a card that any tap clears (it also clears itself).
-function restLeft(){const L=S.live;return L&&L.rest&&S.restLen?L.rest+S.restLen*1000-Date.now():0}
+// Each exercise can have its own rest (item.rest, from the workout); otherwise S.restLen. restFor is fixed when the set is ticked.
+const restDur=()=>{const L=S.live;return L&&L.restFor!=null?L.restFor:S.restLen};
+function restLeft(){const L=S.live,n=restDur();return L&&L.rest&&n?L.rest+n*1000-Date.now():0}
 let actx=null;function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
 function beep(){if(!actx)return;try{[0,.22].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.18);o.start(s);o.stop(s+.2)})}catch(e){}}
 let rdT;function restDone(){S.live.rest=null;save();if(live)render();beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
@@ -852,22 +893,22 @@ let rdT;function restDone(){S.live.rest=null;save();if(live)render();beep();try{
 function rdClose(){clearTimeout(rdT);const c=document.getElementById("rd");if(c)c.innerHTML=""}
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".rdone")){e.preventDefault();e.stopPropagation();rdClose();noClick=Date.now()}},true);
 setInterval(()=>{document.querySelectorAll(".tm[data-start],.tm2[data-start]").forEach(e=>e.textContent=clock(Date.now()- +e.dataset.start));
- if(S.live&&S.live.rest&&S.restLen){const l=restLeft();if(l<=0)restDone();else document.querySelectorAll(".tm3").forEach(e=>e.textContent=clock(l+999))}},500);
+ if(S.live&&S.live.rest&&restDur()){const l=restLeft();if(l<=0)restDone();else document.querySelectorAll(".tm3").forEach(e=>e.textContent=clock(l+999))}},500);
 
 /* ---------- actions ---------- */
-function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id);return {ex:id,open:!n,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))}});
+function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id),rv=w&&w.rest&&w.rest[id];return {ex:id,open:!n,...(rv!=null?{rest:rv}:{}),sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))}});
  S.live={wid:w?w.id:"",name:w?w.name:"Workout",start:Date.now(),items};save();live=true;scrollTo(0,0);render()}
 function num(v){const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN}
 const A={
  tab(d){tab=d.v;menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
- newWk(){menu=false;sheet={kind:"wk",anim:true,d:{name:"",days:[],ex:[]}};render()},
+ newWk(){menu=false;sheet={kind:"wk",anim:true,d:{name:"",days:[],ex:[],rest:{},ropen:-1}};render()},
  plus(){menu=!menu;render()},
  menuX(){menu=false;render()},
  csel(d){wsel=wsel===d.v?null:d.v;render()},
  sec(d){S.ui[d.v]=!S.ui[d.v];if(!S.ui[d.v]&&wsel&&wsel.startsWith(d.v+":"))wsel=null;save();render()},
  all(d){sheet={kind:"all",anim:true,t:d.v,q:"",sort:"recent"};renderSheet()},
  asort(d){sheet.sort=d.v;renderSheet()},
- editWk(d){const w=S.workouts.find(x=>x.id===d.id);sheet={kind:"wk",anim:true,d:{...w,days:[...w.days],ex:[...w.ex]}};renderSheet()},
+ editWk(d){const w=S.workouts.find(x=>x.id===d.id);sheet={kind:"wk",anim:true,d:{...w,days:[...w.days],ex:[...w.ex],rest:{...(w.rest||{})},ropen:-1}};renderSheet()},
  newRt(){menu=false;sheet={kind:"rt",anim:true,d:{name:"",days:{},len:7,mode:"week",start:todayK,open:-1}};render()},
  editRt(d){const r=S.routines.find(x=>x.id===d.id);sheet={kind:"rt",anim:true,d:{...r,days:{...r.days},open:-1}};renderSheet()},
  rday(d){if(d.id)sheet.d.days[d.v]=d.id;else delete sheet.d.days[d.v];sheet.d.open=-1;renderSheet()},
@@ -887,10 +928,12 @@ const A={
  // Making a routine active starts a cycle at Day 1 today.
  useRt(d){const r=S.routines.find(x=>x.id===d.id);if(!r)return;if(r.mode==="cycle")r.start=todayK;r.used=Date.now();S.activeRoutine=r.id;wsel="ar";syncDays();save();sheet=null;render();scrollTo(0,0)},
  other(){sheet={kind:"other",anim:true};renderSheet()},
- wmv(d){const a=sheet.d.ex,i=+d.v,j=i+ +d.dir;[a[i],a[j]]=[a[j],a[i]];renderSheet()},
- wrm(d){sheet.d.ex.splice(+d.v,1);renderSheet()},
+ wrm(d){sheet.d.ex.splice(+d.v,1);sheet.d.ropen=-1;renderSheet()},
+ wrest(d){const i=+d.v;sheet.d.ropen=sheet.d.ropen===i?-1:i;renderSheet()},
+ wrv(d){const id=sheet.d.ex[+d.i];if(d.v==="")delete sheet.d.rest[id];else sheet.d.rest[id]=+d.v;sheet.d.ropen=-1;renderSheet()},
  saveWk(){const d=sheet.d,n=d.name.trim();if(!n){const f=document.getElementById("wn");f.focus();f.placeholder="Give the workout a name";return}
-  const v={name:n,ex:d.ex};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else{const w={id:"w"+uid(),days:[],...v};S.workouts.push(w);S.ui.sw=true;wsel="sw:"+w.id;if(!S.routines.length){const r=mkRoutine("My routine");S.routines.push(r);S.activeRoutine=r.id}}save();sheet=null;render()},
+  const rest={};d.ex.forEach(id=>{if(d.rest[id]!=null)rest[id]=d.rest[id]});
+  const v={name:n,ex:d.ex,rest};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else{const w={id:"w"+uid(),days:[],...v};S.workouts.push(w);S.ui.sw=true;wsel="sw:"+w.id;if(!S.routines.length){const r=mkRoutine("My routine");S.routines.push(r);S.activeRoutine=r.id}}save();sheet=null;render()},
  delWk(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}const id=sheet.d.id;S.workouts=S.workouts.filter(w=>w.id!==id);S.routines.forEach(r=>{for(const k in r.days)if(r.days[k]===id)delete r.days[k]});syncDays();save();sheet=null;render()},
  close(){sheet=null;render()},
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
@@ -910,7 +953,7 @@ const A={
   if(!s.done){if(s.r===""&&av)s.r=String(av.r);if(ex.t!=="r"&&s.w===""&&av)s.w=String(roundW(av.w));
    if(!(num(s.r)>0)||(ex.t!=="r"&&!(num(s.w)>=0))){const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${d.j}"][data-f="${s.r===""?"r":"w"}"]`);el&&el.focus();return}
    try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
-  s.done=!s.done;if(s.done&&S.restLen){S.live.rest=Date.now();unlockAudio()}it.sel=null;
+  s.done=!s.done;if(s.done){const rl=it.rest!=null?it.rest:S.restLen;if(rl){S.live.rest=Date.now();S.live.restFor=rl;unlockAudio()}}it.sel=null;
   // Finished every set: fold this exercise away and open the next unfinished one.
   if(s.done&&it.sets.every(x=>x.done)){it.open=false;const nx=S.live.items.find(x=>x.sets.some(y=>!y.done));if(nx)nx.open=true}
   save();render()},
@@ -931,7 +974,7 @@ const A={
  undo(){if(!undo)return;S.live=JSON.parse(undo.snap);undo=null;save();render();toast()},
  restOff(){S.live.rest=null;save();render()},
  restMenu(){sheet={kind:"rest",anim:true};renderSheet()},
- restLen(d){S.restLen=+d.v;if(S.live&&S.live.rest&&!S.restLen)S.live.rest=null;save();sheet=null;render()},
+ restLen(d){S.restLen=+d.v;if(S.live){S.live.restFor=null;if(S.live.rest&&!S.restLen)S.live.rest=null}save();sheet=null;render()},
  restSkip(){S.live.rest=null;save();sheet=null;render()},
  addSet(d){const it=S.live.items[d.i],st=it.sets,l=st[st.length-1];st.push({w:S.fill.w&&l?l.w:"",r:S.fill.r&&l?l.r:"",done:false,d:[]});if(!it.open){S.live.items.forEach(x=>x.open=false);it.open=true;animEx=+d.i}it._new={j:st.length-1};it.sel=st.length-1;save();render();animEx=-1;
   const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${st.length-1}"]:not([data-k])`);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center",behavior:"smooth"})}},
