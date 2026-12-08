@@ -214,7 +214,8 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .rmb{flex:none;white-space:nowrap;height:30px;padding:0 12px;border-radius:10px;background:var(--bg);color:#e5484d;font-size:13px;font-weight:600;transition:transform .1s ease,opacity .1s ease}
 .rmb:active{transform:scale(.94);opacity:.75}
 /* button mode: the selected set is highlighted and its buttons slide open beneath it */
-.sgw{border-radius:14px;transition:background-color .2s ease}
+.sgw{border-radius:14px;transition:background-color .2s ease;cursor:pointer}
+.sgw .sg2,.sgw .pr,.sgw .parts{cursor:pointer}
 .bm .sgw.sel,.bm .sgw.sel .sg2,.bm .sgw.sel .pr{background:var(--hl)}
 .bm .sgw .sg2,.bm .sgw .pr{transition:background-color .2s ease}
 .sact{display:grid;grid-template-rows:0fr;opacity:0;pointer-events:none;transition:grid-template-rows .22s ease,opacity .18s ease}
@@ -329,7 +330,7 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- const o={restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{}};
+ const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctl&&v.ctl.del==="btn"?"btn":"swipe"},fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{}};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
  if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
  if(o.routines.length&&!o.routines.some(r=>r.id===o.activeRoutine))o.activeRoutine=o.routines[0].id;
@@ -607,6 +608,7 @@ function vSettings(){
  return `<div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
  <h2>Units</h2><div class="box">${seg("units",S.units,[["kg","Kilograms"],["lb","Pounds"]])}</div>
  <h2>Workout controls</h2><div class="box"><p>How you add and delete sets, sub-sets and exercises during a workout.</p><div class="fset"><span>Adding</span>${seg("ctladd",S.ctl.add,[["swipe","Swipe"],["btn","Buttons"]])}</div><div class="fset"><span>Deleting</span>${seg("ctldel",S.ctl.del,[["swipe","Swipe"],["btn","Buttons"]])}</div></div>
+ <h2>Undo messages</h2><div class="box"><p>Show an Undo bar after deleting during a workout.</p>${[["ex","Exercises"],["set","Sets"],["sub","Sub-sets"]].map(([k,n])=>`<div class="fset"><span style="width:76px">${n}</span>${seg("undoset",S.undo[k]?"on":"off",[["on","On"],["off","Off"]]).replace(/data-a="undoset"/g,`data-a="undoset" data-k="${k}"`)}</div>`).join("")}</div>
  <h2>New sets and sub-sets</h2><div class="box"><p>What a new set or sub-set starts with during a workout.</p><div class="fset"><span>Weight</span>${seg("fillw",S.fill.w?"c":"b",[["b","Leave blank"],["c","Copy previous"]])}</div><div class="fset"><span>Reps</span>${seg("fillr",S.fill.r?"c":"b",[["b","Leave blank"],["c","Copy previous"]])}</div></div>
  <h2>Rank standards</h2><div class="box"><p>Ranks compare your lifts to strength standards for your bodyweight.</p>${seg("std",S.std,[["m","Men"],["f","Women"]])}</div>
  <h2>Appearance</h2><div class="box">${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>
@@ -764,10 +766,11 @@ const A={
  addSeg(d){const it=S.live.items[d.i],t=it.sets[+d.j];if(!t)return;t.d=t.d||[];const at=t.d.length,src=at?t.d[at-1]:t;
   it.sel=+d.j;t.d.splice(at,0,{w:S.fill.w&&exById(it.ex).t!=="r"?src.w:"",r:S.fill.r?src.r:""});it._new={j:+d.j,k:at};save();render();
   const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${d.j}"][data-k="${at}"][data-f="${exById(it.ex).t==="r"?"r":"w"}"]`);el&&el.focus()},
- delSeg(d){withUndo("Sub-set deleted",()=>S.live.items[d.i].sets[d.j].d.splice(+d.k,1))},
+ delSeg(d){withUndo("Sub-set deleted",()=>S.live.items[d.i].sets[d.j].d.splice(+d.k,1),"sub")},
  selSet(){},
  popSeg(d){const t=S.live.items[d.i].sets[d.j];if(t&&t.d&&t.d.length)A.delSeg({i:d.i,j:d.j,k:t.d.length-1})},
  rmEx(d){const it=S.live.items[d.i];if(!it._rm){it._rm=true;render();setTimeout(()=>{if(it._rm){it._rm=false;render()}},3000);return}it._rm=false;A.delEx(d)},
+ undoset(d){S.undo[d.k]=d.v==="on";save();render()},
  ctladd(d){S.ctl.add=d.v;save();render()},ctldel(d){S.ctl.del=d.v;save();render()},
  tipok(d){S.tips[d.v]=true;save();render()},
  noop(){},
@@ -779,8 +782,8 @@ const A={
  restSkip(){S.live.rest=null;save();sheet=null;render()},
  addSet(d){const it=S.live.items[d.i],st=it.sets,l=st[st.length-1];st.push({w:S.fill.w&&l?l.w:"",r:S.fill.r&&l?l.r:"",done:false,d:[]});if(!it.open){S.live.items.forEach(x=>x.open=false);it.open=true;animEx=+d.i}it._new={j:st.length-1};it.sel=st.length-1;save();render();animEx=-1;
   const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${st.length-1}"]:not([data-k])`);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center",behavior:"smooth"})}},
- delSet(d){withUndo("Set "+(+d.j+1)+" deleted",()=>S.live.items[d.i].sets.splice(+d.j,1))},
- delEx(d){const n=exById(S.live.items[d.i].ex).name;withUndo(n+" removed",()=>S.live.items.splice(+d.i,1))},
+ delSet(d){withUndo("Set "+(+d.j+1)+" deleted",()=>S.live.items[d.i].sets.splice(+d.j,1),"set")},
+ delEx(d){const n=exById(S.live.items[d.i].ex).name;withUndo(n+" removed",()=>S.live.items.splice(+d.i,1),"ex")},
  discard(){if(!S._disc){S._disc=true;render();setTimeout(()=>{S._disc=false},4000);return}S._disc=false;S.live=null;live=false;save();render()},
  finish(){const L=S.live,items=[];
   L.items.forEach(it=>{const ex=exById(it.ex),sets=it.sets.filter(s=>s.done).map(s=>{const o={w:ex.t==="r"?0:toKg(num(s.w)||0),r:Math.round(num(s.r))},dd=(s.d||[]).map(x=>({w:ex.t==="r"?0:toKg(num(x.w)),r:Math.round(num(x.r))})).filter(x=>x.r>0&&x.w>=0);if(dd.length)o.d=dd;return o}).filter(s=>s.r>0);if(sets.length)items.push({ex:it.ex,sets})});
@@ -814,7 +817,7 @@ function selectSet(i,j){const it=S.live&&S.live.items[i];if(!it||it.sel===j)retu
  document.querySelectorAll(`.sgw[data-i="${i}"]`).forEach(g=>g.classList.toggle("sel",+g.dataset.j===j))}
 // Tap a set to select it; tap the selected set (or the box you're typing in) again to deselect it and close the number pad.
 let wasFocused=null;document.addEventListener("pointerdown",e=>{wasFocused=e.target.tagName==="INPUT"&&e.target===document.activeElement?e.target:null},true);
-document.addEventListener("click",e=>{const g=live&&e.target.closest&&e.target.closest(".sgw");if(!g||e.target.closest(".sact,.sxm,.sxp,.cb"))return;
+document.addEventListener("click",e=>{const g=live&&e.target.closest&&e.target.closest(".sgw");if(!g||e.target.closest(".sact button,.sxm,.sxp,.cb"))return;
  const i=+g.dataset.i,j=+g.dataset.j,inp=e.target.tagName==="INPUT";
  if(inp&&wasFocused===e.target){e.target.blur();deselectSet(i);return}
  if(!inp&&g.classList.contains("sel")){deselectSet(i);return}
@@ -825,7 +828,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".sa
 document.addEventListener("click",e=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&e.target.tagName!=="INPUT"&&!e.target.closest("label"))a.blur()},true);
 document.addEventListener("focusin",e=>{const el=e.target;if(live&&el.classList&&el.classList.contains("in")&&el.dataset.j!=null)selectSet(+el.dataset.i,+el.dataset.j)});
 // Deletes during a workout are undoable for a few seconds.
-function withUndo(msg,fn){const snap=JSON.stringify(S.live);fn();save();render();undo={snap,msg};toast()}
+function withUndo(msg,fn,kind){const snap=JSON.stringify(S.live);fn();save();render();if(kind&&!S.undo[kind]){undo=null;toast();return}undo={snap,msg};toast()}
 let toastT;function toast(){clearTimeout(toastT);const c=document.getElementById("ut");
  c.innerHTML=undo&&live?`<div class="toast" role="status"><span>${esc(undo.msg)}</span><button data-a="undo">Undo</button></div>`:"";
  if(undo)toastT=setTimeout(()=>{undo=null;toast()},5000)}
