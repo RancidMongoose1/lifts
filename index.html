@@ -207,7 +207,10 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .new{animation:fold .22s ease}
 .exf{display:flex;align-items:center;gap:10px;margin-top:10px}
 .exf .sec{flex:1 1 0;padding:12px 8px;font-size:14px;background:var(--bg);white-space:nowrap;height:46px}
-.exf .rmx{color:#e5484d}
+.exf .sec{max-width:none}
+.exrm{display:flex;justify-content:flex-end;margin:2px 0 8px}
+.exrm button{height:34px;padding:0 14px;border-radius:12px;background:var(--bg);color:#e5484d;font-size:14px;font-weight:600;transition:transform .1s ease,opacity .1s ease}
+.exrm button:active{transform:scale(.94);opacity:.75}
 /* button mode: the selected set is highlighted and its buttons slide open beneath it */
 .sgw{border-radius:14px;transition:background-color .2s ease}
 .bm .sgw.sel,.bm .sgw.sel .sg2,.bm .sgw.sel .pr{background:var(--hl)}
@@ -216,7 +219,8 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .sact>div{overflow:hidden;display:flex;gap:8px;flex-wrap:wrap;padding-left:42px}
 .sgw.sel .sact{grid-template-rows:1fr;opacity:1;pointer-events:auto}
 .sgw.sel .sact>div{padding-bottom:10px;padding-top:2px}
-.sact button{font-size:14px;font-weight:600;height:36px;padding:0 4px;transition:transform .1s ease,opacity .1s ease}
+.sact>div{padding-right:48px}
+.sact button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;height:40px;border-radius:14px;background:var(--bg);transition:transform .1s ease,opacity .1s ease}
 .sact button:active,.exf button:active,.sxm:active,.sxp:active{transform:scale(.94);opacity:.75}
 .sact .danger{color:#e5484d}
 .sgw.sel>.sww .n{color:var(--ink)}
@@ -617,6 +621,7 @@ function vLive(){const L=S.live;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
   h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><button class="exhd swc" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets</small><small>${lastLine(ex)}</small></span>${end}</button></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
+   if(!SD)h+=`<div class="exrm"><button data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button></div>`;
    if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr ${rp?"rp":""}" style="text-align:center;background:none;padding:0 8px">${rp?"":`<span>${U()}</span>`}<span>Reps</span></span><span></span></div>`;
    const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);
    it.sets.forEach((s,j)=>{const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
@@ -626,10 +631,9 @@ function vLive(){const L=S.live;
      sub.map((x,k)=>`<div class="sww su${nw&&it._new.k===k?" new":""}"><div class="swbg"><button class="sb dl swx" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}">Delete</button></div><div class="swc pr ${rp?"rp":""}" data-sw="sub" data-i="${i}" data-j="${j}" data-k="${k}">${inp(x,k)}${SA&&SD?"":SD?"<span></span>":`<button class="sxm" data-a="delSeg" data-i="${i}" data-j="${j}" data-k="${k}" aria-label="Remove sub-set ${k+2}">${svg("minus",16)}</button>`}</div></div>`).join("")+
      `</div><button class="cb" data-a="tick" data-i="${i}" data-j="${j}" aria-label="Complete set ${j+1}">${svg("check",18)}</button></div></div>`;
     // Buttons mode: small actions under the selected set only.
-    const acts=SD?"":`<button class="danger" data-a="delSet" data-i="${i}" data-j="${j}">Remove set</button>`;
+    const acts=SD?"":`<button class="danger" data-a="delSet" data-i="${i}" data-j="${j}">${svg("minus",16)}Remove set</button>`;
     h+=(acts?`<div class="sact"><div>${acts}</div></div>`:"")+`</div>`});
-   const rmx=SD?"":`<button class="sec rmx" data-a="rmEx" data-i="${i}">${it._rm?"Tap again to remove":"Remove exercise"}</button>`;
-   if(!SA||rmx)h+=`<div class="exf">${SA?"":`<button class="sec" data-a="addSet" data-i="${i}">${svg("plus",18)}Add set</button>`}${rmx}</div>`;
+   if(!SA)h+=`<div class="exf"><button class="sec" data-a="addSet" data-i="${i}">${svg("plus",18)}Add set</button></div>`;
    h+=`</div>`}
   h+=`</div>`;delete it._new});
  h+=`<button class="sec" data-a="pick" data-v="live">${svg("plus",18)}Add exercise</button><div style="height:12px"></div><button class="sec danger" data-a="discard">${S._disc?"Tap again to discard":"Discard workout"}</button>`;
@@ -807,7 +811,7 @@ const A={
 };
 function selectSet(i,j){const it=S.live&&S.live.items[i];if(!it||it.sel===j)return;it.sel=j;saveSoon();
  document.querySelectorAll(`.sgw[data-i="${i}"]`).forEach(g=>g.classList.toggle("sel",+g.dataset.j===j))}
-document.addEventListener("pointerdown",e=>{const g=live&&e.target.closest&&e.target.closest(".sgw");if(g&&!e.target.closest(".sact,.sxm"))selectSet(+g.dataset.i,+g.dataset.j)},true);
+document.addEventListener("click",e=>{const g=live&&e.target.closest&&e.target.closest(".sgw");if(g&&!e.target.closest(".sact,.sxm,.sxp"))selectSet(+g.dataset.i,+g.dataset.j)},true);
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".sact button,.exf button,.sxm"))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},true);
 document.addEventListener("click",e=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&e.target.tagName!=="INPUT"&&!e.target.closest("label"))a.blur()},true);
 document.addEventListener("focusin",e=>{const el=e.target;if(live&&el.classList&&el.classList.contains("in")&&el.dataset.j!=null)selectSet(+el.dataset.i,+el.dataset.j)});
