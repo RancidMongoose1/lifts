@@ -137,6 +137,20 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .fig .nb{fill:var(--line);opacity:.45}
 .fig .nm path{fill:var(--line);opacity:.8;stroke:var(--sf);stroke-width:1}
 .figl{display:flex;justify-content:space-around;font-size:12px;color:var(--mut);margin-top:6px}
+/* figure levels (v35) */
+.fig{overflow:hidden}.fig .zg{transition:transform .38s cubic-bezier(.2,.8,.2,1);transform-origin:0 0}
+.fig path.rg,.fig path.ms,.fig path.hd,.fig path.dim{cursor:pointer}
+.fig path.rg{stroke-width:1.2}
+.fig path.ms,.fig path.hd{stroke:var(--sf);stroke-width:.8}
+.fig path.dim{fill:var(--line);opacity:.5;stroke:var(--sf);stroke-width:.6}
+.fig path.hd.on{stroke:var(--ink);stroke-width:1.4}
+.fig.zm path.nb{opacity:.3}
+.fig.zm{border-radius:18px;background:var(--bg)}
+.fzl{margin-top:10px}
+.fig path.nmp{fill:var(--line);opacity:.8;stroke:var(--sf);stroke-width:1}
+.figs.one{grid-template-columns:1fr;max-width:60%;margin:0 auto}
+.fzn{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.fzn b{font-size:16px}
+.fzl .li.on b{text-decoration:underline;text-underline-offset:3px}
 .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:16px}
 .legend span{text-align:center;font-size:12px;color:var(--mut)}
 .legend i{display:block;height:8px;border-radius:4px;margin-bottom:5px;background:var(--ink)}
@@ -722,8 +736,36 @@ back:{s:"M98.1 3C97.4 3.1 95.9 3.4 94.7 3.6C93.6 3.9 92.4 4.2 91.4 4.6C90.5 4.9 
   ["soleus_lateral","calves","M61.6 364.3C61.3 364.6 61.1 365 61 365.5C60.9 366.1 60.9 366.6 61.1 367.4C61.2 368.3 61.5 369.6 61.9 370.7C62.3 371.7 62.3 372 63.4 373.7C64.5 375.5 67.2 379.7 68.4 381.3C69.6 382.8 70.1 382.7 70.7 382.9C71.3 383.2 71.7 383.1 72 382.9C72.3 382.7 72.6 382.2 72.7 381.7C72.8 381.2 73.1 382.3 72.7 379.8C72.3 377.3 70.7 369.2 70.1 366.9C69.5 364.5 69.4 365.9 68.9 365.6C68.4 365.2 68 365.1 67.1 364.8C66.1 364.5 64 364 63.1 364C62.2 363.9 62 364 61.6 364.3Z"],
   ["soleus_medial","calves","M88.7 360.7C88.4 360.7 87.9 360.7 87.4 360.9C86.9 361.2 86.4 361.5 85.8 362.1C85.2 362.7 84.2 363.8 83.6 364.5C83.1 365.2 82.9 365.5 82.7 366.3C82.5 367.1 82.3 367.8 82.3 369.4C82.3 371.1 82.5 374.7 82.6 376.2C82.8 377.6 82.9 377.5 83.1 377.9C83.3 378.3 83.6 378.6 84 378.7C84.3 378.7 84.6 378.4 85 378.1C85.3 377.7 85.2 378.2 85.8 376.5C86.5 374.8 88.2 370.2 88.8 367.8C89.4 365.5 89.6 363.6 89.6 362.4C89.7 361.3 89.3 361.3 89.2 361C89 360.7 89 360.7 88.7 360.7Z"],
   ["flexor_hallucis_longus","calves","M67.8 381.8C67.2 381.8 66.9 382 66.7 382.6C66.4 383.1 66.3 384.2 66.4 385.2C66.4 386.2 66.6 386.6 67.2 388.4C67.7 390.2 68.8 391.9 69.8 396C70.8 400.1 72.4 409.6 73.2 412.8C74 416.1 74.1 414.9 74.6 415.4C75.1 416 75.5 416.1 76 416.2C76.5 416.2 77 416.1 77.4 415.7C77.8 415.4 78.1 415.1 78.3 414.3C78.6 413.5 78.7 412.5 78.7 411.2C78.6 409.9 78.7 410 78.2 406.6C77.6 403.3 76 394.1 75.4 390.9C74.8 387.8 74.8 388.7 74.3 387.7C73.9 386.7 73.2 385.7 72.6 384.9C71.9 384 71 383.2 70.2 382.6C69.4 382.1 68.4 381.8 67.8 381.8Z"]]}};
-function fig(side,ms){const v=FIG[side],by={};v.m.forEach(([id,g,d])=>(by[g]=by[g]||[]).push(`<path data-m="${id}"${v.o&&v.o[g]?' class="pt"':""} d="${d}"/>`));
- return `<svg class="fig" viewBox="0 0 200 440" role="img" aria-label="${side==="front"?"Anterior":"Posterior"} muscles">${MIR(`<path class="nb" d="${v.s}"/>`)}${Object.keys(by).map(m=>m?`<g class="mu" data-a="muscle" data-v="${m}" ${shade(m,ms)} role="button" aria-label="${MUS[m]}">${MIR((v.o&&v.o[m]?`<path class="un" d="${v.o[m]}"/>`:"")+by[m].join(""))}</g>`:`<g class="nm">${MIR(by[m].join(""))}</g>`).join("")}</svg>`}
+// Muscle figure, three levels (v35): regions (muscles merged), then a region's muscles, then a muscle's heads.
+// Tapping zooms the figure to that part (the traced left half). fz = {r: region, m: muscle, h: head id}.
+const REG={chest:["Chest",["chest"]],shoulders:["Shoulders",["shoulders"]],arms:["Arms",["biceps","triceps","forearms"]],back:["Back",["lats","traps","lowerback"]],core:["Core",["abs"]],legs:["Legs",["quads","hamstrings","glutes","calves"]]};
+const regOf=m=>Object.keys(REG).find(r=>REG[r][1].includes(m));
+const HN={pectoralis_major_clavicular:"Upper chest (clavicular head)",pectoralis_major_sternal:"Middle chest (sternal head)",pectoralis_major_abdominal:"Lower chest (abdominal head)",deltoid_anterior:"Front delt (anterior head)",deltoid_lateral:"Side delt (lateral head)",deltoid_posterior:"Rear delt (posterior head)",
+ rectus_abdominis_1:"Rectus abdominis, upper",rectus_abdominis_2:"Rectus abdominis, upper middle",rectus_abdominis_3:"Rectus abdominis, lower middle",rectus_abdominis_4:"Rectus abdominis, lower",trapezius_upper:"Upper traps",trapezius_middle:"Middle traps",trapezius_lower:"Lower traps",gastrocnemius_medial:"Gastrocnemius, inner head",gastrocnemius_lateral:"Gastrocnemius, outer head",soleus_lateral:"Soleus, outer",soleus_medial:"Soleus, inner"};
+const headName=id=>HN[id]||id.replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+// Heads of a muscle, from both views, each once.
+function headsOf(m){const a=[];["front","back"].forEach(v=>FIG[v].m.forEach(([id,g])=>{if(g===m&&!a.includes(id))a.push(id)}));return a}
+// Bounding box of a path (every coordinate pair, control points included).
+const bbC={};function bbox(d){if(bbC[d])return bbC[d];const n=d.match(/-?\d*\.?\d+/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}return bbC[d]=[x0,y0,x1,y1]}
+let fz={r:null,m:null,h:null};const figZ={};
+function regScore(r,ms){const v=REG[r][1].map(m=>ms[m]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+const fillOf=v=>{if(v==null)return 'fill="var(--line)"';const t=tierOf(v);return `fill="${t.c}" fill-opacity="${[.8,.9,1][t.sub-1]}"`};
+// Which paths are in focus at this level, and the zoom that frames them (null = whole body).
+function figFocus(side){const v=FIG[side];const ids=v.m.filter(([id,g])=>g&&(fz.m?g===fz.m:fz.r?REG[fz.r][1].includes(g):false));
+ if(!ids.length)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(x=>{const b=bbox(x[2]);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])});
+ const pad=6;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const k=Math.min(4.5,200/(x1-x0),440/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ return `translate(100px,220px) scale(${k.toFixed(3)}) translate(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px)`}
+function fig(side,ms){const v=FIG[side],z=fz.r?figFocus(side):"none";if(fz.r&&!z)return "";
+ const P=v.m.map(([id,g,d])=>{if(!g)return `<path class="nmp" d="${d}"/>`;const r=regOf(g);
+  if(!fz.r){const f=fillOf(regScore(r,ms));return `<path class="rg" data-a="fzr" data-v="${r}" ${f} ${f.replace("fill=","stroke=").replace("fill-opacity","stroke-opacity")} d="${d}"/>`}
+  if(fz.r!==r)return `<path class="dim" data-a="fzr" data-v="${r}" d="${d}"/>`;
+  if(!fz.m)return `<path class="ms" data-a="fzm" data-v="${g}" ${fillOf(ms[g])} d="${d}"/>`;
+  if(g!==fz.m)return `<path class="dim" data-a="fzm" data-v="${g}" d="${d}"/>`;
+  return `<path class="hd${fz.h===id?" on":""}" data-a="fzh" data-v="${id}" ${fillOf(ms[g])} d="${d}"/>`}).join("");
+ const prev=figZ[side]||"none";figZ[side]=z;
+ return `<svg class="fig${fz.r?" zm":""}" viewBox="0 0 200 440" role="img" aria-label="${side==="front"?"Anterior":"Posterior"} muscles"><g class="zg" data-z="${z}" style="transform:${prev}">${MIR(`<path class="nb" d="${v.s}"/>`+P)}</g></svg>`}
+// After drawing, slide each figure from its last zoom to the new one.
+function figAnim(){document.querySelectorAll(".zg[data-z]").forEach(g=>requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=g.dataset.z})))}
 
 /* ---------- helpers for sessions ---------- */
 // Last workout's average for an exercise, over every part of every set: {r, w} (w in kg), or null.
@@ -978,13 +1020,21 @@ function vStatsEx(ex){
  return h}
 
 /* ---------- ranks ---------- */
+function figPanel(ms){const f=fig("front",ms),b=fig("back",ms),two=f&&b;
+ let nav="";if(fz.r)nav=`<div class="fzn"><button class="bk" style="margin:0" data-a="fzback">${svg("back",18)}${fz.m?esc(REG[fz.r][0]):"All muscles"}</button><b>${fz.m?esc(MUS[fz.m]):esc(REG[fz.r][0])}</b></div>`;
+ let h=nav+`<div class="figs${two?"":" one"}">${f}${b}</div>`+(two?`<div class="figl"><span>Anterior</span><span>Posterior</span></div>`:`<div class="figl"><span>${f?"Anterior":"Posterior"}</span></div>`);
+ h+=`<div class="fzl">`;
+ if(!fz.r)h+=`<p class="cap" style="margin:8px 0 6px;text-align:center">Tap a group to see its muscles.</p>`;
+ else if(!fz.m)h+=REG[fz.r][1].map(m=>`<button class="li" data-a="fzm" data-v="${m}"><span class="t"><b>${MUS[m]}</b><small>${ms[m]==null?"Not trained yet":Math.round(ms[m])+" / 100"}, ${plural(headsOf(m).length,"part")}</small></span>${rk(ms[m])}</button>`).join("");
+ else h+=headsOf(fz.m).map(id=>`<button class="li ${fz.h===id?"on":""}" data-a="fzh" data-v="${id}"><span class="t"><b>${headName(id)}</b></span>${fz.h===id?svg("check",18):""}</button>`).join("")+`<button class="sec" style="margin-top:10px" data-a="muscle" data-v="${fz.m}">${MUS[fz.m]} details and exercises</button>`;
+ return h+`</div>`}
 function vRanks(){
  const ms=muscleScores(),ov=overall(),w=S.body.w,lw=w.length?w[w.length-1]:null,ids=loggedIds();
  let h=`<div class="hd"><div><div class="date">Strength for your bodyweight</div><h1>Ranks</h1></div></div>`;
  h+=`<div class="box"><div class="exh"><div><div class="lbl">Overall rank</div><div class="big" style="color:${ov==null?"var(--ink)":tierOf(ov).c}">${ov==null?"Unranked":tierOf(ov).name}</div></div>${meter(ov)}</div>
- <div class="figs">${fig("front",ms)}${fig("back",ms)}</div><div class="figl"><span>Anterior</span><span>Posterior</span></div>
+ ${figPanel(ms)}
  <div class="legend"><span><i style="background:var(--line)"></i>None</span>${TN.map((t,j)=>`<span><i style="background:${TC[j]}"></i>${t}</span>`).join("")}</div></div>`;
- h+=`<h2>Muscles</h2><div class="box">`+Object.keys(MUS).sort((a,b)=>(ms[b]??-1)-(ms[a]??-1)).map(m=>`<button class="li" data-a="muscle" data-v="${m}"><span class="t"><b>${MUS[m]}</b><small>${ms[m]==null?"Not trained yet":Math.round(ms[m])+" / 100"}</small></span>${rk(ms[m])}</button>`).join("")+`</div>`;
+ h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${REG[r][1].map(m=>MUS[m]).join(", ")}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
  if(ids.length){const ranked=ids.map(id=>[id,bestScore(id)]).sort((a,b)=>b[1]-a[1]);
   h+=`<h2>Exercises</h2><div class="box">`+ranked.map(([id,sc])=>{const ti=tierOf(sc);return `<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(sc)} / 100${ti.next?", "+Math.round(ti.pct*100)+"% to "+ti.next:""}</small></span>${rk(sc)}</button>`}).join("")+`</div>`}
  h+=`<h2>Measurements</h2><div class="sum"><button class="box" style="text-align:left" data-a="height"><div class="big">${S.body.h?S.body.h+"<span class='lbl'> cm</span>":"–"}</div><div class="lbl">Height</div></button><button class="box" style="text-align:left" data-a="weight"><div class="big">${lw?toDisp(lw.kg)+"<span class='lbl'> "+U()+"</span>":"–"}</div><div class="lbl">Weight${lw?", "+pd(lw.d).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</div></button></div>`;
@@ -1168,7 +1218,7 @@ function render(){const a=document.getElementById("app"),csl={};a.querySelectorA
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;
  if(!live&&undo){undo=null;toast()}
- renderSheet();renderPick()}
+ renderSheet();renderPick();figAnim()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
@@ -1321,6 +1371,10 @@ const A={
  popSeg(d){const t=S.live.items[d.i].sets[d.j];if(t&&t.d&&t.d.length)A.delSeg({i:d.i,j:d.j,k:t.d.length-1})},
  rmEx(d){const it=S.live.items[d.i];if(!it._rm){it._rm=true;render();setTimeout(()=>{if(it._rm){it._rm=false;render()}},3000);return}it._rm=false;A.delEx(d)},
  meton(d){S.met.on=d.v==="on";save();render()},metlead(d){S.met.lead=+d.v;save();render()},metdef(d){S.met.def=d.v.split("-").map(Number);save();render()},repset(d){S.rep=d.v;save();render()},
+ fzr(d){const same=fz.r===d.v&&!fz.m;fz={r:same?null:d.v,m:null,h:null};render();if(!same)document.querySelector(".figs")?.scrollIntoView({block:"nearest",behavior:"smooth"})},
+ fzm(d){fz={r:regOf(d.v),m:fz.m===d.v?null:d.v,h:null};render()},
+ fzh(d){fz.h=fz.h===d.v?null:d.v;render()},
+ fzback(){fz=fz.m?{r:fz.r,m:null,h:null}:{r:null,m:null,h:null};render()},
  undoset(d){S.undo[d.k]=d.v==="on";save();render()},
  ctladd(d){S.ctl.add=d.v;save();render()},ctldel(d){S.ctl.del=d.v;save();render()},
  tipok(d){S.tips[d.v]=true;save();render()},
