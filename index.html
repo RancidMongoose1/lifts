@@ -515,6 +515,24 @@ h1.greet{font-size:28px}
 .hph{display:flex;align-items:center;gap:8px;padding:0 16px 6px;flex:none;touch-action:none}.hph b{font-size:16px;flex:1}.hph .x{background:var(--bg)}
 .hpc{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
 .hpc .hs{background:var(--bg);margin:4px 0 8px}
+.cbh{display:flex;align-items:baseline;gap:10px;padding:6px 48px 10px 8px;min-height:40px;box-sizing:border-box}.cbh b{font-size:17px;flex:1}.cbh .lbl{font-size:13px}
+.calb .streak{padding:6px 48px 10px 8px}
+.calb.cwkv .cbh,.calb.cwkv .streak{padding-right:8px}
+.streak.plan .big small{font-size:24px;color:var(--mut);font-weight:700}
+.sbx{max-height:310px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:-2px 0 0}
+.sbx thead th{position:sticky;top:0;background:var(--sf);z-index:1}
+.lc .sbx{max-height:360px}
+.bxh{font-size:15px;font-weight:700;margin:0 0 6px}
+.how{margin-top:12px}.how summary{font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}.how summary::-webkit-details-marker{display:none}.how summary::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px)}.how[open] summary::after{transform:rotate(-135deg)}.how .cap{margin-top:8px}
+.chart{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.chart .cv{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
+.chart .cj{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 4;opacity:.6}
+.chart .cp{fill:var(--sf);stroke:var(--ink);stroke-width:2.5}
+.cro{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;padding:6px 10px;border-radius:12px;background:var(--bg);font-size:13px}
+.cro .lbl{font-size:12.5px}
+.crt{display:flex;flex-direction:column;flex:1;min-width:0}.crt b{font-size:13px}.crt span{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
+.crd{font-size:20px;font-variant-numeric:tabular-nums}
+.cro .x{width:28px;height:28px;background:var(--sf)}
 </style>
 </head>
 <body>
@@ -535,7 +553,7 @@ chart:'<path d="M4 20h16"/><path d="M5 15l4-4 3 3 7-8"/>',
 body:'<circle cx="12" cy="4.5" r="2.2"/><path d="M5 9h14M12 9v6M8.5 21l3.5-6 3.5 6"/>',
 settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
 flame:'<path d="M12 21c4 0 7-2.7 7-6.6 0-3.6-2.6-5.7-4-8.4-1 2.5-2.3 3.4-3.4 3.6.3-2.3-.4-4.9-2.6-6.6 0 3.6-4 6.3-4 10.6C5 18 8 21 12 21z"/>',
-plus:'<path d="M12 5v14M5 12h14"/>',metro:'<path d="M9 3h6l4 18H5L9 3z"/><path d="M12 15l5-9"/><path d="M7.5 15h9"/>',minus:'<path d="M5 12h14"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',metro:'<path d="M9 3h6l4 18H5L9 3z"/><path d="M12 15l5-9"/><path d="M7.5 15h9"/>',minus:'<path d="M5 12h14"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 up:'<path d="M6 15l6-6 6 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',down:'<path d="M6 9l6 6 6-6"/>',play:'<path d="M8 5l11 7-11 7z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10a4 4 0 0 1 6 0l-2 2"/>'
 };
 const svg=(n,s)=>`<svg class="i" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -718,7 +736,7 @@ function streakInfo(){let cur=0,best=0,run=0;const start=S.sessions.length?S.ses
  cur=run;return {cur,best,from:run?from:null}}
 
 /* ---------- chart ---------- */
-function chart(pts,fmt){
+function chart(pts,fmt,u){
  if(pts.length<2)return `<div class="noch">Log this ${pts.length?"once more":"a couple of times"} to see a trend.</div>`;
  const W=340,H=170,l=40,r=12,t=12,b=22;
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0)x1=x0+864e5;
@@ -729,7 +747,36 @@ function chart(pts,fmt){
  const ar=d+`L${X(pts[pts.length-1].x)} ${H-b}L${X(pts[0].x)} ${H-b}Z`;
  const fd=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short"});
  const lp=pts[pts.length-1];
- return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart">${g}<path class="ar" d="${ar}"/><path class="ln" d="${d}"/><circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/><text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg>`}
+ const cg=encodeURIComponent(JSON.stringify({W,H,l,r,t,b,x0,x1,y0,y1,u:u||"",p:pts.map(p=>[p.x,p.y,fmt(p.y)])}));
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart. Hold to mark a workout." data-cg="${cg}">${g}<path class="ar" d="${ar}"/><path class="ln" d="${d}"/><circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/><text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`}
+// Mark workouts on a chart: hold to place a point (keep holding and slide to move it), hold again for a second point
+// and the change between them shows under the chart. A third starts again. Mouse: click.
+let cmk=[];
+const cgOf=sv=>JSON.parse(decodeURIComponent(sv.dataset.cg));
+function chartDraw(sv){const g=cgOf(sv),X=x=>g.l+(x-g.x0)/((g.x1-g.x0)||1)*(g.W-g.l-g.r),Y=y=>g.H-g.b-(y-g.y0)/((g.y1-g.y0)||1)*(g.H-g.t-g.b);
+ cmk=cmk.filter(x=>g.p.some(p=>p[0]===x));const ps=cmk.map(x=>g.p.find(p=>p[0]===x));let o=sv.querySelector(".cs");
+ if(!o){o=document.createElementNS("http://www.w3.org/2000/svg","g");o.setAttribute("class","cs");sv.appendChild(o)}
+ o.innerHTML=(ps.length===2?`<line class="cj" x1="${X(ps[0][0])}" y1="${Y(ps[0][1])}" x2="${X(ps[1][0])}" y2="${Y(ps[1][1])}"/>`:"")+ps.map(p=>`<line class="cv" x1="${X(p[0])}" x2="${X(p[0])}" y1="${g.t}" y2="${g.H-g.b}"/><circle class="cp" cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5"/>`).join("");
+ const ro=sv.nextElementSibling;if(!ro||!ro.classList.contains("cro"))return;
+ const fd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}),un=g.u==="kg"?" "+U():g.u==="reps"?" reps":"",nm=g.u==="idx"?"Strength ":"";
+ if(!ps.length){ro.innerHTML=`<span class="lbl">Hold the graph to mark a workout, then mark another to compare.</span>`;return}
+ const clr=`<button class="x" data-a="chclr" aria-label="Clear the marks">${svg("close",14)}</button>`;
+ if(ps.length===1){ro.innerHTML=`<span class="crt"><b>${fd(ps[0][0])}</b><span>${nm}${ps[0][2]}${un}</span></span><span class="lbl" style="flex:1;text-align:right">Hold again to compare</span>${clr}`;return}
+ const [a,c]=ps[0][0]<=ps[1][0]?ps:[ps[1],ps[0]],dv=c[1]-a[1],pc=a[1]?dv/a[1]*100:0,sg=v=>(v>=0?"+":"−")+Math.abs(v);
+ const dtxt=g.u==="idx"?sg(Math.round(pc))+"%":sg(Math.round(g.u==="kg"?toDisp(dv):dv))+un+`, ${sg(Math.round(pc))}%`;
+ ro.innerHTML=`<span class="crt"><b>${fd(a[0])} to ${fd(c[0])}</b><span>${nm}${a[2]} to ${c[2]}${un}</span></span><b class="crd">${dtxt}</b>${clr}`}
+function chartMark(sv,cx,nw){const g=cgOf(sv),rc=sv.getBoundingClientRect(),vx=(cx-rc.left)/rc.width*g.W,X=x=>g.l+(x-g.x0)/((g.x1-g.x0)||1)*(g.W-g.l-g.r);
+ let best=g.p[0];g.p.forEach(p=>{if(Math.abs(X(p[0])-vx)<Math.abs(X(best[0])-vx))best=p});
+ if(nw){if(cmk.length>=2)cmk=[];if(cmk.includes(best[0]))return chartDraw(sv);cmk.push(best[0])}else if(cmk.length&&!cmk.slice(0,-1).includes(best[0]))cmk[cmk.length-1]=best[0];chartDraw(sv)}
+let chd=null,lastTouch=0;
+document.addEventListener("touchstart",e=>{lastTouch=Date.now();if(chd)clearTimeout(chd.tm);chd=null;const sv=e.target.closest&&e.target.closest("svg.chart[data-cg]");if(!sv||e.touches.length>1)return;const t=e.touches[0];
+ const c={sv,x0:t.clientX,y0:t.clientY,on:false};c.tm=setTimeout(()=>{c.on=true;chartMark(sv,c.x0,true);if(navigator.vibrate)navigator.vibrate(8)},330);chd=c},{passive:true});
+document.addEventListener("touchmove",e=>{if(!chd)return;const t=e.touches[0];if(!chd.on){if(Math.hypot(t.clientX-chd.x0,t.clientY-chd.y0)>8){clearTimeout(chd.tm);chd=null}return}
+ e.preventDefault();chartMark(chd.sv,t.clientX,false)},{passive:false});
+function chdEnd(){if(!chd)return;clearTimeout(chd.tm);if(chd.on)noClick=Date.now();chd=null}
+document.addEventListener("touchend",chdEnd);document.addEventListener("touchcancel",chdEnd);
+document.addEventListener("click",e=>{if(Date.now()-lastTouch<800)return;const sv=e.target.closest&&e.target.closest("svg.chart[data-cg]");if(sv)chartMark(sv,e.clientX,true)});
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("svg.chart[data-cg]"))e.preventDefault()});
 
 /* ---------- body figure ---------- */
 function shade(m,ms){const v=ms[m];if(v==null)return 'fill="var(--line)"';const t=tierOf(v);return `fill="${t.c}" fill-opacity="${[.8,.9,1][t.sub-1]}"`}
@@ -864,7 +911,7 @@ const flame=s=>`<span style="color:#e5484d;display:flex">${svg("flame",s)}</span
 function vToday(){
  const t=new Date(),si=streakInfo(),todayW=sched(t),doneToday=S.sessions.filter(s=>s.date===todayK);
  let h=`<div class="hd"><div><div class="date">${t.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1 class="greet">${greet()}</h1></div><button class="gear" data-a="tab" data-v="settings" aria-label="Settings">${svg("settings",20)}</button></div>`;
- h+=calBox("t","Your streak","Days you trained",stkCell(si.from),`<span><i class="r"></i>This streak</span><span><i></i>Earlier</span><span><i class="pl"></i>Planned</span>`,
+ h+=calBox("t","Your streak","",stkCell(si.from),`<span><i class="r"></i>This streak</span><span><i></i>Earlier</span><span><i class="pl"></i>Planned</span>`,
   `<div class="streak"><span class="num"><span class="big">${si.cur}</span>${flame(30)}</span><div class="sub"><b>Workout streak</b><span class="lbl">Best ${si.best}</span></div></div>`);
  if(!S.workouts.length){return h+`<div class="empty"><div class="ib">${svg("dumb",26)}</div><b>No workouts yet</b><p>Create a workout, then choose its days in your routine.</p><div class="row2"><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button><button class="sec inl" data-a="sample">Load sample data</button></div></div>`}
  if(doneToday.length)h+=`<h2>Done today</h2>`+doneToday.map(s=>`<button class="box li" style="border:0;padding:16px" data-a="sess" data-id="${s.id}"><span class="ib">${svg("check")}</span><span class="t"><b>${esc(s.name)}</b><small>${dur(s.end-s.start)}, ${s.items.length} exercises, ${fmtV(sessVol(s))} lifted</small></span></button>`).join("");
@@ -940,12 +987,12 @@ const CALK={t:"calt",r:"cal",s:"cals"},calTop={};
 const dnum=d=>d.getDate()===1?`<span class="mo">${d.toLocaleDateString(undefined,{month:"short"})}</span>`:d.getDate();
 // Closed: this week; tap anywhere on it to open. Open: every week back to the start (Routine also runs 8 weeks ahead),
 // scrolled to this week, with × in the corner to close. Cells get quiet=true when closed, so a tap opens the calendar.
-function calBox(k,title,sub,cell,key,top){const o=S.ui[CALK[k]],t=new Date();let h=`<div class="sech"><h2>${title}</h2><span>${sub}</span></div>`;
+function calBox(k,title,sub,cell,key,top){const o=S.ui[CALK[k]],t=new Date();const hd=top||`<div class="cbh"><b>${title}</b><span class="lbl">${sub}</span></div>`;
  if(!o){const m=monday(t);let g="";for(let i=0;i<7;i++)g+=cell(ad(m,i),false,true);
-  return h+`<div class="calb cwkv" data-k="${k}" data-a="calx" data-id="${k}" role="button" aria-expanded="false" aria-label="${title}, open the calendar">${top||""}<div class="mg">${MDH}${g}</div><span class="cx">More weeks<span class="chv">${svg("down",14)}</span></span></div>`}
+  return `<div class="calb cwkv" data-k="${k}" data-a="calx" data-id="${k}" role="button" aria-expanded="false" aria-label="${title}, open the calendar">${hd}<div class="mg">${MDH}${g}</div><span class="cx">More weeks<span class="chv">${svg("down",14)}</span></span></div>`}
  const dates=S.sessions.map(x=>x.date).sort();let st=pd(dates[0]&&dates[0]<S.created?dates[0]:S.created);const min=ad(t,-7*12);if(st>min)st=min;st=monday(st);
  const end=ad(monday(t),k==="r"?62:6);let g="",d=st,n=0;while(d<=end&&n++<800){g+=cell(d,false,false);d=ad(d,1)}
- return h+`<div class="calb cfull${top?"":" notop"}" data-k="${k}"><button class="calc" data-a="calx" data-id="${k}" aria-label="Close the calendar">${svg("close",16)}</button>${top||""}<div class="mg">${MDH}</div><div class="cal2" id="cs${k}"><div class="mg">${g}</div></div>${key?`<div class="mkey">${key}</div>`:""}</div>`}
+ return `<div class="calb cfull" data-k="${k}"><button class="calc" data-a="calx" data-id="${k}" aria-label="Close the calendar">${svg("close",16)}</button>${hd}<div class="mg">${MDH}</div><div class="cal2" id="cs${k}"><div class="mg">${g}</div></div>${key?`<div class="mkey">${key}</div>`:""}</div>`}
 // Today: red for days in the current streak, ink for earlier workouts; a ring under planned days, a dash under missed ones. Tap a done day to open it.
 const stkCell=from=>(d,out,q)=>{const k=kf(d),ss=S.sessions.filter(s=>s.date===k),sc=sched(d).length,past=k<todayK;
  const cls=[out?"out":"",k===todayK?"tdy":"",ss.length?(from&&k>=from?"did sk":"did"):"",k>todayK?"fut":""].join(" "),mk=ss.length?"":sc&&past?"ms":sc?"pl":"";
@@ -982,8 +1029,8 @@ function hPanel(){if(!S.ui.cals||!hsel)return "";const ss=S.sessions.filter(s=>s
 function hpLayout(){const a=document.getElementById("app"),p=document.getElementById("hpan");a.style.paddingBottom="";
  if(!p){hp.k=null;return}
  const lb=document.querySelector(".livebar"),tb=document.querySelector(".tabs"),bot=innerHeight-(lb||tb).getBoundingClientRect().top+(lb?8:0);
- const cb=document.querySelector('.calb[data-k="s"]'),c2=cb&&cb.querySelector(".cal2"),hd=cb&&cb.previousElementSibling;if(!c2)return;
- const head=cb.getBoundingClientRect().top-hd.getBoundingClientRect().top,rest=cb.offsetHeight-c2.offsetHeight,top=8+head;
+ const cb=document.querySelector('.calb[data-k="s"]'),c2=cb&&cb.querySelector(".cal2"),hd=cb;if(!c2)return;
+ const rest=cb.offsetHeight-c2.offsetHeight,top=8;
  c2.style.maxHeight=Math.max(150,Math.min(330,innerHeight-bot-240-top-12-rest))+"px";
  const peek=Math.max(220,innerHeight-bot-top-cb.offsetHeight-12),full=innerHeight-bot-Math.max(48,top);
  p.style.bottom="0";p.style.paddingBottom=bot+"px";p.style.setProperty("--pk",peek+bot+"px");p.style.setProperty("--fl",full+bot+"px");a.style.paddingBottom=(peek+bot+24)+"px";
@@ -1006,9 +1053,15 @@ function hdEnd(){if(!hd)return;const x=hd;hd=null;if(!x.on)return;noClick=Date.n
   else{p.style.height="";p.style.transform="translateY(110%)";hp.full=false;setTimeout(()=>{hsel=null;render()},180);return}}
  p.style.height="";p.classList.toggle("full",hp.full);const g=p.querySelector(".hpg");if(g)g.setAttribute("aria-label",hp.full?"Show less":"Show more")}
 document.addEventListener("touchend",hdEnd);document.addEventListener("touchcancel",hdEnd);
+// Top of the plan calendar, like the streak on Today: workouts done this week out of those planned, and what's next.
+function planTop(){const m=monday(new Date());let pl=0,dn=0,nx=null;
+ for(let i=0;i<7;i++){const d=ad(m,i),k=kf(d),w=sched(d)[0],did=S.sessions.some(s=>s.date===k);if(w){pl++;if(did)dn++}else if(did)dn++;
+  if(!nx&&w&&k>=todayK&&!(k===todayK&&did))nx={d,w}}
+ const nt=nx?(kf(nx.d)===todayK?"Today: ":nx.d.toLocaleDateString(undefined,{weekday:"long"})+": ")+esc(nx.w.name):pl?"Week done":"Nothing planned";
+ return `<div class="streak plan"><span class="num"><span class="big">${dn}<small>/${pl}</small></span><span style="display:flex">${svg("target",30)}</span></span><div class="sub"><b>Your plan this week</b><span class="lbl">${nt}</span></div></div>`}
 function vPlan(){const m=monday(new Date());
  const key=S.ui.cal?`<span><i></i>Done</span><span style="text-decoration:line-through">Missed</span><span><i class="c"></i>Changed</span>`:Object.keys(S.over).some(k=>k>=kf(m)&&k<=kf(ad(m,6)))?`<span><i class="c"></i>Changed for that day only</span>`:"";
- let h=calBox("r","Your plan",S.ui.cal?"Tap a day to change it":"Tap to plan",calCell,key);
+ let h=calBox("r","Your plan","",calCell,key,planTop());
  const sel=S.ui.cal&&wsel&&wsel.startsWith("cal:")?wsel.slice(4):"";if(sel)h+=dayDet(sel);return h}
 function dayDet(k){const d=pd(k),ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],base=planOf(d)[0],ov=k in S.over,fut=k>=todayK;
  let h=`<div class="det fl2"><div class="dt"><b>${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b>${k===todayK?`<span class="tdy2">Today</span>`:""}</div>`;
@@ -1045,7 +1098,7 @@ function vStats(){
  if(prog.view==="ex"&&ids.includes(prog.ex))return vStatsEx(exById(prog.ex));
  if(prog.view==="pat"&&prog.pat&&ids.some(id=>xOf(exById(id)).p===prog.pat))return vStatsPat(prog.pat,prog.path);
  prog.view="ov";
- h+=calBox("s","Your history",S.ui.cals?"Tap a day":"Tap to see more weeks",hCell,"")+histBelow();
+ h+=calBox("s","Your history",S.ui.cals?"Tap a day":"Tap for more weeks",hCell,"")+histBelow();
  const av=prog.mw==="a";
  // Hidden for now (George, 8 Dec): weekly hard sets per muscle. Set SHOW_MS to true to bring it back.
  if(SHOW_MS)h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
@@ -1063,9 +1116,12 @@ const hard=x=>x.rir==null||x.rir===""||+x.rir<=4;
 const matchX=(p,q)=>ex=>{const x=xOf(ex);return x.p===p&&(!q||x.q===q)};
 // Hard sets in the week ending `ago` weeks back, for exercises that pass fn.
 function weekHard(fn,ago){const e=ad(new Date(),-ago*7),a=kf(ad(e,-6)),b=kf(e);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.filter(hard).length})});return n}
+// All sets in the week ending `ago` weeks back, for exercises that pass fn.
+function weekAll(fn,ago){const e=ad(new Date(),-ago*7),a=kf(ad(e,-6)),b=kf(e);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.length})});return n}
+const GO=()=>svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"');
 function liftTable(ps,have){
- return `<table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>4 weeks</th><th>Hard sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
-  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on?"–":c==null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekHard(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table>`}
+ return `<div class="sbx"><table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>4 weeks</th><th>Sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on?"–":c==null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekAll(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table></div>`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
@@ -1095,26 +1151,23 @@ function bars(pts,fmt,tgt){const W=340,H=150,l=4,r=4,t=18,b=20,n=pts.length,mx=M
 function vStatsPat(p,q){const fn=matchX(p,q),all=idxSeries(fn),days={"1m":30,"3m":91,"1y":365,"all":1e5}[prog.range],from=Date.now()-days*864e5;
  const exIds=loggedIds().filter(id=>fn(exById(id))),one=exIds.length===1?exById(exIds[0]):null;
  let h=back(q?patName(p):"Stats")+`<div class="hd"><div><div class="date">${q?patName(p):(PAT[p]?(isComp(p)?"Compound":"Isolation")+": "+patSub(p):"Your own exercise")}</div><h1 style="font-size:28px">${esc(q?pathName(p,q):patName(p))}</h1></div></div>`;
- const ms=[["str","Strength"],["sets","Hard sets"],["ton","Tonnage"]];let ch;
- if(prog.fm==="str")ch=one?chart(exPoints(one).filter(x=>x.t>=from-864e5).map(x=>({x:x.t,y:x.best})),one.t==="r"?(v=>Math.round(v)):(v=>Math.round(toDisp(v)))):chart(all.filter(x=>x.x>=from-864e5),v=>Math.round(v)+"%");
- else{const nw=Math.min(52,Math.max(4,Math.ceil(Math.min(days,(Date.now()-(all.length?all[0].x:Date.now()))/864e5+7)/7))),pts=[];
-  for(let i=nw-1;i>=0;i--){const e=ad(new Date(),-i*7),a=kf(ad(e,-6)),b=kf(e);let v=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{const ex=exById(it.ex);if(!fn(ex))return;
-   v+=prog.fm==="sets"?it.sets.filter(hard).length:segs(it.sets).reduce((t,x)=>t+(ex.t==="r"?x.r:(x.w||0)*x.r),0)})});pts.push({x:e.getTime(),y:v})}
-  ch=bars(pts,prog.fm==="sets"?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=1000?Math.round(d/100)/10+"k":Math.round(d)}))}
- const c=idxChange(all),last=all.length?all[all.length-1].y-100:0;
- h+=`<div class="box"><div class="ctl"><div class="seg">${ms.map(m=>`<button class="${prog.fm===m[0]?"s":""}" data-a="pfm" data-v="${m[0]}">${m[1]}</button>`).join("")}</div></div>${ch}
+ // Strength only: one exercise shows its estimated max; a mix shows the combined line (first workout = 100).
+ const ch=one?chart(exPoints(one).filter(x=>x.t>=from-864e5).map(x=>({x:x.t,y:x.best})),one.t==="r"?(v=>Math.round(v)):(v=>Math.round(toDisp(v))),one.t==="r"?"reps":"kg"):chart(all.filter(x=>x.x>=from-864e5),v=>Math.round(v),"idx");
+ const a4=[0,1,2,3].reduce((n,i)=>n+weekAll(fn,i),0)/4;
+ h+=`<div class="box"><div class="bxh">Strength</div>${ch}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
- <div class="st"><span><b>${(last>=0?"+":"−")+Math.abs(Math.round(last))}%</b>Since you started</span><span><b>${c==null?"–":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</b>Last 4 weeks</span><span><b>${weekHard(fn,0)}</b>Hard sets this week</span></div>
- ${prog.fm==="str"?`<p class="cap">${one?"Estimated 1-rep max for each workout.":"Each exercise is compared with itself, then averaged, so mixing them (say, deadlifts and hip thrusts) gives one line. Start = 100%."}</p>`:prog.fm==="sets"?`<p class="cap">Hard sets each week: 4 or fewer reps left, or not reported.</p>`:`<p class="cap">Weight × reps, added up each week.</p>`}</div>`;
+ <div class="st"><span><b>${weekAll(fn,0)}</b>Sets this week</span><span><b>${r1(a4)}</b>Sets a week, last 4</span></div>
+<details class="how"><summary>How strength is worked out</summary><p class="cap">${one?(one.t==="r"?"Your best set's reps each workout.":"From your best set each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). 100 kg for 6 reps gives 120 kg."):"From your best set of each exercise each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). Each exercise is compared with its own first workout and the results are averaged, so different exercises share one line. Your first workout is 100."}</p></details></div>`;
  const paths=!q&&PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
- if(paths.length)h+=`<div class="sech"><h2>Variations</h2><span>Tap to split them out</span></div><div class="box"><table class="tb lt"><thead><tr><th>Variation</th><th>Strength<br>4 weeks</th><th>Hard sets<br>this week</th><th></th></tr></thead><tbody>${paths.map(k=>{const f=matchX(p,k),cc=idxChange(idxSeries(f)),n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
-  return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td>${cc==null?"New":(cc>=0?"+":"−")+Math.abs(Math.round(cc*100))+"%"}</td><td>${weekHard(f,0)}</td><td class="go">${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</td></tr>`}).join("")}</tbody></table></div>`;
+ if(paths.length)h+=`<div class="sech"><h2>Variations</h2><span>Tap to split them out</span></div><div class="box"><div class="sbx"><table class="tb lt"><tbody>${paths.map(k=>{const n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
+  return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`;
  if(!paths.length||exIds.some(id=>!xOf(exById(id)).q)){const list=paths.length?exIds.filter(id=>!xOf(exById(id)).q):exIds;
-  h+=`<div class="sech"><h2>Exercises</h2></div><div class="box"><table class="tb lt"><thead><tr><th>Exercise</th><th>Est. max<br>${U()}</th><th>Best set<br>${U()}</th><th>Reps</th><th></th></tr></thead><tbody>${list.map(id=>{const ex=exById(id),b=bestOf(ex);
-   return `<tr data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(ex.name)}</b><small>${EQ[xOf(ex).e]||""}</small></td><td>${ex.t==="r"?"–":wCell(b.m)}</td><td>${ex.t==="r"?"BW":wCell(b.w)}</td><td>${b.r}</td><td class="go">${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</td></tr>`}).join("")}</tbody></table></div>`}
- const rec=S.sessions.filter(ss=>ss.items.some(it=>fn(exById(it.ex)))).sort((a,b)=>b.start-a.start).slice(0,8);
- h+=`<div class="sech"><h2>Recent</h2></div><div class="box"><table class="tb"><thead><tr><th>Date</th><th class="l">Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.flatMap(ss=>ss.items.filter(it=>fn(exById(it.ex))).map(it=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
-  return `<tr><td>${pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`})).join("")}</tbody></table></div>`;
+  h+=`<div class="sech"><h2>Exercises</h2></div><div class="box"><div class="sbx"><table class="tb lt"><thead><tr><th>Exercise</th><th>Est. max<br>${U()}</th><th>Best set<br>${U()}</th><th>Reps</th><th></th></tr></thead><tbody>${list.map(id=>{const ex=exById(id),b=bestOf(ex);
+   return `<tr data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(ex.name)}</b><small>${EQ[xOf(ex).e]||""}</small></td><td>${ex.t==="r"?"–":wCell(b.m)}</td><td>${ex.t==="r"?"BW":wCell(b.w)}</td><td>${b.r}</td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`}
+ // History: every workout with an exercise that counts here, newest first.
+ const rec=S.sessions.filter(ss=>ss.items.some(it=>fn(exById(it.ex)))).sort((a,b)=>b.start-a.start);
+ h+=`<div class="sech"><h2>History</h2><span>${plural(rec.length,"workout")}</span></div><div class="box"><div class="sbx"><table class="tb"><thead><tr><th>Date</th><th class="l">Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.map(ss=>ss.items.filter(it=>fn(exById(it.ex))).map((it,j)=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
+  return `<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`}).join("")).join("")}</tbody></table></div></div>`;
  return h}
 // Best set by estimated 1-rep max: {m: est. max, w, r}.
 function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=ex.t==="r"?x.r:e1rm(x.w||0,x.r);if(m>b.m)b={m,w:ex.t==="r"?null:x.w,r:x.r}})}));return b}
@@ -1127,7 +1180,7 @@ function vStatsEx(ex){
  const xx=xOf(ex);
  let h=back(prog.pat===xx.p?(prog.path?pathName(xx.p,prog.path):patName(xx.p)):"Stats")+`<div class="hd"><div><div class="date">${esc(patName(xx.p))}${xx.q?", "+esc(pathName(xx.p,xx.q)).toLowerCase():""}${EQ[xx.e]?", "+EQ[xx.e].toLowerCase():""}</div><h1 style="font-size:28px">${esc(ex.name)}</h1></div></div>`;
  h+=`<div class="box"><div class="ctl"><div class="seg">${ms.map(m=>`<button class="${prog.metric===m[0]?"s":""}" data-a="pmet" data-v="${m[0]}">${m[1]}</button>`).join("")}</div></div>
- ${chart(pts,fmt)}
+ ${chart(pts,fmt,ex.t==="r"?"reps":"kg")}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
  <div class="st"><span><b>${ex.t==="r"?mx:fmtW(mx)}</b>${ex.t==="r"?"Best set":"Est. 1-rep max"}</span><span><b>${ex.t==="r"?hv:fmtW(hv)}</b>${ex.t==="r"?"Most reps":"Heaviest"}</span><span><b>${all.length}</b>Sessions</span></div></div>`;
  h+=`<button class="sec" style="margin-bottom:8px" data-a="calib" data-v="${ex.id}">${svg("scale",18)}Find my weight</button>${S.exo[ex.id]&&S.exo[ex.id].note?`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`:""}`;
@@ -1349,7 +1402,7 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;document.querySelectorAll(".cal2").forEach(c=>{const k=c.id.slice(2),t=c.querySelector(".tdy");c.scrollTop=calTop[k]!=null?calTop[k]:k==="r"&&t?t.offsetTop-6:c.scrollHeight});
  const lc=a.querySelector('.car[data-car="lift"]');if(lc&&csl.lift==null&&prog.lc)lc.scrollLeft=lc.children[1].offsetLeft-20;
- hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
+ document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
  renderSheet();renderPick();figAnim()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
@@ -1404,7 +1457,7 @@ function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id),
  S.live={wid:w?w.id:"",name:w?w.name:"Workout",start:Date.now(),items};save();live=true;scrollTo(0,0);render()}
 function num(v){const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN}
 const A={
- tab(d){tab=d.v;menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
+ tab(d){tab=d.v;cmk=[];menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
  newWk(){menu=false;sheet={kind:"wk",anim:true,d:{name:"",days:[],ex:[],rest:{},tg:{},ropen:-1,topen:-1}};render()},
  plus(){menu=!menu;render()},
  goNewWk(){tab="workouts";scrollTo(0,0);A.newWk()},
@@ -1414,6 +1467,7 @@ const A={
  calx(d){const k=d.id||"r",u=CALK[k];S.ui[u]=!S.ui[u];calTop[k]=null;if(k==="s")hsel=null;if(k==="r"&&wsel&&wsel.startsWith("cal:"))wsel=null;save();render()},
  hday(d){if(!hsel)hp.full=false;hsel=hsel===d.v?null:d.v;render()},
  hpt(){hp.full=!hp.full;render()},
+ chclr(){cmk=[];document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw)},
  lcar(d){const c=document.querySelector('.car[data-car="lift"]'),i=+d.v;if(!c)return;prog.lc=i;document.querySelectorAll("#lseg button").forEach((b,j)=>b.classList.toggle("s",j===i));c.scrollTo({left:i?c.children[1].offsetLeft-20:0,behavior:"smooth"})},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
  // Picking what the routine already plans removes the change instead of storing a copy.
