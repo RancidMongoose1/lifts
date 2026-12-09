@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
-:root{--bg:#fff;--sf:#f3f3f4;--ink:#000;--mut:#86868b;--line:#e4e4e7;--hl:#e8e8ea;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--sf:#161617;--ink:#fff;--mut:#8e8e93;--line:#2c2c2e;--hl:#232325;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#000;--sf:#161617;--ink:#fff;--mut:#8e8e93;--line:#2c2c2e;--hl:#232325;color-scheme:dark}
+:root{--bg:#fff;--sf:#f3f3f4;--ink:#000;--mut:#86868b;--line:#e4e4e7;--hl:#e8e8ea;--figo:#1c1c1e;--fig0:#d4d4d8;--figb:#ececee;--figl:#c7c7cc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--sf:#161617;--ink:#fff;--mut:#8e8e93;--line:#2c2c2e;--hl:#232325;--figo:#000;--fig0:#3a3a3c;--figb:#232325;--figl:#3a3a3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--sf:#161617;--ink:#fff;--mut:#8e8e93;--line:#2c2c2e;--hl:#232325;--figo:#000;--fig0:#3a3a3c;--figb:#232325;--figl:#3a3a3c;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
@@ -134,20 +134,20 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .fig .mu{cursor:pointer}
 .fig .mu path,.fig .mu rect,.fig .mu ellipse{stroke:var(--sf);stroke-width:1}
 .fig .mu path.pt{fill:none;stroke:none}.fig .mu path.un{stroke:none}
-.fig .nb{fill:var(--line);opacity:.45}
+.fig .nb{fill:var(--figb);stroke:var(--figb);stroke-width:calc(.7px / var(--k))}.fig .nbo{fill:var(--figl);stroke:var(--figl);stroke-width:calc(2px / var(--k))}
 .fig .nm path{fill:var(--line);opacity:.8;stroke:var(--sf);stroke-width:1}
 .figl{display:flex;justify-content:space-around;font-size:12px;color:var(--mut);margin-top:6px}
 /* figure levels (v35) */
 .fig{overflow:hidden}.fig .zg{transition:transform .38s cubic-bezier(.2,.8,.2,1);transform-origin:0 0}
 .fig path.rg,.fig path.ms,.fig path.hd,.fig path.dim{cursor:pointer}
-.fig path.rg{stroke-width:1.2}
-.fig path.ms,.fig path.hd{stroke:var(--sf);stroke-width:.8}
-.fig path.dim{fill:var(--line);opacity:.5;stroke:var(--sf);stroke-width:.6}
-.fig path.hd.on{stroke:var(--ink);stroke-width:1.4}
+/* figure outlines (v39): each group gets a dark outline; fills sit on top so inner seams vanish */
+.fig .fo{fill:var(--figo);stroke:var(--figo);stroke-width:calc(1.6px + 1.8px / var(--k));stroke-linejoin:round;pointer-events:none}
+.fig .fu path{stroke-width:1.6px;stroke-linejoin:round}
+.fig .fu.dim{fill:var(--fig0);stroke:var(--fig0);opacity:.55}
+.fig .fu.nmp{fill:var(--fig0);stroke:var(--fig0)}
 .fig.zm path.nb{opacity:.3}
 .fig.zm{border-radius:18px;background:var(--bg)}
 .fzl{margin-top:10px}
-.fig path.nmp{fill:var(--line);opacity:.8;stroke:var(--sf);stroke-width:1}
 .figs.one{grid-template-columns:1fr;max-width:60%;margin:0 auto}
 .fzn{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.fzn b{font-size:16px}
 .fzl .li.on b{text-decoration:underline;text-underline-offset:3px}
@@ -865,23 +865,35 @@ const headName=id=>HN[id]||id.replace(/_/g," ").replace(/^./,c=>c.toUpperCase())
 function headsOf(m){const a=[];["front","back"].forEach(v=>FIG[v].m.forEach(([id,g])=>{if(g===m&&!a.includes(id))a.push(id)}));return a}
 // Bounding box of a path (every coordinate pair, control points included).
 const bbC={};function bbox(d){if(bbC[d])return bbC[d];const n=d.match(/-?\d*\.?\d+/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}return bbC[d]=[x0,y0,x1,y1]}
-let fz={r:null,m:null,h:null};const figZ={};
+let fz={r:null,m:null,h:null};const figZ={},figK={};
 function regScore(r,ms){const v=REG[r][1].map(m=>ms[m]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
-const fillOf=v=>{if(v==null)return 'fill="var(--line)"';const t=tierOf(v);return `fill="${t.c}" fill-opacity="${[.8,.9,1][t.sub-1]}"`};
+const fillOf=v=>{if(v==null)return 'fill="var(--fig0)"';const t=tierOf(v);return `fill="${t.c}" fill-opacity="${[.8,.9,1][t.sub-1]}"`};
 // Which paths are in focus at this level, and the zoom that frames them (null = whole body).
 function figFocus(side){const v=FIG[side];const ids=v.m.filter(([id,g])=>g&&(fz.m?g===fz.m:fz.r?REG[fz.r][1].includes(g):false));
  if(!ids.length)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(x=>{const b=bbox(x[2]);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])});
- const pad=6;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const k=Math.min(4.5,200/(x1-x0),440/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ const pad=6;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const k=Math.min(4.5,200/(x1-x0),440/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;figK[side]=k;
  return `translate(100px,220px) scale(${k.toFixed(3)}) translate(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px)`}
+// Muscles with no rank group yet still get their own outline, grouped by area.
+const NG={sternocleidomastoid:"neck",infrahyoid:"neck",splenius_capitis:"neck",pectineus:"adductors",adductor_longus:"adductors",adductor_magnus:"adductors",gracilis:"adductors",sartorius:"sartorius",iliotibial_band:"itb"};
+// Each outline unit (a muscle group, or a head when zoomed to one muscle) is drawn as a dark
+// stroked silhouette first, then its fills on top in one layer, so only the unit's outer edge shows.
 function fig(side,ms){const v=FIG[side],z=fz.r?figFocus(side):"none";if(fz.r&&!z)return "";
- const P=v.m.map(([id,g,d])=>{if(!g)return `<path class="nmp" d="${d}"/>`;const r=regOf(g);
-  if(!fz.r){const f=fillOf(regScore(r,ms));return `<path class="rg" data-a="fzr" data-v="${r}" ${f} ${f.replace("fill=","stroke=").replace("fill-opacity","stroke-opacity")} d="${d}"/>`}
-  if(fz.r!==r)return `<path class="dim" data-a="fzr" data-v="${r}" d="${d}"/>`;
-  if(!fz.m)return `<path class="ms" data-a="fzm" data-v="${g}" ${fillOf(ms[g])} d="${d}"/>`;
-  if(g!==fz.m)return `<path class="dim" data-a="fzm" data-v="${g}" d="${d}"/>`;
-  return `<path class="hd${fz.h===id?" on":""}" data-a="fzh" data-v="${id}" ${fillOf(ms[g])} d="${d}"/>`}).join("");
+ const k=fz.r?figK[side]:1,U=new Map();
+ v.m.forEach(([id,g,d])=>{let key,a,cls,f,on=1;
+  if(!g){key="n:"+(NG[id]||id);cls="nmp";a="";f='fill="var(--fig0)"';on=0}
+  else{const r=regOf(g);
+   if(!fz.r){key=g;cls="rg";a=`data-a="fzr" data-v="${r}"`;f=fillOf(regScore(r,ms))}
+   else if(fz.r!==r){key="d:"+g;cls="dim";a=`data-a="fzr" data-v="${r}"`;f="";on=0}
+   else if(!fz.m){key=g;cls="ms";a=`data-a="fzm" data-v="${g}"`;f=fillOf(ms[g])}
+   else if(g!==fz.m){key="d:"+g;cls="dim";a=`data-a="fzm" data-v="${g}"`;f="";on=0}
+   else{key="h:"+id;cls="hd"+(fz.h===id?" on":fz.h?" off":"");a=`data-a="fzh" data-v="${id}"`;f=fillOf(ms[g])}}
+  if(!U.has(key))U.set(key,{on,f,cls,p:[]});U.get(key).p.push([d,a])});
+ let P="";[...U.values()].sort((a,b)=>(a.cls==="dim"?0:1)-(b.cls==="dim"?0:1)).forEach(u=>{const op=+((u.f.match(/fill-opacity="([\d.]+)"/)||[])[1]||1),c=(u.f.match(/fill="([^"]+)"/)||[])[1],
+  fc=!c?"":/ off/.test(u.cls)?`color-mix(in srgb,${c} 35%,var(--fig0))`:op<1?`color-mix(in srgb,${c} ${Math.round(op*100)}%,var(--sf))`:c;
+  if(u.on)P+=`<g class="fo">${u.p.map(([d])=>`<path d="${d}"/>`).join("")}</g>`;
+  P+=`<g class="fu ${u.cls}"${fc?` style="fill:${fc};stroke:${fc}"`:""}>${u.p.map(([d,a])=>`<path class="${u.cls}" ${a} d="${d}"/>`).join("")}</g>`});
  const prev=figZ[side]||"none";figZ[side]=z;
- return `<svg class="fig${fz.r?" zm":""}" viewBox="0 0 200 440" role="img" aria-label="${side==="front"?"Anterior":"Posterior"} muscles"><g class="zg" data-z="${z}" style="transform:${prev}">${MIR(`<path class="nb" d="${v.s}"/>`+P)}</g></svg>`}
+ return `<svg class="fig${fz.r?" zm":""}" style="--k:${k.toFixed(3)}" viewBox="0 0 200 440" role="img" aria-label="${side==="front"?"Anterior":"Posterior"} muscles"><g class="zg" data-z="${z}" style="transform:${prev}">${MIR(`<path class="nbo" d="${v.s}"/>`)}${MIR(`<path class="nb" d="${v.s}"/>`)}${MIR(P)}</g></svg>`}
 // After drawing, slide each figure from its last zoom to the new one.
 function figAnim(){document.querySelectorAll(".zg[data-z]").forEach(g=>requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=g.dataset.z})))}
 
