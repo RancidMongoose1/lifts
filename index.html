@@ -119,7 +119,8 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .chart .ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart .ar{fill:var(--ink);opacity:.06}
 .chart .pt{fill:var(--ink)}
-.chart .dt{stroke:var(--sf);stroke-width:1}.chart .tr{stroke-width:1.6;stroke-dasharray:5 4;opacity:.85;stroke-linecap:round}
+.chart .dt{stroke:var(--sf);stroke-width:1}.chart .pt2{fill:var(--ink)}.chart .tgt{fill:var(--ink);font-size:9.5px;font-weight:600}
+.rr .nw{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--ink);color:var(--sf);margin-right:4px}.chart .tr{stroke-width:1.6;stroke-dasharray:5 4;opacity:.85;stroke-linecap:round}
 .bxr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.bxr .bxh{margin:0}
 .scn{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}.scn .mini{width:30px;height:30px;background:var(--bg)}.scn .mini:disabled{opacity:.3}
 .scl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}.scl button{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);padding:4px 0}.scl button.off{opacity:.35}
@@ -763,9 +764,12 @@ function chart(pts,fmt,u){
  const ar=d+`L${X(pts[pts.length-1].x)} ${H-b}L${X(pts[0].x)} ${H-b}Z`;
  const fd=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short"});
  const lp=pts[pts.length-1];
+ // Points with a tag (reps) get a small dot and the tag above it; tags that would overlap are skipped, newest first.
+ let tg="";if(pts.some(p=>p.tag!=null)){let lx=1e9;for(let i=pts.length-1;i>=0;i--){const p=pts[i],px=X(p.x),py=Y(p.y);tg=`<circle class="pt2" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.6"/>`+tg;
+  if(p.tag&&lx-px>=15){tg+=`<text class="tgt" x="${px.toFixed(1)}" y="${(py-7).toFixed(1)}" text-anchor="middle">${p.tag}</text>`;lx=px}}}
  const un=u==="kg"?" "+U():u==="reps"?" reps":"";
  const cg=encodeURIComponent(JSON.stringify({W,H,l,r,t,b,x0,x1,y0,y1,u:u||"",p:pts.map(p=>[p.x,p.y,p.lb||fmt(p.y)+un])}));
- return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart. Hold to mark a workout, drag a mark to move it, tap it to remove it." data-cg="${cg}">${g}<path class="ar" d="${ar}"/><path class="ln" d="${d}"/><circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/><text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`}
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart. Hold to mark a workout, drag a mark to move it, tap it to remove it." data-cg="${cg}">${g}<path class="ar" d="${ar}"/><path class="ln" d="${d}"/>${tg}<circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/><text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`}
 // Mark workouts on a chart (up to two). Hold the graph to place a mark (keep holding and slide to move it); drag a mark
 // to move it; tap a mark to remove it. With two marks the change between them shows under the chart. Mouse: click and drag.
 let cmk=[];
@@ -1259,7 +1263,7 @@ function topSets(ex){const out=[];S.sessions.slice().sort((a,b)=>a.date<b.date?-
  let t=null;its.forEach(it=>segs(it.sets).forEach(x=>{const w=+x.w||0,r=+x.r||0;if(!r)return;
   if(!t||(ex.t==="r"?(r>t.r||(r===t.r&&w>t.w)):(w>t.w||(w===t.w&&r>t.r))))t={w,r}}));if(!t)return;
  const add=ex.t==="r"&&t.w?" "+(t.w>0?"+":"−")+r1(toDisp(Math.abs(t.w))).toLocaleString()+" "+U():"";
- const pt={x:pd(ss.date).getTime(),y:ex.t==="r"?t.r:t.w,lb:ex.t==="r"?`${t.r} reps${add?", bodyweight"+add:""}`:`${r1(toDisp(t.w)).toLocaleString()} ${U()}, ${t.r} reps`},pv=out[out.length-1];
+ const pt={x:pd(ss.date).getTime(),y:ex.t==="r"?t.r:t.w,r:t.r,tag:ex.t==="r"?"":String(t.r),lb:ex.t==="r"?`${t.r} reps${add?", bodyweight"+add:""}`:`${r1(toDisp(t.w)).toLocaleString()} ${U()}, ${t.r} reps`},pv=out[out.length-1];
  // Two workouts on one day: keep the heavier.
  if(pv&&pv.x===pt.x){if(pt.y>pv.y)out[out.length-1]=pt}else out.push(pt)});return out}
 /* ---------- scatter graph (pattern and variation pages) ----------
@@ -1330,16 +1334,24 @@ document.addEventListener("touchmove",e=>{if(!scd)return;const t=e.touches[0],dx
  e.preventDefault();scd.moved=true;const z=scNearX(t.clientX);if(!smk.includes(z.k)){smk[scd.i]=z.k;scDraw()}},{passive:false});
 document.addEventListener("touchend",()=>{if(!scd)return;const c=scd;scd=null;if(!c.moved&&!c.on)scTap(c.z);noClick=Date.now()});
 document.addEventListener("click",e=>{if(Date.now()-lastTouch<800)return;if(e.target.closest&&e.target.closest("svg.sc"))scTap(scHit(e.clientX,e.clientY))});
+// Records: the heaviest weight lifted for at least 3, 5, 8, 10 and 12 reps (rows with data only), and when. "New" = last 30 days.
+function repRecords(ex){if(ex.t==="r")return "";const all=setsOf(ex);if(!all.length)return "";const rec=Date.now()-30*864e5;
+ const rows=[3,5,8,10,12].map(n=>{let b=null;all.forEach(z=>{if(z.r>=n&&(!b||z.w>b.w||(z.w===b.w&&z.t<b.t)))b=z});return b&&{n,b}}).filter(Boolean).filter((x,i,a)=>!a.slice(i+1).some(y=>y.b.w===x.b.w));
+ // A row is dropped when a higher rep count has the same weight (8 reps at 65 kg already beats 5 at 65 kg).
+ if(!rows.length)return "";
+ return `<div class="sech"><h2>Records</h2><span>Heaviest weight per rep count</span></div><div class="box"><table class="tb rr"><thead><tr><th>Reps</th><th>${U()}</th><th>Date</th></tr></thead><tbody>${rows.map(({n,b})=>`<tr><td>${n}</td><td>${wCell(b.w)}</td><td>${b.t>=rec?`<span class="nw">New</span> `:""}${pd(b.d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:new Date(b.t).getFullYear()!==new Date().getFullYear()?"numeric":undefined})}</td></tr>`).join("")}</tbody></table></div>`}
 // Pattern page (q empty) or path page. Paths list on a pattern page; exercises on a path page or a pattern without paths.
 function vStatsPat(p,q){const fn=matchX(p,q);
  const exIds=loggedIds().filter(id=>fn(exById(id))),one=exIds.length===1?exById(exIds[0]):null;
  let h=back(q?patName(p):"Stats")+`<div class="hd"><div><div class="date">${q?patName(p):(PAT[p]?(isComp(p)?"Compound":"Isolation")+": "+patSub(p):"Your own exercise")}</div><h1 style="font-size:28px">${esc(q?pathName(p,q):patName(p))}</h1></div></div>`;
- // The graph shows every set of one exercise. Several exercises: chips pick which one.
+ // The graph: the heaviest set of one exercise each workout, reps above each point. Several exercises: chips pick which one.
+ // (The every-set scatter, scatter(), is kept for now in case George wants it back.)
  const last=id=>Math.max(0,...S.sessions.filter(ss=>ss.items.some(it=>it.ex===id)).map(ss=>ss.start||pd(ss.date).getTime()));
  const order=exIds.slice().sort((x,y)=>last(y)-last(x));if(!exIds.includes(prog.gx))prog.gx=order[0];const gx=exById(prog.gx);
- h+=`<div class="box"><div class="bxr"><div class="bxh">Every set</div>${gx.t==="r"?"":`<div class="seg sm">${[["w","Weight"],["r","Reps"]].map(o=>`<button class="${(prog.gy||"w")===o[0]?"s":""}" data-a="pgy" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`}</div>${order.length>1?`<div class="chips gxc">${order.map(id=>`<button class="chip ${id===prog.gx?"s":""}" data-a="pgx" data-v="${id}">${esc(exById(id).name)}</button>`).join("")}</div>`:""}
- ${scatter(gx)}
- <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div></div>`;
+ const days=RDAYS[prog.range]??91,from=days?Date.now()-days*864e5:0,pts=topSets(gx).filter(x=>x.x>=from-864e5);
+ h+=`<div class="box"><div class="bxr"><div class="bxh">${gx.t==="r"?"Most reps":"Heaviest set"}</div>${gx.t==="r"?"":`<span class="lbl">Reps above each point</span>`}</div>${order.length>1?`<div class="chips gxc">${order.map(id=>`<button class="chip ${id===prog.gx?"s":""}" data-a="pgx" data-v="${id}">${esc(exById(id).name)}</button>`).join("")}</div>`:""}
+ ${chart(pts,gx.t==="r"?(v=>Math.round(v)):(v=>Math.round(toDisp(v))),gx.t==="r"?"reps":"kg")}
+ <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div></div>`+repRecords(gx);
  const paths=!q&&PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
  if(paths.length)h+=`<div class="sech"><h2>Variations</h2></div><div class="box"><div class="sbx"><table class="tb lt"><tbody>${paths.map(k=>{const n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
   return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`;
@@ -1354,7 +1366,7 @@ function vStatsPat(p,q){const fn=matchX(p,q);
 // Best set by estimated 1-rep max: {m: est. max, w, r}.
 function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=setStr(ex,x,ss.date);if(m>b.m)b={m,w:ex.t==="r"?(+x.w||0):x.w,r:x.r}})}));return b}
 function vStatsEx(ex){
- const days={"1m":30,"3m":91,"1y":365,"all":1e5}[prog.range],from=Date.now()-days*864e5,all=exPoints(ex);
+ const days={"1m":30,"3m":91,"6m":182,"1y":365,"all":1e5}[prog.range]||91,from=Date.now()-days*864e5,all=exPoints(ex);
  let hv=0,mx=0;all.forEach(p=>{if(p.best>mx)mx=p.best;if(p.heavy>hv)hv=p.heavy});
  const pts=all.filter(p=>p.t>=from-864e5).map(p=>({x:p.t,y:p[prog.metric==="max"?"best":prog.metric==="heavy"?"heavy":"vol"]}));
  const fmt=ex.t==="r"?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=10000?Math.round(d/1000)+"k":Math.round(d)});
@@ -1769,7 +1781,7 @@ const A={
  sess(d){sheet={kind:"sess",id:d.id,anim:true};renderSheet()},
  delSess(d){if(!sheet.sure){sheet.sure=true;renderSheet();return}S.sessions=S.sessions.filter(s=>s.id!==d.id);save();sheet=null;render()},
  pex(d){if(tab!=="stats"||prog.view!=="pat"){prog.pat=null;prog.path=null}prog.ex=d.v;prog.view="ex";tab="stats";sheet=null;render();scrollTo(0,0)},
- ppat(d){prog.pat=d.v;prog.path=null;prog.view="pat";render();scrollTo(0,0)},ppath(d){prog.path=d.v;prog.view="pat";render();scrollTo(0,0)},pgx(d){prog.gx=d.v;prog.hid=[];prog.off=0;smk=[];render()},pgy(d){prog.gy=d.v;prog.hid=[];smk=[];render()},psb(d){const i=+d.v,h=prog.hid=prog.hid||[];const j=h.indexOf(i);if(j>=0)h.splice(j,1);else h.push(i);render()},ptr(){prog.tr=prog.tr===false;render()},poff(d){prog.off=Math.max(0,(prog.off||0)+ +d.v);smk=[];render()},scclr(){smk=[];scDraw()},pfm(d){prog.fm=d.v;render()},pmw(d){prog.mw=d.v;render()},
+ ppat(d){prog.pat=d.v;prog.path=null;prog.view="pat";render();scrollTo(0,0)},ppath(d){prog.path=d.v;prog.view="pat";render();scrollTo(0,0)},pgx(d){prog.gx=d.v;prog.hid=[];prog.off=0;smk=[];cmk=[];render()},pgy(d){prog.gy=d.v;prog.hid=[];smk=[];render()},psb(d){const i=+d.v,h=prog.hid=prog.hid||[];const j=h.indexOf(i);if(j>=0)h.splice(j,1);else h.push(i);render()},ptr(){prog.tr=prog.tr===false;render()},poff(d){prog.off=Math.max(0,(prog.off||0)+ +d.v);smk=[];render()},scclr(){smk=[];scDraw()},pfm(d){prog.fm=d.v;render()},pmw(d){prog.mw=d.v;render()},
  pback(){if(prog.view==="ex"&&prog.pat===xOf(exById(prog.ex)).p)prog.view="pat";else if(prog.view==="pat"&&prog.path)prog.path=null;else{prog.view="ov";prog.pat=prog.path=null}render();scrollTo(0,0)},
  mset(d){sheet={kind:"mset",m:d.v,anim:true};renderSheet()},
  mtgs(d){const m=sheet.m,t=[...mTarget(m)],k=+d.k;t[k]=Math.max(0,Math.min(40,t[k]+ +d.v));if(t[0]>t[1])k?t[0]=t[1]:t[1]=t[0];S.mtg[m]=t;save();renderSheet();render()},
