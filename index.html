@@ -1334,12 +1334,11 @@ document.addEventListener("touchmove",e=>{if(!scd)return;const t=e.touches[0],dx
  e.preventDefault();scd.moved=true;const z=scNearX(t.clientX);if(!smk.includes(z.k)){smk[scd.i]=z.k;scDraw()}},{passive:false});
 document.addEventListener("touchend",()=>{if(!scd)return;const c=scd;scd=null;if(!c.moved&&!c.on)scTap(c.z);noClick=Date.now()});
 document.addEventListener("click",e=>{if(Date.now()-lastTouch<800)return;if(e.target.closest&&e.target.closest("svg.sc"))scTap(scHit(e.clientX,e.clientY))});
-// Records: the heaviest weight lifted for at least 3, 5, 8, 10 and 12 reps (rows with data only), and when. "New" = last 30 days.
-function repRecords(ex){if(ex.t==="r")return "";const all=setsOf(ex);if(!all.length)return "";const rec=Date.now()-30*864e5;
- const rows=[3,5,8,10,12].map(n=>{let b=null;all.forEach(z=>{if(z.r>=n&&(!b||z.w>b.w||(z.w===b.w&&z.t<b.t)))b=z});return b&&{n,b}}).filter(Boolean).filter((x,i,a)=>!a.slice(i+1).some(y=>y.b.w===x.b.w));
- // A row is dropped when a higher rep count has the same weight (8 reps at 65 kg already beats 5 at 65 kg).
- if(!rows.length)return "";
- return `<div class="sech"><h2>Records</h2><span>Heaviest weight per rep count</span></div><div class="box"><table class="tb rr"><thead><tr><th>Reps</th><th>${U()}</th><th>Date</th></tr></thead><tbody>${rows.map(({n,b})=>`<tr><td>${n}</td><td>${wCell(b.w)}</td><td>${b.t>=rec?`<span class="nw">New</span> `:""}${pd(b.d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:new Date(b.t).getFullYear()!==new Date().getFullYear()?"numeric":undefined})}</td></tr>`).join("")}</tbody></table></div>`}
+// Average of each workout for one exercise, over every set and sub-set: {x, y, tag, lb}. Weighted lifts plot the average
+// weight with the average reps as the tag; reps-only lifts plot the average reps. Two workouts on one day count as one.
+function avgPts(ex){const by={};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const r=+x.r||0;if(r>0)(by[ss.date]=by[ss.date]||[]).push({w:+x.w||0,r})})}));
+ return Object.keys(by).sort().map(k=>{const a=by[k],n=a.length,w=a.reduce((s,z)=>s+z.w,0)/n,r=a.reduce((s,z)=>s+z.r,0)/n,rt=r1(r).toLocaleString();
+  return {x:pd(k).getTime(),y:ex.t==="r"?r:w,tag:ex.t==="r"?"":rt,lb:ex.t==="r"?`${rt} reps, ${plural(n,"set")}`:`${r1(toDisp(w)).toLocaleString()} ${U()}, ${rt} reps, ${plural(n,"set")}`}})}
 // Pattern page (q empty) or path page. Paths list on a pattern page; exercises on a path page or a pattern without paths.
 function vStatsPat(p,q){const fn=matchX(p,q);
  const exIds=loggedIds().filter(id=>fn(exById(id))),one=exIds.length===1?exById(exIds[0]):null;
@@ -1348,10 +1347,10 @@ function vStatsPat(p,q){const fn=matchX(p,q);
  // (The every-set scatter, scatter(), is kept for now in case George wants it back.)
  const last=id=>Math.max(0,...S.sessions.filter(ss=>ss.items.some(it=>it.ex===id)).map(ss=>ss.start||pd(ss.date).getTime()));
  const order=exIds.slice().sort((x,y)=>last(y)-last(x));if(!exIds.includes(prog.gx))prog.gx=order[0];const gx=exById(prog.gx);
- const days=RDAYS[prog.range]??91,from=days?Date.now()-days*864e5:0,pts=topSets(gx).filter(x=>x.x>=from-864e5);
- h+=`<div class="box"><div class="bxr"><div class="bxh">${gx.t==="r"?"Most reps":"Heaviest set"}</div>${gx.t==="r"?"":`<span class="lbl">Reps above each point</span>`}</div>${order.length>1?`<div class="chips gxc">${order.map(id=>`<button class="chip ${id===prog.gx?"s":""}" data-a="pgx" data-v="${id}">${esc(exById(id).name)}</button>`).join("")}</div>`:""}
+ const days=RDAYS[prog.range]??91,from=days?Date.now()-days*864e5:0,pts=avgPts(gx).filter(x=>x.x>=from-864e5);
+ h+=`<div class="box"><div class="bxr"><div class="bxh">${gx.t==="r"?"Average reps":"Average weight"}</div>${gx.t==="r"?"":`<span class="lbl">Average reps above each point</span>`}</div>${order.length>1?`<div class="chips gxc">${order.map(id=>`<button class="chip ${id===prog.gx?"s":""}" data-a="pgx" data-v="${id}">${esc(exById(id).name)}</button>`).join("")}</div>`:""}
  ${chart(pts,gx.t==="r"?(v=>Math.round(v)):(v=>Math.round(toDisp(v))),gx.t==="r"?"reps":"kg")}
- <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div></div>`+repRecords(gx);
+ <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div></div>`;
  const paths=!q&&PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
  if(paths.length)h+=`<div class="sech"><h2>Variations</h2></div><div class="box"><div class="sbx"><table class="tb lt"><tbody>${paths.map(k=>{const n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
   return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`;
