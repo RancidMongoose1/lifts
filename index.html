@@ -770,7 +770,7 @@ function chart(pts,fmt,u){
  const un=u==="kg"?" "+U():u==="reps"?" reps":"";
  const cg=encodeURIComponent(JSON.stringify({W,H,l,r,t,b,x0,x1,y0,y1,u:u||"",p:pts.map(p=>[p.x,p.y,p.lb||fmt(p.y)+un])}));
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart. Hold to mark a workout, drag a mark to move it, tap it to remove it." data-cg="${cg}">${g}<path class="ar" d="${ar}"/><path class="ln" d="${d}"/>${tg}<circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/><text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`}
-// Mark workouts on a chart (up to two). Hold the graph to place a mark (keep holding and slide to move it); drag a mark
+// Mark workouts on a chart (up to two). Tap the graph to mark the nearest workout (or hold and slide); drag a mark
 // to move it; tap a mark to remove it. With two marks the change between them shows under the chart. Mouse: click and drag.
 let cmk=[];
 const cgOf=sv=>JSON.parse(decodeURIComponent(sv.dataset.cg));
@@ -782,10 +782,10 @@ function chartDraw(sv){const g=cgOf(sv),X=cgX(g),Y=y=>g.H-g.b-(y-g.y0)/((g.y1-g.
  const ro=sv.nextElementSibling;if(!ro||!ro.classList.contains("cro"))return;
  const fd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}),nm=g.u==="idx"?"Strength ":"";
  if(!ps.length){const lp=g.p[g.p.length-1];ro.classList.add("idle");
-  ro.innerHTML=`<span class="crt"><b>Latest, ${fd(lp[0])}</b><span>${nm}${lp[2]}</span></span>${S.ui.cht?"":`<span class="lbl tip">Hold the graph to mark a workout</span>`}`;return}
+  ro.innerHTML=`<span class="crt"><b>Latest, ${fd(lp[0])}</b><span>${nm}${lp[2]}</span></span>${S.ui.cht?"":`<span class="lbl tip">Tap a point to see that workout</span>`}`;return}
  ro.classList.remove("idle");
  const clr=`<button class="x" data-a="chclr" aria-label="Clear the marks">${svg("close",14)}</button>`;
- if(ps.length===1){ro.innerHTML=`<span class="crt"><b>${fd(ps[0][0])}</b><span>${nm}${ps[0][2]}</span></span><span class="lbl" style="text-align:right">Hold again to compare</span>${clr}`;return}
+ if(ps.length===1){ro.innerHTML=`<span class="crt"><b>${fd(ps[0][0])}</b><span>${nm}${ps[0][2]}</span></span><span class="lbl" style="text-align:right">Tap another to compare</span>${clr}`;return}
  const [a,c]=ps[0][0]<=ps[1][0]?ps:[ps[1],ps[0]],dv=c[1]-a[1],pc=a[1]?dv/a[1]*100:0,sg=v=>(v>=0?"+":"−")+Math.abs(v);
  const dtxt=g.u==="idx"?sg(Math.round(pc))+"%":g.u==="kg"?sg(r1(toDisp(dv)))+" "+U():g.u==="reps"?sg(Math.round(dv))+" reps":sg(Math.round(dv));
  ro.innerHTML=`<span class="crt"><b>${fd(a[0])} to ${fd(c[0])}</b><span>${nm}${a[2]} to ${c[2]}</span></span><b class="crd">${dtxt}</b>${clr}`}
@@ -809,7 +809,7 @@ document.addEventListener("touchmove",e=>{if(!chd)return;const t=e.touches[0],dx
   if(chd.i>=0&&Math.abs(dx)>Math.abs(dy))chd.on=true;else{clearTimeout(chd.tm);chd=null;return}}
  e.preventDefault();chd.moved=true;chartMove(chd.sv,chd.i,t.clientX)},{passive:false});
 function chdEnd(){if(!chd)return;clearTimeout(chd.tm);
- if(!chd.on&&chd.i>=0){chartDel(chd.sv,chd.i);noClick=Date.now()}else if(chd.on)noClick=Date.now();chd=null}
+ if(!chd.on&&chd.i>=0){chartDel(chd.sv,chd.i);noClick=Date.now()}else if(!chd.on){chartAdd(chd.sv,chd.x0);noClick=Date.now()}else if(chd.on)noClick=Date.now();chd=null}
 document.addEventListener("touchend",chdEnd);document.addEventListener("touchcancel",chdEnd);
 // Mouse: press on a mark and drag to move it, click a mark to remove it, click elsewhere to add one.
 let cmd=null;
@@ -1338,7 +1338,7 @@ document.addEventListener("click",e=>{if(Date.now()-lastTouch<800)return;if(e.ta
 // weight with the average reps as the tag; reps-only lifts plot the average reps. Two workouts on one day count as one.
 function avgPts(ex){const by={};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const r=+x.r||0;if(r>0)(by[ss.date]=by[ss.date]||[]).push({w:+x.w||0,r})})}));
  return Object.keys(by).sort().map(k=>{const a=by[k],n=a.length,w=a.reduce((s,z)=>s+z.w,0)/n,r=a.reduce((s,z)=>s+z.r,0)/n,rt=r1(r).toLocaleString();
-  return {x:pd(k).getTime(),y:ex.t==="r"?r:w,tag:ex.t==="r"?"":rt,lb:ex.t==="r"?`${rt} reps, ${plural(n,"set")}`:`${r1(toDisp(w)).toLocaleString()} ${U()}, ${rt} reps, ${plural(n,"set")}`}})}
+  return {x:pd(k).getTime(),y:ex.t==="r"?r:w,lb:ex.t==="r"?`${rt} reps, ${plural(n,"set")}`:`${r1(toDisp(w)).toLocaleString()} ${U()}, ${rt} reps, ${plural(n,"set")}`}})}
 // Pattern page (q empty) or path page. Paths list on a pattern page; exercises on a path page or a pattern without paths.
 function vStatsPat(p,q){const fn=matchX(p,q);
  const exIds=loggedIds().filter(id=>fn(exById(id))),one=exIds.length===1?exById(exIds[0]):null;
@@ -1348,20 +1348,23 @@ function vStatsPat(p,q){const fn=matchX(p,q);
  const last=id=>Math.max(0,...S.sessions.filter(ss=>ss.items.some(it=>it.ex===id)).map(ss=>ss.start||pd(ss.date).getTime()));
  const order=exIds.slice().sort((x,y)=>last(y)-last(x));if(!exIds.includes(prog.gx))prog.gx=order[0];const gx=exById(prog.gx);
  const days=RDAYS[prog.range]??91,from=days?Date.now()-days*864e5:0,pts=avgPts(gx).filter(x=>x.x>=from-864e5);
- h+=`<div class="box"><div class="bxr"><div class="bxh">${gx.t==="r"?"Average reps":"Average weight"}</div>${gx.t==="r"?"":`<span class="lbl">Average reps above each point</span>`}</div>${order.length>1?`<div class="chips gxc">${order.map(id=>`<button class="chip ${id===prog.gx?"s":""}" data-a="pgx" data-v="${id}">${esc(exById(id).name)}</button>`).join("")}</div>`:""}
+ h+=`<div class="box"><div class="bxr"><div class="bxh">${gx.t==="r"?"Average reps":"Average weight"}</div></div>${order.length>1?`<div class="chips gxc">${order.map(id=>`<button class="chip ${id===prog.gx?"s":""}" data-a="pgx" data-v="${id}">${esc(exById(id).name)}</button>`).join("")}</div>`:""}
  ${chart(pts,gx.t==="r"?(v=>Math.round(v)):(v=>Math.round(toDisp(v))),gx.t==="r"?"reps":"kg")}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div></div>`;
+ // Variations (or Exercises) go below History, so they're built first and moved.
+ const hv0=h.length;
  const paths=!q&&PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
  if(paths.length)h+=`<div class="sech"><h2>Variations</h2></div><div class="box"><div class="sbx"><table class="tb lt"><tbody>${paths.map(k=>{const n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
   return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`;
  if(!paths.length||exIds.some(id=>!xOf(exById(id)).q)){const list=paths.length?exIds.filter(id=>!xOf(exById(id)).q):exIds;
   h+=`<div class="sech"><h2>Exercises</h2></div><div class="box"><div class="sbx"><table class="tb lt"><thead><tr><th>Exercise</th><th>Est. max<br>${U()}</th><th>Best set<br>${U()}</th><th>Reps</th><th></th></tr></thead><tbody>${list.map(id=>{const ex=exById(id),b=bestOf(ex);
    return `<tr data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(ex.name)}</b><small>${EQ[xOf(ex).e]||""}</small></td><td>${wCell(b.m)}</td><td>${ex.t==="r"?(b.w?"BW "+(b.w>0?"+":"−")+wCell(Math.abs(b.w)):"BW"):wCell(b.w)}</td><td>${b.r}</td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`}
+ const vxh=h.slice(hv0);h=h.slice(0,hv0);
  // History: every workout with an exercise that counts here, newest first.
  const rec=S.sessions.filter(ss=>ss.items.some(it=>fn(exById(it.ex)))).sort((a,b)=>b.start-a.start);
  h+=`<div class="sech"><h2>History</h2><span>${plural(rec.length,"workout")}</span></div><div class="box"><div class="sbx"><table class="tb"><thead><tr><th>Date</th><th class="l">Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.map(ss=>ss.items.filter(it=>fn(exById(it.ex))).map((it,j)=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
   return `<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`}).join("")).join("")}</tbody></table></div></div>`;
- return h}
+ return h+vxh}
 // Best set by estimated 1-rep max: {m: est. max, w, r}.
 function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=setStr(ex,x,ss.date);if(m>b.m)b={m,w:ex.t==="r"?(+x.w||0):x.w,r:x.r}})}));return b}
 function vStatsEx(ex){
