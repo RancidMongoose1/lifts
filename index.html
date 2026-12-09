@@ -677,6 +677,13 @@ const mtOf=ex=>ex.mt||guessMt(ex.m);
 const bw=()=>{const w=S.body.w;return w.length?w[w.length-1].kg:75};
 const segs=sets=>sets.flatMap(x=>[x,...(x.d||[])]);
 const e1rm=(w,r)=>r<=1?w:w*(1+Math.min(r,15)/30);
+// Bodyweight (kg) on a date key: the last weigh-in on or before it, else the first one, else 75.
+const bwAt=k=>{const w=S.body.w;if(!w.length)return 75;let b=null,f=w[0];w.forEach(x=>{if(x.d<f.d)f=x;if(x.d<=k&&(!b||x.d>=b.d))b=x});return (b||f).kg};
+// Reported reps in reserve as a number (0 when not reported).
+const rirN=x=>x.rir==null||x.rir===""?0:Math.max(0,+x.rir||0);
+// Strength of one set for Stats, as an estimated 1-rep max in kg. Reps-only lifts (pull-ups, dips, push-ups) count your
+// bodyweight that day plus any added weight; reported reps in reserve count as reps you could have done.
+const setStr=(ex,x,k)=>e1rm((ex.t==="r"?bwAt(k):0)+(+x.w||0),(+x.r||0)+rirN(x));
 function dur(ms){const m=Math.round(ms/60000);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"}
 function clock(ms){const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
 
@@ -1083,12 +1090,12 @@ function allList(){const s=sheet,q=s.q.trim().toLowerCase(),az=(a,b)=>a.name.loc
 /* ---------- stats ---------- */
 // Per session: best set (est. 1-rep max, or reps), heaviest, volume.
 function exPoints(ex){const out=[];S.sessions.forEach(ss=>{const it=ss.items.find(i=>i.ex===ex.id);if(!it||!it.sets.length)return;
- const sg=segs(it.sets);out.push({t:pd(ss.date).getTime(),best:Math.max(...sg.map(s=>ex.t==="r"?s.r:e1rm(s.w,s.r))),heavy:Math.max(...sg.map(s=>ex.t==="r"?s.r:s.w)),vol:sg.reduce((a,s)=>a+(ex.t==="r"?s.r:s.w*s.r),0)})});return out}
+ const sg=segs(it.sets);out.push({t:pd(ss.date).getTime(),str:Math.max(...sg.map(s=>setStr(ex,s,ss.date))),best:Math.max(...sg.map(s=>ex.t==="r"?s.r:e1rm(s.w,s.r))),heavy:Math.max(...sg.map(s=>ex.t==="r"?s.r:s.w)),vol:sg.reduce((a,s)=>a+(ex.t==="r"?s.r:s.w*s.r),0)})});return out}
 // Change in best set: last 4 weeks against the 9 weeks before. null if either is empty.
 function exChange(ex){const now=Date.now(),d=864e5,pts=exPoints(ex);const a=pts.filter(p=>p.t>now-28*d),b=pts.filter(p=>p.t<=now-28*d&&p.t>now-91*d);
- if(!a.length||!b.length)return null;const x=Math.max(...a.map(p=>p.best)),y=Math.max(...b.map(p=>p.best));return y?(x-y)/y:null}
+ if(!a.length||!b.length)return null;const x=Math.max(...a.map(p=>p.str)),y=Math.max(...b.map(p=>p.str));return y?(x-y)/y:null}
 function typeChange(ids){const c=ids.map(id=>exChange(exById(id))).filter(v=>v!=null);return c.length?c.reduce((a,b)=>a+b,0)/c.length:null}
-function weekSets(type,ago){const e=ad(new Date(),-ago*7),st=ad(e,-6);let n=0;S.sessions.forEach(ss=>{if(ss.date>=kf(st)&&ss.date<=kf(e))ss.items.forEach(it=>{if(!type||mtOf(exById(it.ex))===type)n+=it.sets.length})});return n}
+function weekSets(type,ago){const [a,b]=wkR(ago);let n=0;S.sessions.forEach(ss=>{if(ss.date>=a&&ss.date<=b)ss.items.forEach(it=>{if(!type||mtOf(exById(it.ex))===type)n+=it.sets.length})});return n}
 const pct=v=>v==null?"Not enough data yet":(v>=0?"+":"−")+Math.abs(Math.round(v*100))+"% strength, last 4 weeks";
 const back=t=>`<button class="bk" data-a="pback">${svg("back",18)}${t}</button>`;
 function vStats(){
@@ -1115,26 +1122,28 @@ const scaleObj=(o,k)=>{const r={};for(const x in o)r[x]=o[x]*k;return r};
 const hard=x=>x.rir==null||x.rir===""||+x.rir<=4;
 const matchX=(p,q)=>ex=>{const x=xOf(ex);return x.p===p&&(!q||x.q===q)};
 // Hard sets in the week ending `ago` weeks back, for exercises that pass fn.
-function weekHard(fn,ago){const e=ad(new Date(),-ago*7),a=kf(ad(e,-6)),b=kf(e);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.filter(hard).length})});return n}
+// Weeks run Monday to Sunday, as on the calendars. ago 0 = this week.
+const wkR=ago=>{const m=ad(monday(new Date()),-ago*7);return [kf(m),kf(ad(m,6))]};
+function weekHard(fn,ago){const [a,b]=wkR(ago);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.filter(hard).length})});return n}
 // All sets in the week ending `ago` weeks back, for exercises that pass fn.
-function weekAll(fn,ago){const e=ad(new Date(),-ago*7),a=kf(ad(e,-6)),b=kf(e);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.length})});return n}
+function weekAll(fn,ago){const [a,b]=wkR(ago);let n=0;S.sessions.forEach(ss=>{if(ss.date<a||ss.date>b)return;ss.items.forEach(it=>{if(fn(exById(it.ex)))n+=it.sets.length})});return n}
 const GO=()=>svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"');
 function liftTable(ps,have){
- return `<div class="sbx"><table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>4 weeks</th><th>Sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
-  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on?"–":c==null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekAll(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table></div>`}
+ return `<div class="sbx"><table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>change</th><th>Sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekAll(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table></div><p class="cap lcap">Strength change: your best in the last 4 weeks against your best in the 2 months before (a dash if not done in the last 4 weeks). Sets this week run Monday to Sunday.</p>`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
  S.sessions.forEach(ss=>ss.items.forEach(it=>{const ex=exById(it.ex);if(!fn(ex)||!it.sets.length)return;
-  const b=Math.max(...segs(it.sets).map(x=>ex.t==="r"?x.r:e1rm(x.w||0,x.r)));if(!(b>0))return;const k=ss.date;(by[k]=by[k]||{})[it.ex]=Math.max(by[k][it.ex]||0,b)}));
+  const b=Math.max(...segs(it.sets).map(x=>setStr(ex,x,ss.date)));if(!(b>0))return;const k=ss.date;(by[k]=by[k]||{})[it.ex]=Math.max(by[k][it.ex]||0,b)}));
  const base={};let I=1;return Object.keys(by).sort().map(k=>{const v=by[k],r=[];for(const id in v){if(!base[id])base[id]=v[id]/I;r.push(v[id]/base[id])}
   I=r.reduce((a,b)=>a+b,0)/r.length;return {x:pd(k).getTime(),y:I*100,n:Object.keys(v)}})}
-// Best of the last 4 weeks against the best of the 9 weeks before.
+// Best of the last 4 weeks against the best of the 9 weeks before. undefined = not done in the last 4 weeks; null = nothing before to compare.
 function idxChange(sr){const now=Date.now(),d=864e5,a=sr.filter(p=>p.x>now-28*d),b=sr.filter(p=>p.x<=now-28*d&&p.x>now-91*d);
- if(!a.length||!b.length)return null;const x=Math.max(...a.map(p=>p.y)),y=Math.max(...b.map(p=>p.y));return y?(x-y)/y:null}
+ if(!a.length)return undefined;if(!b.length)return null;const x=Math.max(...a.map(p=>p.y)),y=Math.max(...b.map(p=>p.y));return y?(x-y)/y:null}
 // Hard sets per muscle: the main muscle counts the whole set, helper muscles half.
-function muscleSets(days){const from=kf(ad(new Date(),-(days-1))),o={};Object.keys(MUS).forEach(m=>o[m]=0);
- S.sessions.forEach(ss=>{if(ss.date<from)return;ss.items.forEach(it=>{const n=it.sets.filter(hard).length;exById(it.ex).m.forEach((m,i)=>{if(m in o)o[m]+=i?n/2:n})})});return o}
+function muscleSets(days){const from=days===7?wkR(0)[0]:wkR(4)[0],to=days===7?wkR(0)[1]:wkR(1)[1],o={};Object.keys(MUS).forEach(m=>o[m]=0);
+ S.sessions.forEach(ss=>{if(ss.date<from||ss.date>to)return;ss.items.forEach(it=>{const n=it.sets.filter(hard).length;exById(it.ex).m.forEach((m,i)=>{if(m in o)o[m]+=i?n/2:n})})});return o}
 const mTarget=m=>S.mtg[m]||[10,20];
 function muscleBars(o){const mx=Math.max(24,...Object.values(o),...Object.keys(MUS).map(m=>mTarget(m)[1]+2)),P=v=>Math.min(100,v/mx*100);
  return `<div class="mbars">${Object.keys(MUS).sort((a,b)=>o[b]-o[a]).map(m=>{const v=Math.round(o[m]*2)/2,t=mTarget(m),st=v<t[0]?"under":v>t[1]?"over":"in";
@@ -1152,25 +1161,25 @@ function vStatsPat(p,q){const fn=matchX(p,q),all=idxSeries(fn),days={"1m":30,"3m
  const exIds=loggedIds().filter(id=>fn(exById(id))),one=exIds.length===1?exById(exIds[0]):null;
  let h=back(q?patName(p):"Stats")+`<div class="hd"><div><div class="date">${q?patName(p):(PAT[p]?(isComp(p)?"Compound":"Isolation")+": "+patSub(p):"Your own exercise")}</div><h1 style="font-size:28px">${esc(q?pathName(p,q):patName(p))}</h1></div></div>`;
  // Strength only: one exercise shows its estimated max; a mix shows the combined line (first workout = 100).
- const ch=one?chart(exPoints(one).filter(x=>x.t>=from-864e5).map(x=>({x:x.t,y:x.best})),one.t==="r"?(v=>Math.round(v)):(v=>Math.round(toDisp(v))),one.t==="r"?"reps":"kg"):chart(all.filter(x=>x.x>=from-864e5),v=>Math.round(v),"idx");
- const a4=[0,1,2,3].reduce((n,i)=>n+weekAll(fn,i),0)/4;
+ const ch=one?chart(exPoints(one).filter(x=>x.t>=from-864e5).map(x=>({x:x.t,y:x.str})),v=>Math.round(toDisp(v)),"kg"):chart(all.filter(x=>x.x>=from-864e5),v=>Math.round(v),"idx");
+ const a4=[1,2,3,4].reduce((n,i)=>n+weekAll(fn,i),0)/4;
  h+=`<div class="box"><div class="bxh">Strength</div>${ch}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
- <div class="st"><span><b>${weekAll(fn,0)}</b>Sets this week</span><span><b>${r1(a4)}</b>Sets a week, last 4</span></div>
-<details class="how"><summary>How strength is worked out</summary><p class="cap">${one?(one.t==="r"?"Your best set's reps each workout.":"From your best set each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). 100 kg for 6 reps gives 120 kg."):"From your best set of each exercise each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). Each exercise is compared with its own first workout and the results are averaged, so different exercises share one line. Your first workout is 100."}</p></details></div>`;
+ <div class="st"><span><b>${weekAll(fn,0)}</b>Sets this week</span><span><b>${r1(a4)}</b>Sets a week, last 4 full weeks</span></div>
+<details class="how"><summary>How strength is worked out</summary><p class="cap">${one?"From your best set each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). 100 kg for 6 reps gives 120 kg.":"From your best set of each exercise each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). Each exercise is compared with its own first workout and the results are averaged, so different exercises share one line. Your first workout is 100."} If you reported reps in reserve, those count as reps you could have done. Bodyweight lifts like pull-ups and dips count your bodyweight that day (from Ranks, or 75 kg) plus any added weight.</p></details></div>`;
  const paths=!q&&PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
  if(paths.length)h+=`<div class="sech"><h2>Variations</h2><span>Tap to split them out</span></div><div class="box"><div class="sbx"><table class="tb lt"><tbody>${paths.map(k=>{const n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
   return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`;
  if(!paths.length||exIds.some(id=>!xOf(exById(id)).q)){const list=paths.length?exIds.filter(id=>!xOf(exById(id)).q):exIds;
   h+=`<div class="sech"><h2>Exercises</h2></div><div class="box"><div class="sbx"><table class="tb lt"><thead><tr><th>Exercise</th><th>Est. max<br>${U()}</th><th>Best set<br>${U()}</th><th>Reps</th><th></th></tr></thead><tbody>${list.map(id=>{const ex=exById(id),b=bestOf(ex);
-   return `<tr data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(ex.name)}</b><small>${EQ[xOf(ex).e]||""}</small></td><td>${ex.t==="r"?"–":wCell(b.m)}</td><td>${ex.t==="r"?"BW":wCell(b.w)}</td><td>${b.r}</td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`}
+   return `<tr data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(ex.name)}</b><small>${EQ[xOf(ex).e]||""}</small></td><td>${wCell(b.m)}</td><td>${ex.t==="r"?(b.w?"BW "+(b.w>0?"+":"−")+wCell(Math.abs(b.w)):"BW"):wCell(b.w)}</td><td>${b.r}</td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`}
  // History: every workout with an exercise that counts here, newest first.
  const rec=S.sessions.filter(ss=>ss.items.some(it=>fn(exById(it.ex)))).sort((a,b)=>b.start-a.start);
  h+=`<div class="sech"><h2>History</h2><span>${plural(rec.length,"workout")}</span></div><div class="box"><div class="sbx"><table class="tb"><thead><tr><th>Date</th><th class="l">Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.map(ss=>ss.items.filter(it=>fn(exById(it.ex))).map((it,j)=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
   return `<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`}).join("")).join("")}</tbody></table></div></div>`;
  return h}
 // Best set by estimated 1-rep max: {m: est. max, w, r}.
-function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=ex.t==="r"?x.r:e1rm(x.w||0,x.r);if(m>b.m)b={m,w:ex.t==="r"?null:x.w,r:x.r}})}));return b}
+function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=setStr(ex,x,ss.date);if(m>b.m)b={m,w:ex.t==="r"?(+x.w||0):x.w,r:x.r}})}));return b}
 function vStatsEx(ex){
  const days={"1m":30,"3m":91,"1y":365,"all":1e5}[prog.range],from=Date.now()-days*864e5,all=exPoints(ex);
  let hv=0,mx=0;all.forEach(p=>{if(p.best>mx)mx=p.best;if(p.heavy>hv)hv=p.heavy});
