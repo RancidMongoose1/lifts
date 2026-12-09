@@ -119,6 +119,12 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .chart .ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart .ar{fill:var(--ink);opacity:.06}
 .chart .pt{fill:var(--ink)}
+.chart .dt{stroke:var(--sf);stroke-width:1}.chart .tr{stroke-width:1.6;stroke-dasharray:5 4;opacity:.85;stroke-linecap:round}
+.bxr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.bxr .bxh{margin:0}
+.scn{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}.scn .mini{width:30px;height:30px;background:var(--bg)}.scn .mini:disabled{opacity:.3}
+.scl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}.scl button{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);padding:4px 0}.scl button.off{opacity:.35}
+.scl i{width:9px;height:9px;border-radius:50%;display:block}.scl i.tl{width:14px;height:0;border-radius:0;border-top:2px dashed var(--mut)}
+.crd2{display:flex;flex-direction:column;align-items:flex-end}.crd2 small{font-size:12px;color:var(--mut)}
 .wrap{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 .wrap .chip{padding:7px 12px}
 .box .chip.s{background:var(--ink);color:var(--bg)}
@@ -528,6 +534,9 @@ h1.greet{font-size:28px}
 .chart .cv{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
 .chart .cj{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 4;opacity:.6}
 .chart .cp{fill:var(--sf);stroke:var(--ink);stroke-width:2.5}
+.chart .ch{fill:var(--ink)}
+.gxc{margin:0 -16px 8px!important}
+.cro.idle{background:none;padding:6px 2px}.cro .tip{text-align:right;max-width:45%}
 .cro{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;padding:6px 10px;border-radius:12px;background:var(--bg);font-size:13px}
 .cro .lbl{font-size:12.5px}
 .crt{display:flex;flex-direction:column;flex:1;min-width:0}.crt b{font-size:13px}.crt span{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -754,35 +763,57 @@ function chart(pts,fmt,u){
  const ar=d+`L${X(pts[pts.length-1].x)} ${H-b}L${X(pts[0].x)} ${H-b}Z`;
  const fd=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short"});
  const lp=pts[pts.length-1];
- const cg=encodeURIComponent(JSON.stringify({W,H,l,r,t,b,x0,x1,y0,y1,u:u||"",p:pts.map(p=>[p.x,p.y,fmt(p.y)])}));
- return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart. Hold to mark a workout." data-cg="${cg}">${g}<path class="ar" d="${ar}"/><path class="ln" d="${d}"/><circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/><text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`}
-// Mark workouts on a chart: hold to place a point (keep holding and slide to move it), hold again for a second point
-// and the change between them shows under the chart. A third starts again. Mouse: click.
+ const un=u==="kg"?" "+U():u==="reps"?" reps":"";
+ const cg=encodeURIComponent(JSON.stringify({W,H,l,r,t,b,x0,x1,y0,y1,u:u||"",p:pts.map(p=>[p.x,p.y,p.lb||fmt(p.y)+un])}));
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart. Hold to mark a workout, drag a mark to move it, tap it to remove it." data-cg="${cg}">${g}<path class="ar" d="${ar}"/><path class="ln" d="${d}"/><circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/><text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`}
+// Mark workouts on a chart (up to two). Hold the graph to place a mark (keep holding and slide to move it); drag a mark
+// to move it; tap a mark to remove it. With two marks the change between them shows under the chart. Mouse: click and drag.
 let cmk=[];
 const cgOf=sv=>JSON.parse(decodeURIComponent(sv.dataset.cg));
-function chartDraw(sv){const g=cgOf(sv),X=x=>g.l+(x-g.x0)/((g.x1-g.x0)||1)*(g.W-g.l-g.r),Y=y=>g.H-g.b-(y-g.y0)/((g.y1-g.y0)||1)*(g.H-g.t-g.b);
+const cgX=g=>x=>g.l+(x-g.x0)/((g.x1-g.x0)||1)*(g.W-g.l-g.r);
+function chartDraw(sv){const g=cgOf(sv),X=cgX(g),Y=y=>g.H-g.b-(y-g.y0)/((g.y1-g.y0)||1)*(g.H-g.t-g.b);
  cmk=cmk.filter(x=>g.p.some(p=>p[0]===x));const ps=cmk.map(x=>g.p.find(p=>p[0]===x));let o=sv.querySelector(".cs");
  if(!o){o=document.createElementNS("http://www.w3.org/2000/svg","g");o.setAttribute("class","cs");sv.appendChild(o)}
- o.innerHTML=(ps.length===2?`<line class="cj" x1="${X(ps[0][0])}" y1="${Y(ps[0][1])}" x2="${X(ps[1][0])}" y2="${Y(ps[1][1])}"/>`:"")+ps.map(p=>`<line class="cv" x1="${X(p[0])}" x2="${X(p[0])}" y1="${g.t}" y2="${g.H-g.b}"/><circle class="cp" cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5"/>`).join("");
+ o.innerHTML=(ps.length===2?`<line class="cj" x1="${X(ps[0][0])}" y1="${Y(ps[0][1])}" x2="${X(ps[1][0])}" y2="${Y(ps[1][1])}"/>`:"")+ps.map(p=>`<line class="cv" x1="${X(p[0])}" x2="${X(p[0])}" y1="${g.t}" y2="${g.H-g.b}"/><rect class="ch" x="${X(p[0])-7}" y="${g.H-g.b-5}" width="14" height="10" rx="5"/><circle class="cp" cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5"/>`).join("");
  const ro=sv.nextElementSibling;if(!ro||!ro.classList.contains("cro"))return;
- const fd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}),un=g.u==="kg"?" "+U():g.u==="reps"?" reps":"",nm=g.u==="idx"?"Strength ":"";
- if(!ps.length){ro.innerHTML=`<span class="lbl">Hold the graph to mark a workout, then mark another to compare.</span>`;return}
+ const fd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}),nm=g.u==="idx"?"Strength ":"";
+ if(!ps.length){const lp=g.p[g.p.length-1];ro.classList.add("idle");
+  ro.innerHTML=`<span class="crt"><b>Latest, ${fd(lp[0])}</b><span>${nm}${lp[2]}</span></span>${S.ui.cht?"":`<span class="lbl tip">Hold the graph to mark a workout</span>`}`;return}
+ ro.classList.remove("idle");
  const clr=`<button class="x" data-a="chclr" aria-label="Clear the marks">${svg("close",14)}</button>`;
- if(ps.length===1){ro.innerHTML=`<span class="crt"><b>${fd(ps[0][0])}</b><span>${nm}${ps[0][2]}${un}</span></span><span class="lbl" style="flex:1;text-align:right">Hold again to compare</span>${clr}`;return}
+ if(ps.length===1){ro.innerHTML=`<span class="crt"><b>${fd(ps[0][0])}</b><span>${nm}${ps[0][2]}</span></span><span class="lbl" style="text-align:right">Hold again to compare</span>${clr}`;return}
  const [a,c]=ps[0][0]<=ps[1][0]?ps:[ps[1],ps[0]],dv=c[1]-a[1],pc=a[1]?dv/a[1]*100:0,sg=v=>(v>=0?"+":"−")+Math.abs(v);
- const dtxt=g.u==="idx"?sg(Math.round(pc))+"%":sg(Math.round(g.u==="kg"?toDisp(dv):dv))+un+`, ${sg(Math.round(pc))}%`;
- ro.innerHTML=`<span class="crt"><b>${fd(a[0])} to ${fd(c[0])}</b><span>${nm}${a[2]} to ${c[2]}${un}</span></span><b class="crd">${dtxt}</b>${clr}`}
-function chartMark(sv,cx,nw){const g=cgOf(sv),rc=sv.getBoundingClientRect(),vx=(cx-rc.left)/rc.width*g.W,X=x=>g.l+(x-g.x0)/((g.x1-g.x0)||1)*(g.W-g.l-g.r);
+ const dtxt=g.u==="idx"?sg(Math.round(pc))+"%":g.u==="kg"?sg(r1(toDisp(dv)))+" "+U():g.u==="reps"?sg(Math.round(dv))+" reps":sg(Math.round(dv));
+ ro.innerHTML=`<span class="crt"><b>${fd(a[0])} to ${fd(c[0])}</b><span>${nm}${a[2]} to ${c[2]}</span></span><b class="crd">${dtxt}</b>${clr}`}
+// Nearest point to a screen x, and the mark (index into cmk) near it, if any.
+function cNear(sv,cx){const g=cgOf(sv),rc=sv.getBoundingClientRect(),vx=(cx-rc.left)/rc.width*g.W,X=cgX(g);
  let best=g.p[0];g.p.forEach(p=>{if(Math.abs(X(p[0])-vx)<Math.abs(X(best[0])-vx))best=p});
- if(nw){if(cmk.length>=2)cmk=[];if(cmk.includes(best[0]))return chartDraw(sv);cmk.push(best[0])}else if(cmk.length&&!cmk.slice(0,-1).includes(best[0]))cmk[cmk.length-1]=best[0];chartDraw(sv)}
+ let mi=-1,md=24;cmk.forEach((x,i)=>{const d=Math.abs(X(x)-vx);if(d<md){md=d;mi=i}});return {best,mi}}
+// Add a mark at screen x (with two already, the nearer one moves there). Returns the mark's index.
+function chartAdd(sv,cx){const {best}=cNear(sv,cx),X=cgX(cgOf(sv));let i=cmk.indexOf(best[0]);
+ if(i<0){if(cmk.length>=2){i=Math.abs(X(cmk[0])-X(best[0]))<=Math.abs(X(cmk[1])-X(best[0]))?0:1;cmk[i]=best[0]}else{cmk.push(best[0]);i=cmk.length-1}}
+ if(!S.ui.cht){S.ui.cht=1;save()}chartDraw(sv);return i}
+function chartMove(sv,i,cx){const {best}=cNear(sv,cx);if(!cmk.some((x,j)=>j!==i&&x===best[0]))cmk[i]=best[0];chartDraw(sv)}
+function chartDel(sv,i){cmk.splice(i,1);chartDraw(sv)}
 let chd=null,lastTouch=0;
 document.addEventListener("touchstart",e=>{lastTouch=Date.now();if(chd)clearTimeout(chd.tm);chd=null;const sv=e.target.closest&&e.target.closest("svg.chart[data-cg]");if(!sv||e.touches.length>1)return;const t=e.touches[0];
- const c={sv,x0:t.clientX,y0:t.clientY,on:false};c.tm=setTimeout(()=>{c.on=true;chartMark(sv,c.x0,true);if(navigator.vibrate)navigator.vibrate(8)},330);chd=c},{passive:true});
-document.addEventListener("touchmove",e=>{if(!chd)return;const t=e.touches[0];if(!chd.on){if(Math.hypot(t.clientX-chd.x0,t.clientY-chd.y0)>8){clearTimeout(chd.tm);chd=null}return}
- e.preventDefault();chartMark(chd.sv,t.clientX,false)},{passive:false});
-function chdEnd(){if(!chd)return;clearTimeout(chd.tm);if(chd.on)noClick=Date.now();chd=null}
+ const {mi}=cNear(sv,t.clientX),c={sv,x0:t.clientX,y0:t.clientY,on:false,i:mi,moved:false};
+ if(mi<0)c.tm=setTimeout(()=>{c.on=true;c.i=chartAdd(sv,c.x0);if(navigator.vibrate)navigator.vibrate(8)},330);chd=c},{passive:true});
+document.addEventListener("touchmove",e=>{if(!chd)return;const t=e.touches[0],dx=t.clientX-chd.x0,dy=t.clientY-chd.y0;
+ if(!chd.on){if(Math.hypot(dx,dy)<=6)return;
+  // On a mark, a sideways slide drags it; anything else (or a slide before the hold lands) scrolls the page.
+  if(chd.i>=0&&Math.abs(dx)>Math.abs(dy))chd.on=true;else{clearTimeout(chd.tm);chd=null;return}}
+ e.preventDefault();chd.moved=true;chartMove(chd.sv,chd.i,t.clientX)},{passive:false});
+function chdEnd(){if(!chd)return;clearTimeout(chd.tm);
+ if(!chd.on&&chd.i>=0){chartDel(chd.sv,chd.i);noClick=Date.now()}else if(chd.on)noClick=Date.now();chd=null}
 document.addEventListener("touchend",chdEnd);document.addEventListener("touchcancel",chdEnd);
-document.addEventListener("click",e=>{if(Date.now()-lastTouch<800)return;const sv=e.target.closest&&e.target.closest("svg.chart[data-cg]");if(sv)chartMark(sv,e.clientX,true)});
+// Mouse: press on a mark and drag to move it, click a mark to remove it, click elsewhere to add one.
+let cmd=null;
+document.addEventListener("mousedown",e=>{if(Date.now()-lastTouch<800)return;const sv=e.target.closest&&e.target.closest("svg.chart[data-cg]");if(!sv)return;
+ const {mi}=cNear(sv,e.clientX);cmd={sv,x0:e.clientX,i:mi,moved:false};e.preventDefault()});
+document.addEventListener("mousemove",e=>{if(!cmd)return;if(!cmd.moved&&Math.abs(e.clientX-cmd.x0)<4)return;
+ if(cmd.i<0)cmd.i=chartAdd(cmd.sv,cmd.x0);cmd.moved=true;chartMove(cmd.sv,cmd.i,e.clientX)});
+document.addEventListener("mouseup",e=>{if(!cmd)return;const c=cmd;cmd=null;if(c.moved)return;if(c.i>=0)chartDel(c.sv,c.i);else chartAdd(c.sv,c.x0)});
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("svg.chart[data-cg]"))e.preventDefault()});
 
 /* ---------- body figure ---------- */
@@ -1156,19 +1187,95 @@ function bars(pts,fmt,tgt){const W=340,H=150,l=4,r=4,t=18,b=20,n=pts.length,mx=M
  pts.forEach((p,i)=>{const h=p.y/mx*(H-t-b),x=l+i*bw+2;if(h>0)g+=`<path class="br${i===n-1?" cur":""}" d="M${x} ${H-b}V${H-b-h+3}q0 -3 3 -3h${bw-10}q3 0 3 3V${H-b}Z"><title>Week to ${fd(p.x)}: ${fmt(p.y)}</title></path>`;
   if(i===hi&&h>0)g+=`<text x="${x+(bw-4)/2}" y="${H-b-h-5}" text-anchor="middle">${fmt(p.y)}</text>`});
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly bars">${g}<text x="${l}" y="${H-5}">${fd(pts[0].x)}</text><text x="${W-r}" y="${H-5}" text-anchor="end">This week</text></svg>`}
+// Heaviest set of each workout for one exercise: {x, y, lb}. Weighted lifts plot the weight (most reps breaks a tie);
+// reps-only lifts plot the reps of the best set. lb is the readout, e.g. "65 kg, 8 reps".
+function topSets(ex){const out=[];S.sessions.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(ss=>{const its=ss.items.filter(i=>i.ex===ex.id);if(!its.length)return;
+ let t=null;its.forEach(it=>segs(it.sets).forEach(x=>{const w=+x.w||0,r=+x.r||0;if(!r)return;
+  if(!t||(ex.t==="r"?(r>t.r||(r===t.r&&w>t.w)):(w>t.w||(w===t.w&&r>t.r))))t={w,r}}));if(!t)return;
+ const add=ex.t==="r"&&t.w?" "+(t.w>0?"+":"−")+r1(toDisp(Math.abs(t.w))).toLocaleString()+" "+U():"";
+ const pt={x:pd(ss.date).getTime(),y:ex.t==="r"?t.r:t.w,lb:ex.t==="r"?`${t.r} reps${add?", bodyweight"+add:""}`:`${r1(toDisp(t.w)).toLocaleString()} ${U()}, ${t.r} reps`},pv=out[out.length-1];
+ // Two workouts on one day: keep the heavier.
+ if(pv&&pv.x===pt.x){if(pt.y>pv.y)out[out.length-1]=pt}else out.push(pt)});return out}
+/* ---------- scatter graph (pattern and variation pages) ----------
+ Every set of one exercise as a dot: weight (or reps) up the side, date along the bottom, coloured by reps (or weight).
+ Legend entries hide/show their dots; dashed lines are each colour's trend. Tap a dot to see the set, tap another to compare,
+ tap a marked dot to remove it, slide a marked dot sideways to move it. ‹ › step back and forward through time. */
+const SB=[[1,3],[4,6],[7,9],[10,12],[13,999]],SCOL=["#3e63dd","#0090ff","#12a594","#f5a524","#f76b15"];
+const RDAYS={"1m":30,"3m":91,"6m":182,"1y":365,"all":0};
+let smk=[],scD=null;
+function setsOf(ex){const o=[];S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const r=+x.r||0;if(r>0)o.push({d:ss.date,t:pd(ss.date).getTime(),w:+x.w||0,r})})}));
+ return o.sort((a,b)=>a.t-b.t)}
+// Bands for the colour: reps bands, or five weight bands across this exercise's weights.
+function scBands(ex,all,yk){if(ex.t==="r")return [{lo:-1e9,hi:1e9,lb:"Sets",c:"var(--ink)",k:"r"}];
+ if(yk==="w")return SB.map((b,i)=>({lo:b[0],hi:b[1],lb:b[1]>99?b[0]+"+ reps":b[0]+"–"+b[1]+" reps",c:SCOL[i],k:"r"}));
+ const ws=all.map(x=>x.w),mn=Math.min(...ws),mx=Math.max(...ws),st=wStep(ex.id);if(mx-mn<st)return [{lo:-1e9,hi:1e9,lb:fmtW(mn),c:SCOL[2],k:"w"}];
+ const sz=Math.max(st,Math.ceil((mx-mn+st)/5/st)*st),out=[];for(let i=0;i<5;i++){const lo=mn+i*sz,hi=lo+sz-.001;if(lo>mx)break;
+  out.push({lo,hi,lb:r1(toDisp(lo)).toLocaleString()+(sz>st?"–"+r1(toDisp(lo+sz-st)).toLocaleString():"")+" "+U(),c:SCOL[i],k:"w"})}return out}
+const niceStep=(span,n)=>{const r=span/n,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+function scatter(ex){const all=setsOf(ex);if(all.length<2)return `<div class="noch">Log this a couple of times to see a graph.</div>`;
+ const yk=ex.t==="r"?"r":(prog.gy||"w"),bands=scBands(ex,all,yk),hid=prog.hid||[],days=RDAYS[prog.range]??91,DAY=864e5;
+ const today=pd(kf(new Date())).getTime();let x1,x0;
+ if(!days){x0=all[0].t;x1=today;prog.off=0}else{x1=today-(prog.off||0)*days*DAY;x0=x1-days*DAY}
+ const span0=x1-x0||DAY,inW=all.filter(z=>z.t>=x0&&z.t<=x1),bOf=z=>{const v=bands[0].k==="w"?z.w:z.r;return bands.findIndex(b=>v>=b.lo&&v<=b.hi)};
+ const vis=inW.filter(z=>!hid.includes(bOf(z))),Yv=z=>yk==="w"?toDisp(z.w):z.r;
+ const W=340,H=216,l=34,r=10,t=22,b=22;
+ const fd=(x,o)=>new Date(x).toLocaleDateString(undefined,o||{day:"numeric",month:"short"});
+ const canBack=days&&x0>all[0].t,canFwd=days&&(prog.off||0)>0;
+ let nav=days?`<div class="scn"><button class="mini" data-a="poff" data-v="1" ${canBack?"":"disabled"} aria-label="Earlier">${svg("back",16)}</button><span>${fd(x0,{day:"numeric",month:"short",year:new Date(x0).getFullYear()!==new Date(x1).getFullYear()?"numeric":undefined})} to ${(prog.off||0)?fd(x1,{day:"numeric",month:"short",year:"numeric"}):"today"}</span><button class="mini" data-a="poff" data-v="-1" ${canFwd?"":"disabled"} aria-label="Later">${svg("back",16).replace('<svg','<svg style="transform:scaleX(-1)"')}</button></div>`:"";
+ if(!vis.length){scD=null;return nav+`<div class="noch">${inW.length?"Every colour is hidden. Tap the key below to show them.":"Nothing logged in these dates."}</div>`+scLegend(bands,inW,bOf)}
+ let lo=Math.min(...vis.map(Yv)),hi=Math.max(...vis.map(Yv));if(hi===lo){lo-=1;hi+=1}
+ const stp=niceStep(hi-lo,4);lo=Math.floor(lo/stp)*stp;hi=Math.ceil(hi/stp)*stp;if(yk==="r"&&lo<0)lo=0;
+ const X=x=>l+6+(x-x0)/span0*(W-l-r-12),Y=v=>H-b-(v-lo)/((hi-lo)||1)*(H-t-b);
+ let g="";for(let v=lo;v<=hi+1e-9;v+=stp){const yy=Y(v);g+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}"/><text x="${l-5}" y="${yy+3}" text-anchor="end">${r1(v).toLocaleString()}</text>`}
+ g+=`<text x="${l-5}" y="9" text-anchor="end">${yk==="w"?U():"reps"}</text>`;
+ // Trend per colour: least squares over the shown dates, when it has 3 or more sets on 2 or more days.
+ if(prog.tr!==false)bands.forEach((bd,i)=>{if(hid.includes(i))return;const ps=vis.filter(z=>bOf(z)===i);if(ps.length<3||new Set(ps.map(z=>z.d)).size<2)return;
+  const n=ps.length,mx=ps.reduce((a,z)=>a+z.t,0)/n,my=ps.reduce((a,z)=>a+Yv(z),0)/n,sxx=ps.reduce((a,z)=>a+(z.t-mx)**2,0);if(!sxx)return;
+  const k=ps.reduce((a,z)=>a+(z.t-mx)*(Yv(z)-my),0)/sxx,ta=ps[0].t,tb=ps[n-1].t;
+  g+=`<line class="tr" style="stroke:${bd.c}" x1="${X(ta).toFixed(1)}" y1="${Y(my+k*(ta-mx)).toFixed(1)}" x2="${X(tb).toFixed(1)}" y2="${Y(my+k*(tb-mx)).toFixed(1)}"/>`});
+ // Dots: sets on the same day and value sit side by side.
+ const seen={},dots=[];vis.forEach(z=>{const key=z.d+"|"+Yv(z),j=seen[key]=(seen[key]||0)+1;dots.push({...z,k:key+"|"+z.r+"|"+j,j})});
+ const cnt={};dots.forEach(z=>{const key=z.d+"|"+Yv(z);cnt[key]=Math.max(cnt[key]||0,z.j)});
+ dots.forEach(z=>{const n=cnt[z.d+"|"+Yv(z)];z.cx=X(z.t)+(z.j-1-(n-1)/2)*5;z.cy=Y(Yv(z));const i=bOf(z);z.c=bands[i].c;
+  z.lb=ex.t==="r"?`${z.r} reps${z.w?", bodyweight "+(z.w>0?"+":"−")+fmtW(Math.abs(z.w)):""}`:`${fmtW(z.w)}, ${plural(z.r,"rep")}`;
+  g+=`<circle class="dt" cx="${z.cx.toFixed(1)}" cy="${z.cy.toFixed(1)}" r="4.2" style="fill:${z.c}"/>`});
+ scD={W,H,l,r,t,b,dots,yk,u:ex.t==="r"?"r":"w"};smk=smk.filter(k=>dots.some(z=>z.k===k));
+ return nav+`<svg class="chart sc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Every set. Tap a dot to see it, tap another to compare.">${g}<g class="cs"></g><text x="${l+6}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`+scLegend(bands,inW,bOf)}
+function scLegend(bands,inW,bOf){const hid=prog.hid||[];if(bands.length<2&&prog.tr===false)return "";
+ return `<div class="scl">${bands.length>1?bands.map((bd,i)=>!inW.some(z=>bOf(z)===i)?"":`<button class="${hid.includes(i)?"off":""}" data-a="psb" data-v="${i}" aria-pressed="${!hid.includes(i)}"><i style="background:${bd.c}"></i>${bd.lb}</button>`).join(""):""}<button class="${prog.tr===false?"off":""}" data-a="ptr" aria-pressed="${prog.tr!==false}"><i class="tl"></i>Trend</button></div>`}
+function scDraw(){const sv=document.querySelector("svg.sc");if(!sv||!scD)return;const ps=smk.map(k=>scD.dots.find(z=>z.k===k)).filter(Boolean);
+ sv.querySelector(".cs").innerHTML=(ps.length===2?`<line class="cj" x1="${ps[0].cx}" y1="${ps[0].cy}" x2="${ps[1].cx}" y2="${ps[1].cy}"/>`:"")+ps.map(z=>`<line class="cv" x1="${z.cx}" x2="${z.cx}" y1="${scD.t}" y2="${scD.H-scD.b}"/><circle class="cp" cx="${z.cx}" cy="${z.cy}" r="7"/><circle cx="${z.cx}" cy="${z.cy}" r="4.2" style="fill:${z.c}"/>`).join("");
+ const ro=sv.nextElementSibling,fd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+ if(!ps.length){const lz=scD.dots[scD.dots.length-1];ro.classList.add("idle");ro.innerHTML=`<span class="crt"><b>Latest, ${fd(lz.t)}</b><span>${lz.lb}</span></span>${S.ui.sct?"":`<span class="lbl tip">Tap a dot to see the set</span>`}`;return}
+ ro.classList.remove("idle");const clr=`<button class="x" data-a="scclr" aria-label="Clear">${svg("close",14)}</button>`;
+ if(ps.length===1){ro.innerHTML=`<span class="crt"><b>${fd(ps[0].t)}</b><span>${ps[0].lb}</span></span><span class="lbl" style="text-align:right">Tap another to compare</span>${clr}`;return}
+ const [a,c]=ps[0].t<=ps[1].t?ps:[ps[1],ps[0]],sg=(v,u)=>(v>=0?"+":"−")+Math.abs(v)+u,dw=r1(toDisp(c.w-a.w)),dr=c.r-a.r;
+ const big=scD.u==="r"?sg(dr," reps"):sg(dw," "+U()),small=scD.u==="r"?"":dr?sg(dr,Math.abs(dr)===1?" rep":" reps"):"same reps";
+ ro.innerHTML=`<span class="crt"><b>${fd(a.t)} to ${fd(c.t)}</b><span>${a.lb} to ${c.lb}</span></span><span class="crd2"><b class="crd">${big}</b>${small?`<small>${small}</small>`:""}</span>${clr}`}
+function scHit(cx,cy){const sv=document.querySelector("svg.sc");if(!sv||!scD)return null;const rc=sv.getBoundingClientRect(),k=scD.W/rc.width,vx=(cx-rc.left)*k,vy=(cy-rc.top)*k;
+ let best=null,bd=22;scD.dots.forEach(z=>{const d=Math.hypot(z.cx-vx,(z.cy-vy)*.6);if(d<bd){bd=d;best=z}});return best}
+function scNearX(cx){const sv=document.querySelector("svg.sc"),rc=sv.getBoundingClientRect(),vx=(cx-rc.left)*scD.W/rc.width;let best=scD.dots[0];scD.dots.forEach(z=>{if(Math.abs(z.cx-vx)<Math.abs(best.cx-vx))best=z});return best}
+function scTap(z){if(!z)return;const i=smk.indexOf(z.k);if(i>=0)smk.splice(i,1);else{if(smk.length>=2)smk.shift();smk.push(z.k);if(!S.ui.sct){S.ui.sct=1;save()}}scDraw()}
+let scd=null;
+document.addEventListener("touchstart",e=>{scd=null;if(!(e.target.closest&&e.target.closest("svg.sc"))||e.touches.length>1)return;const t=e.touches[0],z=scHit(t.clientX,t.clientY);
+ scd={x0:t.clientX,y0:t.clientY,z,i:z?smk.indexOf(z.k):-1,on:false,moved:false}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!scd)return;const t=e.touches[0],dx=t.clientX-scd.x0,dy=t.clientY-scd.y0;
+ if(!scd.on){if(Math.hypot(dx,dy)<=6)return;if(scd.i>=0&&Math.abs(dx)>Math.abs(dy))scd.on=true;else{scd=null;return}}
+ e.preventDefault();scd.moved=true;const z=scNearX(t.clientX);if(!smk.includes(z.k)){smk[scd.i]=z.k;scDraw()}},{passive:false});
+document.addEventListener("touchend",()=>{if(!scd)return;const c=scd;scd=null;if(!c.moved&&!c.on)scTap(c.z);noClick=Date.now()});
+document.addEventListener("click",e=>{if(Date.now()-lastTouch<800)return;if(e.target.closest&&e.target.closest("svg.sc"))scTap(scHit(e.clientX,e.clientY))});
 // Pattern page (q empty) or path page. Paths list on a pattern page; exercises on a path page or a pattern without paths.
-function vStatsPat(p,q){const fn=matchX(p,q),all=idxSeries(fn),days={"1m":30,"3m":91,"1y":365,"all":1e5}[prog.range],from=Date.now()-days*864e5;
+function vStatsPat(p,q){const fn=matchX(p,q);
  const exIds=loggedIds().filter(id=>fn(exById(id))),one=exIds.length===1?exById(exIds[0]):null;
  let h=back(q?patName(p):"Stats")+`<div class="hd"><div><div class="date">${q?patName(p):(PAT[p]?(isComp(p)?"Compound":"Isolation")+": "+patSub(p):"Your own exercise")}</div><h1 style="font-size:28px">${esc(q?pathName(p,q):patName(p))}</h1></div></div>`;
- // Strength only: one exercise shows its estimated max; a mix shows the combined line (first workout = 100).
- const ch=one?chart(exPoints(one).filter(x=>x.t>=from-864e5).map(x=>({x:x.t,y:x.str})),v=>Math.round(toDisp(v)),"kg"):chart(all.filter(x=>x.x>=from-864e5),v=>Math.round(v),"idx");
- const a4=[1,2,3,4].reduce((n,i)=>n+weekAll(fn,i),0)/4;
- h+=`<div class="box"><div class="bxh">Strength</div>${ch}
- <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
- <div class="st"><span><b>${weekAll(fn,0)}</b>Sets this week</span><span><b>${r1(a4)}</b>Sets a week, last 4 full weeks</span></div>
-<details class="how"><summary>How strength is worked out</summary><p class="cap">${one?"From your best set each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). 100 kg for 6 reps gives 120 kg.":"From your best set of each exercise each workout: weight and reps give an estimated 1-rep max, weight × (1 + reps ÷ 30). Each exercise is compared with its own first workout and the results are averaged, so different exercises share one line. Your first workout is 100."} If you reported reps in reserve, those count as reps you could have done. Bodyweight lifts like pull-ups and dips count your bodyweight that day (from Ranks, or 75 kg) plus any added weight.</p></details></div>`;
+ // The graph shows every set of one exercise. Several exercises: chips pick which one.
+ const last=id=>Math.max(0,...S.sessions.filter(ss=>ss.items.some(it=>it.ex===id)).map(ss=>ss.start||pd(ss.date).getTime()));
+ const order=exIds.slice().sort((x,y)=>last(y)-last(x));if(!exIds.includes(prog.gx))prog.gx=order[0];const gx=exById(prog.gx);
+ h+=`<div class="box"><div class="bxr"><div class="bxh">Every set</div>${gx.t==="r"?"":`<div class="seg sm">${[["w","Weight"],["r","Reps"]].map(o=>`<button class="${(prog.gy||"w")===o[0]?"s":""}" data-a="pgy" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`}</div>${order.length>1?`<div class="chips gxc">${order.map(id=>`<button class="chip ${id===prog.gx?"s":""}" data-a="pgx" data-v="${id}">${esc(exById(id).name)}</button>`).join("")}</div>`:""}
+ ${scatter(gx)}
+ <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div></div>`;
  const paths=!q&&PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
- if(paths.length)h+=`<div class="sech"><h2>Variations</h2><span>Tap to split them out</span></div><div class="box"><div class="sbx"><table class="tb lt"><tbody>${paths.map(k=>{const n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
+ if(paths.length)h+=`<div class="sech"><h2>Variations</h2></div><div class="box"><div class="sbx"><table class="tb lt"><tbody>${paths.map(k=>{const n=new Set(exIds.filter(id=>xOf(exById(id)).q===k)).size;
   return `<tr data-a="ppath" data-v="${k}" role="button" tabindex="0"><td class="nm"><b>${esc(pathName(p,k))}</b><small>${plural(n,"exercise")}</small></td><td class="go">${GO()}</td></tr>`}).join("")}</tbody></table></div></div>`;
  if(!paths.length||exIds.some(id=>!xOf(exById(id)).q)){const list=paths.length?exIds.filter(id=>!xOf(exById(id)).q):exIds;
   h+=`<div class="sech"><h2>Exercises</h2></div><div class="box"><div class="sbx"><table class="tb lt"><thead><tr><th>Exercise</th><th>Est. max<br>${U()}</th><th>Best set<br>${U()}</th><th>Reps</th><th></th></tr></thead><tbody>${list.map(id=>{const ex=exById(id),b=bestOf(ex);
@@ -1411,7 +1518,7 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;document.querySelectorAll(".cal2").forEach(c=>{const k=c.id.slice(2),t=c.querySelector(".tdy");c.scrollTop=calTop[k]!=null?calTop[k]:k==="r"&&t?t.offsetTop-6:c.scrollHeight});
  const lc=a.querySelector('.car[data-car="lift"]');if(lc&&csl.lift==null&&prog.lc)lc.scrollLeft=lc.children[1].offsetLeft-20;
- document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
+ document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);scDraw();hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
  renderSheet();renderPick();figAnim()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
@@ -1595,12 +1702,12 @@ const A={
  sess(d){sheet={kind:"sess",id:d.id,anim:true};renderSheet()},
  delSess(d){if(!sheet.sure){sheet.sure=true;renderSheet();return}S.sessions=S.sessions.filter(s=>s.id!==d.id);save();sheet=null;render()},
  pex(d){if(tab!=="stats"||prog.view!=="pat"){prog.pat=null;prog.path=null}prog.ex=d.v;prog.view="ex";tab="stats";sheet=null;render();scrollTo(0,0)},
- ppat(d){prog.pat=d.v;prog.path=null;prog.view="pat";render();scrollTo(0,0)},ppath(d){prog.path=d.v;prog.view="pat";render();scrollTo(0,0)},pfm(d){prog.fm=d.v;render()},pmw(d){prog.mw=d.v;render()},
+ ppat(d){prog.pat=d.v;prog.path=null;prog.view="pat";render();scrollTo(0,0)},ppath(d){prog.path=d.v;prog.view="pat";render();scrollTo(0,0)},pgx(d){prog.gx=d.v;prog.hid=[];prog.off=0;smk=[];render()},pgy(d){prog.gy=d.v;prog.hid=[];smk=[];render()},psb(d){const i=+d.v,h=prog.hid=prog.hid||[];const j=h.indexOf(i);if(j>=0)h.splice(j,1);else h.push(i);render()},ptr(){prog.tr=prog.tr===false;render()},poff(d){prog.off=Math.max(0,(prog.off||0)+ +d.v);smk=[];render()},scclr(){smk=[];scDraw()},pfm(d){prog.fm=d.v;render()},pmw(d){prog.mw=d.v;render()},
  pback(){if(prog.view==="ex"&&prog.pat===xOf(exById(prog.ex)).p)prog.view="pat";else if(prog.view==="pat"&&prog.path)prog.path=null;else{prog.view="ov";prog.pat=prog.path=null}render();scrollTo(0,0)},
  mset(d){sheet={kind:"mset",m:d.v,anim:true};renderSheet()},
  mtgs(d){const m=sheet.m,t=[...mTarget(m)],k=+d.k;t[k]=Math.max(0,Math.min(40,t[k]+ +d.v));if(t[0]>t[1])k?t[0]=t[1]:t[1]=t[0];S.mtg[m]=t;save();renderSheet();render()},
  mtgr(){delete S.mtg[sheet.m];save();renderSheet();render()},
- pmet(d){prog.metric=d.v;render()},prng(d){prog.range=d.v;render()},
+ pmet(d){prog.metric=d.v;render()},prng(d){prog.range=d.v;prog.off=0;render()},
  muscle(d){sheet={kind:"muscle",m:d.v,anim:true};renderSheet()},
  weight(){sheet={kind:"weight",anim:true};renderSheet()},
  height(){sheet={kind:"height",anim:true};renderSheet()},
