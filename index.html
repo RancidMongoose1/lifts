@@ -486,7 +486,7 @@ html{touch-action:manipulation}
 .sech .seg.sm{flex:none}
 .cap{font-size:12px;color:var(--mut);margin:14px 0 0;line-height:1.4}
 .cap .band{position:static;display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.chart .br{fill:var(--mut);opacity:.55}.chart .br.cur{fill:var(--ink);opacity:1}
+.chart .bb{fill:var(--mut);opacity:.5}.chart .bb.cur{fill:var(--ink);opacity:.9}.chart.bars .cv,.chart.bars .cj{display:none}.chart .br{fill:var(--mut);opacity:.55}.chart .br.cur{fill:var(--ink);opacity:1}
 /* shared calendars (v32) */
 .mh .wl{font-size:16px;font-weight:700;color:var(--ink);padding:6px 8px;background:none;border:0}
 .calb .streak{padding:6px 8px 10px}
@@ -541,7 +541,7 @@ h1.greet{font-size:28px}
 .cro.cmpb{display:block;position:relative;padding:12px 12px 10px}.cro.cmpb .x{position:absolute;top:8px;right:8px}
 .cmn{font-size:13px;font-weight:700;margin:0 36px 6px 0}
 .cmg{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px 10px;align-items:baseline;font-variant-numeric:tabular-nums;margin-right:30px}
-.cmg b{font-size:13px;text-align:right}.cmg span{text-align:right;font-size:15px}.cmg .cml{text-align:left;font-size:12.5px;color:var(--mut)}
+.cmg b{font-size:13px;text-align:right}.cmg .cmh{font-size:12px;color:var(--mut);text-align:right;align-self:center}.cmg span{text-align:right;font-size:15px}.cmg .cml{text-align:left;font-size:12.5px;color:var(--mut)}
 .cmd{text-align:center;font-size:20px;font-weight:700;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .chart .ch{fill:var(--ink)}
 .gxc{margin:0 -16px 8px!important}.gx2 .chip{padding:6px 12px;font-size:13px}
@@ -813,6 +813,18 @@ function lchart(series,fmt,u){series=series.filter(z=>z.pts.length);const all=se
  const un=u==="kg"?" "+U():u==="reps"?" reps":"";
  const cg=encodeURIComponent(JSON.stringify({W,H,l,r,t,b,x0,x1,y0,y1,u:u||"",sn:series.map(z=>z.nm||""),p:series.flatMap((z,si)=>z.pts.map(p=>[p.x,p.y,p.lb||fmt(p.y)+un,si,p.x+"|"+si,p.info||null]))}));
  return `<svg class="chart${one?"":" multi"}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress chart. Tap a point to see that workout, tap another to compare." data-cg="${cg}">${g}<text x="${l}" y="${H-4}">${fd(x0)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(x1)}</text></svg><div class="cro"></div>`}
+// Bar chart, one bar per workout from zero (exercise details page), so it reads differently from the movement page's line.
+// Same data format as lchart, so tapping, comparing and the table work the same.
+function bchart(pts,fmt,u){if(pts.length<2)return `<div class="noch">Log this ${pts.length?"once more":"a couple of times"} to see a trend.</div>`;
+ const W=340,H=170,l=40,r=12,t=12,b=22,xs=pts.map(p=>p.x);let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0)x1=x0+864e5;
+ const sp=(x1-x0)*.035;x0-=sp;x1+=sp;const y0=0,y1=Math.max(1,...pts.map(p=>p.y))*1.12;
+ const X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=y=>H-b-(y-y0)/(y1-y0)*(H-t-b);
+ let gap=1e9;for(let i=1;i<pts.length;i++)gap=Math.min(gap,X(pts[i].x)-X(pts[i-1].x));const bw=Math.max(2,Math.min(14,gap*.62));
+ let g="";for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3,yy=Y(v);g+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}"/><text x="${l-6}" y="${yy+3}" text-anchor="end">${fmt(v)}</text>`}
+ pts.forEach((p,i)=>{const x=X(p.x),y=Y(p.y),h=H-b-y,rr=Math.min(3,bw/2,h);g+=`<path class="bb${i===pts.length-1?" cur":""}" d="M${(x-bw/2).toFixed(1)} ${H-b}V${(y+rr).toFixed(1)}q0 -${rr} ${rr} -${rr}h${(bw-2*rr).toFixed(1)}q${rr} 0 ${rr} ${rr}V${H-b}Z"/>`});
+ const fd=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short"}),un=u==="kg"?" "+U():u==="reps"?" reps":"";
+ const cg=encodeURIComponent(JSON.stringify({W,H,l,r,t,b,x0,x1,y0,y1,u:u||"",sn:[""],p:pts.map(p=>[p.x,p.y,p.lb||fmt(p.y)+un,0,p.x+"|0",p.info||null])}));
+ return `<svg class="chart bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart, one bar per workout. Tap a bar to see that workout, tap another to compare." data-cg="${cg}">${g}<text x="${X(pts[0].x)}" y="${H-4}" text-anchor="middle">${fd(pts[0].x)}</text><text x="${W-r}" y="${H-4}" text-anchor="end">${fd(pts[pts.length-1].x)}</text></svg><div class="cro"></div>`}
 // Mark workouts on a chart (up to two, on the same line). Tap the graph to mark the nearest workout (or hold and slide);
 // drag a mark to move it along its line; tap a mark to remove it. With two marks the compare box shows both side by side.
 let cmk=[];
@@ -830,17 +842,20 @@ function chartDraw(sv){const g=cgOf(sv),X=cgX(g),Y=cgY(g),multi=g.sn.length>1;
  const yr=x=>new Date(x).getFullYear()!==new Date().getFullYear(),fd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:yr(x)?"numeric":undefined});
  const nmOf=p=>multi?`<span class="crn">${esc(g.sn[p[3]])}</span>`:"";
  ro.classList.remove("idle","cmpb");
- if(!ps.length){const lp=g.p.reduce((a,p)=>p[0]>a[0]?p:a,g.p[0]);ro.classList.add("idle");
-  ro.innerHTML=`<span class="crt"><b>Latest, ${fd(lp[0])}</b>${nmOf(lp)}<span>${lp[2]}</span></span>${S.ui.cht?"":`<span class="lbl tip">Tap a point to see that workout</span>`}`;return}
  const clr=`<button class="x" data-a="chclr" aria-label="Clear the marks">${svg("close",14)}</button>`;
- if(ps.length===1){ro.innerHTML=`<span class="crt"><b>${fd(ps[0][0])}</b>${nmOf(ps[0])}<span>${ps[0][2]}</span></span><span class="lbl" style="text-align:right">Tap another to compare</span>${clr}`;return}
- // Compare box: earlier workout on the left, later on the right, one row per measure, the change in bold underneath.
+ const sd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:yr(x)?"numeric":undefined});
+ // The table: date on top, one row per measure. Nothing marked = the latest workout; one mark = that workout; two = both,
+ // earlier on the left, with the change in bold underneath. Charts without row info fall back to a one-line readout.
+ const tbl=(a,c,top,foot,x)=>{const ra=a[5]&&a[5].rows,rc=c&&c[5]&&c[5].rows;if(!ra||(c&&!rc))return null;
+  ro.classList.add("cmpb");return `${multi?`<div class="cmn">${esc(g.sn[a[3]])}</div>`:""}<div class="cmg"><span class="cml">${top||""}</span><b>${sd(a[0])}</b>${c?`<b>${sd(c[0])}</b>`:`<span class="cmh">${S.ui.cht?"":"Tap a point to compare"}</span>`}${ra.map((r,i)=>`<span class="cml">${r[0]}</span><span>${r[1]}</span><span>${rc?rc[i][1]:""}</span>`).join("")}</div>${foot?`<div class="cmd">${foot}</div>`:""}${x?clr:""}`};
+ if(!ps.length){const lp=g.p.reduce((a,p)=>p[0]>a[0]?p:a,g.p[0]),t=tbl(lp,null,"Latest");if(t){ro.innerHTML=t;return}ro.classList.add("idle");
+  ro.innerHTML=`<span class="crt"><b>Latest, ${fd(lp[0])}</b>${nmOf(lp)}<span>${lp[2]}</span></span>${S.ui.cht?"":`<span class="lbl tip">Tap a point to see that workout</span>`}`;return}
+ if(ps.length===1){const t=tbl(ps[0],null,"",null,1);if(t){ro.innerHTML=t.replace('<span class="cmh"></span>','<span class="cmh">Tap another to compare</span>');return}
+  ro.innerHTML=`<span class="crt"><b>${fd(ps[0][0])}</b>${nmOf(ps[0])}<span>${ps[0][2]}</span></span><span class="lbl" style="text-align:right">Tap another to compare</span>${clr}`;return}
  const [a,c]=ps[0][0]<=ps[1][0]?ps:[ps[1],ps[0]],dv=c[1]-a[1],sg=v=>(v>=0?"+":"−")+Math.abs(v);
- const dtxt=g.u==="kg"?sg(r1(toDisp(dv)))+" "+U():g.u==="reps"?sg(r1(dv))+" reps":sg(r1(dv));
- const ai=a[5],ci=c[5],sd=x=>new Date(x).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:yr(x)?"numeric":undefined});
- const rows=ai&&ci?[ai.w!=null?["Weight",fmtW(ai.w),fmtW(ci.w)]:null,["Reps",r1(ai.r).toLocaleString(),r1(ci.r).toLocaleString()],["Sets",ai.n,ci.n]].filter(Boolean):[["",a[2],c[2]]];
- ro.classList.add("cmpb");
- ro.innerHTML=`${multi?`<div class="cmn">${esc(g.sn[a[3]])}</div>`:""}<div class="cmg"><span></span><b>${sd(a[0])}</b><b>${sd(c[0])}</b>${rows.map(r=>`<span class="cml">${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span>`).join("")}</div><div class="cmd">${dtxt}</div>${clr}`}
+ const dtxt=g.u==="kg"?sg(r1(toDisp(dv)))+" "+U():g.u==="vol"?sg(Math.round(toDisp(dv)).toLocaleString())+" "+U():g.u==="reps"?sg(r1(dv))+" reps":sg(r1(dv));
+ const t=tbl(a,c,"",dtxt,1);if(t){ro.innerHTML=t;return}
+ ro.classList.add("cmpb");ro.innerHTML=`<div class="cmg"><span></span><b>${sd(a[0])}</b><b>${sd(c[0])}</b><span class="cml"></span><span>${a[2]}</span><span>${c[2]}</span></div><div class="cmd">${dtxt}</div>${clr}`}
 // Nearest point to a screen position (on several lines, by distance in both directions), and the mark near it, if any.
 function cNear(sv,cx,cy){const g=cgOf(sv),rc=sv.getBoundingClientRect(),k=g.W/rc.width,vx=(cx-rc.left)*k,vy=cy==null?null:(cy-rc.top)*k,X=cgX(g),Y=cgY(g),multi=g.sn.length>1;
  const d=p=>multi&&vy!=null?Math.hypot(X(p[0])-vx,(Y(p[1])-vy)*1.2):Math.abs(X(p[0])-vx);
@@ -1195,7 +1210,7 @@ function allList(){const s=sheet,q=s.q.trim().toLowerCase(),az=(a,b)=>a.name.loc
 /* ---------- stats ---------- */
 // Per session: best set (est. 1-rep max, or reps), heaviest, volume.
 function exPoints(ex){const out=[];S.sessions.forEach(ss=>{const it=ss.items.find(i=>i.ex===ex.id);if(!it||!it.sets.length)return;
- const sg=segs(it.sets);out.push({t:pd(ss.date).getTime(),str:Math.max(...sg.map(s=>setStr(ex,s,ss.date))),best:Math.max(...sg.map(s=>ex.t==="r"?s.r:e1rm(s.w,s.r))),heavy:Math.max(...sg.map(s=>ex.t==="r"?s.r:s.w)),vol:sg.reduce((a,s)=>a+(ex.t==="r"?s.r:s.w*s.r),0)})});return out}
+ const sg=segs(it.sets),hs=sg.reduce((a,x)=>ex.t==="r"?(+x.r>+a.r?x:a):((+x.w||0)>(+a.w||0)||((+x.w||0)===(+a.w||0)&&+x.r>+a.r)?x:a),sg[0]);out.push({t:pd(ss.date).getTime(),hs,n:sg.length,str:Math.max(...sg.map(s=>setStr(ex,s,ss.date))),best:Math.max(...sg.map(s=>ex.t==="r"?s.r:e1rm(s.w,s.r))),heavy:Math.max(...sg.map(s=>ex.t==="r"?s.r:s.w)),vol:sg.reduce((a,s)=>a+(ex.t==="r"?s.r:s.w*s.r),0)})});return out}
 // Change in best set: last 4 weeks against the 9 weeks before. null if either is empty.
 function exChange(ex){const now=Date.now(),d=864e5,pts=exPoints(ex);const a=pts.filter(p=>p.t>now-28*d),b=pts.filter(p=>p.t<=now-28*d&&p.t>now-91*d);
  if(!a.length||!b.length)return null;const x=Math.max(...a.map(p=>p.str)),y=Math.max(...b.map(p=>p.str));return y?(x-y)/y:null}
@@ -1267,8 +1282,8 @@ const RDAYS={"1m":30,"3m":91,"6m":182,"1y":365,"all":0};
 function avgPts(ex,load){const bwx=ex.t==="r",by={};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const r=+x.r||0;if(r>0)(by[ss.date]=by[ss.date]||[]).push({w:bwx&&load?bwLoad(x,ss.date):+x.w||0,r})})}));
  // Bodyweight lifts: load = bodyweight that day plus added (or minus assist) weight; otherwise their reps are plotted.
  return Object.keys(by).sort().map(k=>{const a=by[k],n=a.length,w=a.reduce((s,z)=>s+z.w,0)/n,r=a.reduce((s,z)=>s+z.r,0)/n,rt=r1(r).toLocaleString(),kg=r1(toDisp(w)).toLocaleString()+" "+U();
-  if(bwx&&!load)return {x:pd(k).getTime(),y:r,info:{w:null,r,n},lb:`${rt} reps${Math.abs(w)>.01?", "+bwCell(w)+" "+U():""}, ${plural(n,"set")}`};
-  return {x:pd(k).getTime(),y:w,info:{w,r,n},lb:`${kg}${bwx?" load":""}, ${rt} reps, ${plural(n,"set")}`}})}
+  if(bwx&&!load)return {x:pd(k).getTime(),y:r,info:{rows:[["Reps",rt],["Sets",n]].concat(Math.abs(w)>.01?[[isAs(ex)?"Assist":"Added",bwCell(w).slice(3)+" "+U()]]:[])},lb:`${rt} reps${Math.abs(w)>.01?", "+bwCell(w)+" "+U():""}, ${plural(n,"set")}`};
+  return {x:pd(k).getTime(),y:w,info:{rows:[[bwx?"Load":"Weight",kg],["Reps",rt],["Sets",n]]},lb:`${kg}${bwx?" load":""}, ${rt} reps, ${plural(n,"set")}`}})}
 // Pattern page (q empty) or path page. Paths list on a pattern page; exercises on a path page or a pattern without paths.
 // Movement page. The graph picks what it shows with chips: row 1 = All or a variation, row 2 (once a variation is picked) =
 // All or one exercise, labelled by its equipment. One exercise: its line. Several: one thin line each (weights of different
@@ -1277,20 +1292,21 @@ function vStatsPat(p){const exIds=loggedIds().filter(id=>xOf(exById(id)).p===p);
  let h=back("Stats")+`<div class="hd"><div><div class="date">${PAT[p]?(isComp(p)?"Compound":"Isolation")+": "+patSub(p):"Your own exercise"}</div><h1 style="font-size:28px">${esc(patName(p))}</h1></div></div>`;
  const last=id=>Math.max(0,...S.sessions.filter(ss=>ss.items.some(it=>it.ex===id)).map(ss=>ss.start||pd(ss.date).getTime()));
  const vars=PAT[p]?Object.keys(PAT[p][3]).filter(k=>exIds.some(id=>xOf(exById(id)).q===k)):[];
- if(!vars.includes(prog.gv))prog.gv="";
- const inV=prog.gv?exIds.filter(id=>xOf(exById(id)).q===prog.gv).sort((x,y)=>last(y)-last(x)):exIds;
- if(prog.gx&&!inV.includes(prog.gx))prog.gx="";if(inV.length===1)prog.gx=inV[0];
- const sel=prog.gx?[prog.gx]:inV;
- // Bodyweight lifts plot reps or load (bodyweight +/- added weight). Reps can't share an axis with kg, so in Reps the
- // weighted lifts drop out; in Load everything is in kg. A mix starts in Load, bodyweight only in Reps.
- const hasBW=sel.some(id=>exById(id).t==="r"),hasW=sel.some(id=>exById(id).t!=="r"),bl=hasBW?(prog.bl||(hasW?"l":"r")):"l";
+ // No "All": one exercise at a time. Opens on the most recently trained one.
+ const recent=exIds.slice().sort((x,y)=>last(y)-last(x));
+ if(!vars.includes(prog.gv))prog.gv=vars.length?xOf(exById(prog.gx&&exIds.includes(prog.gx)?prog.gx:recent[0])).q:"";
+ const inV=(prog.gv?exIds.filter(id=>xOf(exById(id)).q===prog.gv):exIds).sort((x,y)=>last(y)-last(x));
+ if(!inV.includes(prog.gx))prog.gx=inV[0];
+ const sel=[prog.gx];
+ // Bodyweight lifts plot reps (default) or load (bodyweight on the day +/- added or assist weight).
+ const hasBW=exById(prog.gx).t==="r",hasW=false,bl=hasBW?(prog.bl||"r"):"l";
  const reps=hasBW&&bl==="r",gsel=reps?sel.filter(id=>exById(id).t==="r"):sel;
  const days=RDAYS[prog.range]??91,from=days?Date.now()-days*864e5:0;
  const series=gsel.map(id=>{const ex=exById(id);return {nm:ex.name,pts:avgPts(ex,!reps).filter(x=>x.x>=from-864e5)}});
  const eqLbl=id=>{const ex=exById(id),e=EQ[xOf(ex).e]||ex.name;return inV.filter(j=>xOf(exById(j)).e===xOf(ex).e).length>1?ex.name:e};
  h+=`<div class="box"><div class="bxr"><div class="bxh">${reps?"Average reps":hasBW?"Average load":"Average weight"}</div>${hasBW?`<div class="seg sm">${[["r","Reps"],["l","Load"]].map(o=>`<button class="${bl===o[0]?"s":""}" data-a="pbl" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`:""}</div>
- ${vars.length>1||(vars.length===1&&inV.length>1)?`<div class="chips gxc">${[["","All"]].concat(vars.map(k=>[k,pathName(p,k)])).map(o=>`<button class="chip ${prog.gv===o[0]?"s":""}" data-a="pgv" data-v="${o[0]}">${esc(o[1])}</button>`).join("")}</div>`:""}
- ${prog.gv||vars.length<=1?`<div class="chips gxc gx2">${(inV.length>1?[["","All"]]:[]).concat(inV.map(id=>[id,eqLbl(id)])).map(o=>`<button class="chip ${prog.gx===o[0]?"s":""}" data-a="pgx" data-v="${o[0]}">${esc(o[1])}</button>`).join("")}</div>`:""}
+ ${vars.length>1?`<div class="chips gxc">${vars.map(k=>[k,pathName(p,k)]).map(o=>`<button class="chip ${prog.gv===o[0]?"s":""}" data-a="pgv" data-v="${o[0]}">${esc(o[1])}</button>`).join("")}</div>`:""}
+ ${inV.length>1?`<div class="chips gxc${vars.length>1?" gx2":""}">${inV.map(id=>[id,eqLbl(id)]).map(o=>`<button class="chip ${prog.gx===o[0]?"s":""}" data-a="pgx" data-v="${o[0]}">${esc(o[1])}</button>`).join("")}</div>`:""}
  ${sel.length===1?`<p class="sysl">${esc(sysName(exById(sel[0])))}</p>`:""}
  ${lchart(series,reps?(v=>Math.round(v)):(v=>Math.round(toDisp(v))),reps?"reps":"kg")}
  ${reps&&sel.length>gsel.length?`<p class="cap" style="margin-top:6px">Weighted exercises show in Load.</p>`:""}${hasBW&&!reps?`<p class="cap" style="margin-top:6px">Load for bodyweight exercises is your bodyweight on the day (from Ranks) plus added weight, or minus the assist.</p>`:""}
@@ -1303,22 +1319,31 @@ function vStatsPat(p){const exIds=loggedIds().filter(id=>xOf(exById(id)).p===p);
  return h}
 // Best set by estimated 1-rep max: {m: est. max, w, r}.
 function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=setStr(ex,x,ss.date);if(m>b.m)b={m,w:ex.t==="r"?(+x.w||0):x.w,r:x.r}})}));return b}
+// Exercise details: Heaviest and Volume as bars (one per workout), the numbers, and recent sets. Est. max and
+// Find my weight live elsewhere (Ranks uses est. max; Find my weight is on the live workout screen).
 function vStatsEx(ex){
- const days={"1m":30,"3m":91,"6m":182,"1y":365,"all":1e5}[prog.range]||91,from=Date.now()-days*864e5,all=exPoints(ex);
- let hv=0,mx=0;all.forEach(p=>{if(p.best>mx)mx=p.best;if(p.heavy>hv)hv=p.heavy});
- const pts=all.filter(p=>p.t>=from-864e5).map(p=>({x:p.t,y:p[prog.metric==="max"?"best":prog.metric==="heavy"?"heavy":"vol"]}));
- const fmt=ex.t==="r"?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=10000?Math.round(d/1000)+"k":Math.round(d)});
- const ms=[["max",ex.t==="r"?"Best set":"Est. max"],["heavy",ex.t==="r"?"Most reps":"Heaviest"],["vol",ex.t==="r"?"Total reps":"Volume"]];
+ const days=RDAYS[prog.range]??91,from=days?Date.now()-days*864e5:0,all=exPoints(ex),rp=ex.t==="r";
+ if(prog.metric!=="vol")prog.metric="heavy";
+ let hv=0,tv=0;all.forEach(p=>{if(p.heavy>hv)hv=p.heavy;tv+=p.vol});
+ const kg=v=>r1(toDisp(v)).toLocaleString()+" "+U();
+ const pts=all.filter(p=>p.t>=from-864e5).map(p=>{const hw=+p.hs.w||0,hr=+p.hs.r;
+  if(prog.metric==="vol")return {x:p.t,y:p.vol,info:{rows:[[rp?"Total reps":"Volume",rp?p.vol:fmtV(p.vol)],["Sets",p.n]]},lb:rp?p.vol+" reps":fmtV(p.vol)};
+  return {x:p.t,y:p.heavy,info:{rows:rp?[["Most reps",hr],["Sets",p.n]]:[["Weight",kg(hw)],["Reps",hr],["Sets",p.n]]},lb:rp?hr+" reps":kg(hw)+", "+plural(hr,"rep")}});
+ const fmt=rp?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=10000?Math.round(d/1000)+"k":Math.round(d)});
+ const ms=[["heavy",rp?"Most reps":"Heaviest"],["vol",rp?"Total reps":"Volume"]];
  const xx=xOf(ex);
  let h=back(prog.pat===xx.p?patName(xx.p):"Stats")+`<div class="hd"><div><div class="date">${esc(PAT[xx.p]?sysLine(ex):patName(xx.p))}</div><h1 style="font-size:28px">${esc(ex.name)}</h1>${sysSub(ex)?`<p class="sysl" style="margin:2px 0 0">${esc(sysSub(ex))}</p>`:""}</div></div>`;
  h+=`<div class="box"><div class="ctl"><div class="seg">${ms.map(m=>`<button class="${prog.metric===m[0]?"s":""}" data-a="pmet" data-v="${m[0]}">${m[1]}</button>`).join("")}</div></div>
- ${chart(pts,fmt,ex.t==="r"?"reps":"kg")}
- <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
- <div class="st"><span><b>${ex.t==="r"?mx:fmtW(mx)}</b>${ex.t==="r"?"Best set":"Est. 1-rep max"}</span><span><b>${ex.t==="r"?hv:fmtW(hv)}</b>${ex.t==="r"?"Most reps":"Heaviest"}</span><span><b>${all.length}</b>Sessions</span></div></div>`;
- h+=`<button class="sec" style="margin-bottom:8px" data-a="calib" data-v="${ex.id}">${svg("scale",18)}Find my weight</button>${S.exo[ex.id]&&S.exo[ex.id].note?`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`:""}`;
- const recent=S.sessions.filter(ss=>ss.items.some(i=>i.ex===ex.id)).slice(-5).reverse();
- h+=`<h2>Recent sets</h2><div class="box"><table class="tb"><thead><tr><th>Date</th><th>Set</th><th>${ex.t==="r"?"":U()}</th><th>Reps</th></tr></thead><tbody>`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id);
-  return it.sets.map((x,j)=>`<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${j+1}</td><td>${ex.t==="r"?"":wCell(x.w)}</td><td>${x.r}${(x.d||[]).length?" + "+x.d.map(y=>(ex.t==="r"?"":wCell(y.w)+" "+U()+" × ")+y.r).join(", "):""}</td></tr>`).join("")}).join("")+`</tbody></table></div>`;
+ ${bchart(pts,fmt,rp?"reps":prog.metric==="vol"?"vol":"kg")}
+ <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
+ <div class="st"><span><b>${rp?hv:fmtW(hv)}</b>${rp?"Most reps":"Heaviest"}</span><span><b>${rp?tv:fmtV(tv)}</b>${rp?"Total reps":"Volume"}</span><span><b>${all.length}</b>Sessions</span></div></div>`;
+ if(S.exo[ex.id]&&S.exo[ex.id].note)h+=`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`;
+ // Recent sets: one row per set and sub-set (1, 1b...), weight and reps in their own columns.
+ const recent=S.sessions.filter(ss=>ss.items.some(i=>i.ex===ex.id)).slice(-5).reverse(),showW=!rp||recent.some(ss=>ss.items.some(i=>i.ex===ex.id&&segs(i.sets).some(x=>+x.w)));
+ const wh=rp?(isAs(ex)?"Assist "+U():"Added "+U()):U(),wc=x=>rp?(+x.w?r1(toDisp(Math.abs(+x.w))).toLocaleString():"–"):wCell(x.w);
+ h+=`<h2>Recent sets</h2><div class="box"><table class="tb"><thead><tr><th>Date</th><th>Set</th>${showW?`<th>${wh}</th>`:""}<th>Reps</th></tr></thead><tbody>`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id),rows=[];
+  it.sets.forEach((x,j)=>{rows.push([String(j+1),x]);(x.d||[]).forEach((y,k)=>rows.push([(j+1)+"bcdefgh"[k],y]))});
+  return rows.map((r,j)=>`<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${r[0]}</td>${showW?`<td>${wc(r[1])}</td>`:""}<td>${r[1].r}</td></tr>`).join("")}).join("")+`</tbody></table></div>`;
  return h}
 
 /* ---------- ranks ---------- */
