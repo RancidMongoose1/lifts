@@ -1030,13 +1030,15 @@ function rgNoise(seed){const R=rgRng(seed),g=[],p=new Uint8Array(512);for(let i=
 function rgInt(se){let n=0;(se.items||[]).forEach(it=>(it.sets||[]).forEach(x=>{if(hard(x))n++}));return Math.max(.08,Math.min(1,n/25))}
 // Rings for the chosen source, oldest first: {k, v}. "sample" makes up a streak of `days` days.
 function rgData(src,days){if(src==="sample"){const R=rgRng(rgHash("sample"+days)),out=[];let d=ad(new Date(),-days+1);
-  for(let i=0;i<days;i++){if(R()<.62||i===days-1)out.push({k:kf(d),v:.15+R()*.85});d=ad(d,1)}return{days,list:out}}
- const si=streakInfo();if(!si.from)return{days:0,list:[]};
- return{days:si.cur,list:S.sessions.filter(x=>x.date>=si.from).sort((a,b)=>a.date<b.date?-1:1).map(x=>({k:x.date,v:rgInt(x)}))}}
+  for(let i=0;i<days;i++){if(R()<.62||i===days-1)out.push({k:kf(d),v:.15+R()*.85});d=ad(d,1)}return{days,list:[...out,...rgExtra()]}}
+ const si=streakInfo(),ex=rgExtra();if(!si.from)return{days:ex.length?1:0,list:ex};
+ return{days:si.cur,list:[...S.sessions.filter(x=>x.date>=si.from).sort((a,b)=>a.date<b.date?-1:1).map(x=>({k:x.date,v:rgInt(x)})),...ex]}}
+// Pretend workouts added with "Add a workout" in the preview (never saved).
+function rgExtra(){const n=sheet&&sheet.kind==="rings"?sheet.extra||0:0,R=rgRng(77),o=[];for(let i=0;i<n;i++)o.push({k:"x"+i,v:.45+R()*.55});return o}
 // Group into at most RG_CAP rings. k workouts share a ring; the ring is drawn up to mult times thicker.
 function rgRings(list){const k=Math.max(1,Math.ceil(list.length/RG_CAP)),mult=1+.5*Math.log2(k),out=[];
  for(let i=0;i<list.length;i+=k){const g=list.slice(i,i+k);out.push({k:g[0].k,v:g.reduce((a,b)=>a+b.v,0)/g.length})}return{rings:out,k,mult}}
-function drawRings(){const cv=document.getElementById("rgc");if(!cv||!sheet||sheet.kind!=="rings")return;if(sheet.mo!=="still"&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&rgDrift(cv))return;const t0=performance.now();
+function drawRings(){const cv=document.getElementById("rgc");if(!cv||!sheet||sheet.kind!=="rings")return;if(rgDrift(cv))return;const t0=performance.now();
  const W=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=W*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.lineCap="round";c.lineJoin="round";
  const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRings(list),n=rings.length,cx=W/2,max=W*.44,r0=W*.03,N=rgNoise(rgHash("lifts-rings"));
  c.clearRect(0,0,W,W);
@@ -1050,15 +1052,15 @@ function drawRings(){const cv=document.getElementById("rgc");if(!cv||!sheet||she
 // Drift: the same rings drawn by the graphics chip, their wobble drifting slowly. Each pixel works out which ring it sits on
 // in one step (rings are evenly spaced), and reads that ring's width and strength from a small texture. 30 fps cap; it
 // stops when the sheet closes, the app is hidden or the canvas leaves the page. Returns false when WebGL isn't available.
-let rgG=null;const RG_FS=`precision highp float;uniform vec2 R;uniform float T,N,R0,G,D;uniform sampler2D W;
+let rgG=null;const RG_FS=`precision highp float;uniform vec2 R;uniform float T,N,R0,G,D,P;uniform sampler2D W;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y)-.5;}
 void main(){vec2 p=gl_FragCoord.xy-.5*R;float r=length(p),a=atan(p.y,p.x);vec2 c=vec2(cos(a),sin(a));
- float f=1.+.14*nz(c*1.3+vec2(T*.12,T*.08))+.03*nz(c*3.5-vec2(T*.1,0.));float ph=6.2832*T/5.5-r/(R0+G*N+1.)*1.6;float br=.5+.5*sin(ph-.6*cos(ph));f*=1.+.06*br;float u=r/f;
+ float f=1.+.14*nz(c*1.3+vec2(T*.12,T*.08))+.03*nz(c*3.5-vec2(T*.1,0.));float br=P<0.?0.:exp(-pow(r/(R0+G*N+1.)-(P*1.5-.25),2.)/.035)*sin(3.1416*P);f*=1.+.07*br;float u=r/f;
  float i=floor((u-R0)/G+.5)-1.;float al=0.;
  if(i>=0.&&i<N){vec4 w=texture2D(W,vec2((i+.5)/128.,.5));float lw=max(1.,w.r*G);float d=abs(u-(R0+G*(i+1.)))*f;al=w.g*(1.-smoothstep(lw*.5-.5,lw*.5+.5,d));}
  if(N>0.&&r<D)al=max(al,1.-smoothstep(D-1.,D,r));
- al*=.72+.28*br;gl_FragColor=vec4(vec3(.898,.282,.302)*al,al);}`;
+ al=min(1.,al*(1.+.6*br));gl_FragColor=vec4(vec3(.898,.282,.302)*al,al);}`;
 function rgDrift(cv){const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRings(list),n=rings.length;
  if(!rgG||rgG.cv!==cv){if(rgG)rgG.stop=true;const gl=cv.getContext("webgl",{premultipliedAlpha:true,antialias:false,powerPreference:"low-power"});if(!gl)return false;
   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
@@ -1068,71 +1070,88 @@ function rgDrift(cv){const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRin
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);["TEXTURE_MIN_FILTER","TEXTURE_MAG_FILTER"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.NEAREST));
   ["TEXTURE_WRAP_S","TEXTURE_WRAP_T"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE));
-  const U={};["R","T","N","R0","G","D","W"].forEach(k=>U[k]=gl.getUniformLocation(pr,k));rgG={cv,gl,U,t0:performance.now(),last:0};
-  const g=rgG,loop=now=>{if(g.stop||!cv.isConnected||!sheet||sheet.kind!=="rings"){g.stop=true;return}requestAnimationFrame(loop);
-   if(document.hidden||now-g.last<33)return;g.last=now;rgFrame(g,(now-g.t0)/1000)};requestAnimationFrame(loop)}
+  const U={};["R","T","N","R0","G","D","W","P"].forEach(k=>U[k]=gl.getUniformLocation(pr,k));rgG={cv,gl,U,t:0,p:-1}}
  const g=rgG,gl=g.gl,dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr);if(cv.width!==W){cv.width=W;cv.height=W}
  const max=W*.4,r0=W*.03,size=max*Math.max(.3,Math.sqrt(Math.min(n,RG_CAP)/RG_CAP)),gap=n?(size-r0)/n:1,px=new Uint8Array(128*4);
  rings.forEach((r,i)=>{const lw=Math.max(.5*dpr,Math.min(gap*.72,(.35+2.6*r.v*r.v)*mult*dpr));px[i*4]=Math.round(lw/gap*255);px[i*4+1]=Math.round((.3+.7*r.v)*255)});
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);g.geo={n,r0,gap,D:n?Math.min(r0*.6,gap*.6+dpr):0};rgFrame(g,(performance.now()-g.t0)/1000);
- const m=document.getElementById("rgm");if(m)m.textContent=`Breathing on the graphics chip, 30 fps · ${n} ring${n===1?"":"s"}`;return true}
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);g.geo={n,r0,gap,D:n?Math.min(r0*.6,gap*.6+dpr):0};rgFrame(g,g.t);
+ const m=document.getElementById("rgm");if(m)m.textContent=`${n} ring${n===1?"":"s"} · drawn by the graphics chip`;return true}
+// One breath when a workout joins the tree: a swell runs from the core to the bark over 2.4 s, then everything stops.
+function rgBreath(){const g=rgG;if(!g||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const t0=performance.now(),T0=g.t;let last=0;g.run=(g.run||0)+1;const id=g.run;
+ const loop=now=>{if(g.run!==id||!g.cv.isConnected)return;const q=(now-t0)/2400;if(q>=1){g.p=-1;rgFrame(g,g.t);return}requestAnimationFrame(loop);if(now-last<33)return;last=now;g.p=q;g.t=T0+q*1.2;rgFrame(g,g.t)};requestAnimationFrame(loop)}
 function rgFrame(g,t){const{gl,U,cv}=g,o=g.geo;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform1f(U.N,o.n);gl.uniform1f(U.R0,o.r0);gl.uniform1f(U.G,o.gap);gl.uniform1f(U.D,o.D);gl.uniform1i(U.W,0);gl.drawArrays(gl.TRIANGLES,0,3)}
-// Mock-ups (Settings > Streak rings): buttons and the muscle regions with breathing rings behind them. One small WebGL
-// canvas, kept off the page, draws plain evenly spaced rings; each mock-up canvas copies it in its own colour, clipped
-// to its shape. One 30 fps loop for all of them; it stops when the sheet closes.
-const RG_MK={chest:4,shoulders:3,back:2,arms:1,core:0,thighs:2,lowerlegs:0,hips:3};
+ gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform1f(U.N,o.n);gl.uniform1f(U.R0,o.r0);gl.uniform1f(U.G,o.gap);gl.uniform1f(U.D,o.D);gl.uniform1f(U.P,g.p==null?-1:g.p);gl.uniform1i(U.W,0);gl.drawArrays(gl.TRIANGLES,0,3)}
+// Mock-ups (Settings > Streak rings): the tree's rings become flow lines. Each mock-up takes its line count and each
+// line's thickness and strength from the tree (sampled evenly from its rings). Muscle regions get fibre lines: spindle
+// muscles run pole to pole along their long axis (quadratic curves that bulge through the belly), fan muscles (chest,
+// back, delts) spread from one attachment point. Plain 2D canvas, drawn once; a tap animates only what was tapped.
+const RG_MK={chest:4,shoulders:3,back:2,arms:1,core:0,thighs:2,lowerlegs:0,hips:3},RG_FAN={chest:"top",back:"top",shoulders:"bot"};
 let rgM=null;
-function rgSrcNew(){const cv=document.createElement("canvas");cv.width=cv.height=320;const gl=cv.getContext("webgl",{premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:false});if(!gl)return null;
- const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
- gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,RG_FS));
- gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
- const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
- const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);["TEXTURE_MIN_FILTER","TEXTURE_MAG_FILTER"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.NEAREST));
- ["TEXTURE_WRAP_S","TEXTURE_WRAP_T"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE));
- const n=26,px=new Uint8Array(128*4);for(let i=0;i<n;i++){px[i*4]=i%5===4?150:80;px[i*4+1]=i%5===4?255:190}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
- const U={};["R","T","N","R0","G","D","W"].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
- return{cv,gl,U,cv2:cv,geo:{n,r0:4,gap:(320*.47-4)/n,D:0}}}
-function rgTint(src,col,cache){if(cache[col])return cache[col];const c=document.createElement("canvas");c.width=src.width;c.height=src.height;const x=c.getContext("2d");
- x.drawImage(src,0,0);x.globalCompositeOperation="source-in";x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return cache[col]=c}
 function rgFigPaths(){if(rgFigPaths.p)return rgFigPaths.p;const out=[],bodies=[];
  // Regions are stored for the left half only; the right half is the same path mirrored about x = 100, as in fig().
- [["front",FOX.front],["back",FOX.back]].forEach(([v,dx])=>{const mk=(d,mir)=>{const q=new Path2D();q.addPath(new Path2D(d),mir?new DOMMatrix([-1,0,0,1,dx+200,0]):new DOMMatrix([1,0,0,1,dx,0]));return q};
-  bodies.push(mk(FIG2[v].s,0),mk(FIG2[v].s,1));
-  Object.entries(FIG2[v].r).forEach(([k,d])=>{const nums=d.match(/-?\d+(\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-   for(let i=0;i+1<nums.length;i+=2){x0=Math.min(x0,nums[i]);x1=Math.max(x1,nums[i]);y0=Math.min(y0,nums[i+1]);y1=Math.max(y1,nums[i+1])}
-   const cx=(x0+x1)/2,sz=Math.max(x1-x0,y1-y0);out.push({k,p:mk(d,0),x:dx+cx,y:(y0+y1)/2,s:sz},{k,p:mk(d,1),x:dx+200-cx,y:(y0+y1)/2,s:sz})})});
+ [["front",FOX.front],["back",FOX.back]].forEach(([v,dx])=>{const T=mir=>mir?new DOMMatrix([-1,0,0,1,dx+200,0]):new DOMMatrix([1,0,0,1,dx,0]),
+  mk=(d,mir)=>{const q=new Path2D();q.addPath(new Path2D(d),T(mir));return q};bodies.push(mk(FIG2[v].s,0),mk(FIG2[v].s,1));
+  Object.entries(FIG2[v].r).forEach(([k,d])=>{const nums=d.match(/-?\d+(\.\d+)?/g).map(Number);
+   [0,1].forEach(mir=>{const pts=[];for(let i=0;i+1<nums.length;i+=2)pts.push([mir?dx+200-nums[i]:dx+nums[i],nums[i+1]]);out.push({k,p:mk(d,mir),...rgGeo(k,pts,dx+100)})})})});
  out.bodies=bodies;return rgFigPaths.p=out}
-function rgMock(){if(rgM)rgM.stop=true;const els=[...document.querySelectorAll("#sh canvas[data-mk]")];if(!els.length)return;
- const src=rgSrcNew(),cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),bg=cs.getPropertyValue("--bg").trim(),figo=cs.getPropertyValue("--figo").trim(),line=cs.getPropertyValue("--line").trim();
- const still=sheet.mo==="still"||matchMedia("(prefers-reduced-motion:reduce)").matches,g={stop:false,last:0,t0:performance.now()};rgM=g;
- const draw=t=>{if(src)rgFrame(src,t);const cache={},R=src?src.cv:null;
-  els.forEach(cv=>{const k=cv.dataset.mk,dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);
-   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
-   if(k==="fig"){const FW=FOX.back+200,sc=Math.min(W/FW,H/440),ox=(W-FW*sc)/2,P=rgFigPaths();x.setTransform(sc,0,0,sc,ox,(H-440*sc)/2);
-    x.fillStyle=line;P.bodies.forEach(b=>x.fill(b));
-    P.forEach(r=>{const c=TC[RG_MK[r.k]??0];x.fillStyle=c;x.fill(r.p);
-     x.save();x.clip(r.p);if(R){const z=r.s*1.5;x.globalAlpha=.55;x.drawImage(rgTint(R,"#ffffff",cache),r.x-z/2,r.y-z/2,z,z)}x.restore();
-     x.lineWidth=1.1;x.strokeStyle=figo;x.stroke(r.p)});return}
-   if(!R)return;const col=k==="pri"?bg:k==="red"?"#e5484d":ink,z=Math.max(W,H)*(k==="tile"?1.3:1.6),cx=k==="pri"?W*.86:k==="tile"?W*.82:W/2,cy=k==="tile"?H*.7:H/2;
-   x.globalAlpha=k==="pri"?.2:k==="red"?.35:.14;x.drawImage(rgTint(R,col,cache),cx-z/2,cy-z/2,z,z)})};
- draw(still?4:0);if(still||!src)return;
- const loop=now=>{if(g.stop||!els[0].isConnected||!sheet||sheet.kind!=="rings"){g.stop=true;return}requestAnimationFrame(loop);if(document.hidden||now-g.last<33)return;g.last=now;draw((now-g.t0)/1000)};requestAnimationFrame(loop)}
+// Fibre layout of one region from its outline points.
+function rgGeo(k,pts,mid){let cx=0,cy=0;pts.forEach(q=>{cx+=q[0];cy+=q[1]});cx/=pts.length;cy/=pts.length;
+ let xx=0,yy=0,xy=0;pts.forEach(q=>{const a=q[0]-cx,b=q[1]-cy;xx+=a*a;yy+=b*b;xy+=a*b});const th=.5*Math.atan2(2*xy,xx-yy),u=[Math.cos(th),Math.sin(th)],v=[-u[1],u[0]];
+ let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(q=>{const a=(q[0]-cx)*u[0]+(q[1]-cy)*u[1],b=(q[0]-cx)*v[0]+(q[1]-cy)*v[1];
+  a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
+ const M=[cx+u[0]*(a0+a1)/2+v[0]*(b0+b1)/2,cy+u[1]*(a0+a1)/2+v[1]*(b0+b1)/2],g={fan:RG_FAN[k]||"",M,u,v,hl:(a1-a0)/2,hw:(b1-b0)/2};
+ if(g.fan){const lat=cx<mid?-1:1,ax=lat<0?x0+(x1-x0)*.12:x1-(x1-x0)*.12,ay=g.fan==="top"?y0+(y1-y0)*.12:y1-(y1-y0)*.05;g.A=[ax,ay];
+  let m=0;const dirs=pts.map(q=>{const d=Math.hypot(q[0]-ax,q[1]-ay);m=Math.max(m,d);return Math.atan2(q[1]-ay,q[0]-ax)});
+  const c=Math.atan2(cy-ay,cx-ax),rel=dirs.map(a=>Math.atan2(Math.sin(a-c),Math.cos(a-c)));g.c=c;g.r0=Math.min(...rel);g.r1=Math.max(...rel);g.L=m*1.05}
+ return g}
+// Evenly sample m lines from the tree's rings: [{w (px at tree scale), a}]
+function rgPick(m){const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRings(list),n=rings.length;if(!n)return[];m=Math.min(m,n);
+ return Array.from({length:m},(_,j)=>{const r=rings[Math.floor((j+.5)*n/m)];return{w:(.35+2.6*r.v*r.v)*mult,a:.3+.7*r.v}})}
+// Draw fibre lines for geometry g, contracted by p (0 = rest, 1 = full squeeze), in the current transform.
+function rgFibres(x,g,L,p,scale,col){const m=L.length;if(!m)return;
+ if(g.fan){L.forEach((l,j)=>{const a=g.c+g.r0+(g.r1-g.r0)*(j+.5)/m+Math.sin(j*1.7)*.02,len=g.L*(1-.1*p),e=[g.A[0]+Math.cos(a)*len,g.A[1]+Math.sin(a)*len],
+   bend=len*(.06+.05*p)*(j%2?1:-1),cx=(g.A[0]+e[0])/2-Math.sin(a)*bend,cy=(g.A[1]+e[1])/2+Math.cos(a)*bend;
+   x.beginPath();x.moveTo(g.A[0],g.A[1]);x.quadraticCurveTo(cx,cy,e[0],e[1]);x.lineWidth=Math.min(l.w*scale*(1+.5*p),(g.r1-g.r0)*g.L*.5/m*.8);x.strokeStyle=col(l.a*(.75+.25*p));x.stroke()});return}
+ const{M,u,v}=g,hl=g.hl*1.25*(1-.1*p),sp=g.hw*2.4/m;L.forEach((l,j)=>{const b=(-1+2*(j+.5)/m)*g.hw*1.2*(1+.3*p);
+  x.beginPath();x.moveTo(M[0]-u[0]*hl,M[1]-u[1]*hl);x.quadraticCurveTo(M[0]+v[0]*2*b,M[1]+v[1]*2*b,M[0]+u[0]*hl,M[1]+u[1]*hl);
+  x.lineWidth=Math.max(.25,Math.min(l.w*scale*(1+.5*p),sp*.75));x.strokeStyle=col(l.a*(.75+.25*p));x.stroke()})}
+function rgMock(){const els=[...document.querySelectorAll("#sh canvas[data-mk]")];if(!els.length)return;
+ const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim(),rgb=h=>{h=h.replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]},
+  rgba=(h,a)=>{const[r,g,b]=rgb(h);return`rgba(${r},${g},${b},${a.toFixed(3)})`},RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const st={pulse:{},reg:-1,P:rgFigPaths()};rgM=st;
+ const draw=cv=>{const k=cv.dataset.mk,dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.lineCap="round";
+  if(k==="fig"){const FW=FOX.back+200,sc=Math.min(W/FW,H/440),ox=(W-FW*sc)/2,oy=(H-440*sc)/2;x.setTransform(sc,0,0,sc,ox,oy);cv._t=[sc,ox,oy];
+   x.fillStyle=V("--line");st.P.bodies.forEach(b=>x.fill(b));const L=rgPick(14);
+   st.P.forEach((r,i)=>{x.fillStyle=TC[RG_MK[r.k]??0];x.fill(r.p);x.save();x.clip(r.p);rgFibres(x,r,L,st.pulse["r"+i]||0,.45,a=>`rgba(255,255,255,${(a*.7).toFixed(3)})`);x.restore();
+    x.lineWidth=1.1;x.strokeStyle=V("--figo");x.stroke(r.p)});return}
+  const g={M:[W/2,H/2],u:[1,0],v:[0,1],hl:W*.5,hw:H*(k==="tile"||k==="red"?.75:.55)},col=k==="pri"?V("--bg"):k==="red"?"#e5484d":V("--ink"),base=k==="pri"?.3:k==="red"?.55:.2;
+  rgFibres(x,g,rgPick(k==="tile"||k==="red"?12:9),st.pulse[k]||0,dpr,a=>rgba(col,a*base))};
+ const anim=(key,cv,dur)=>{if(RM)return;const t0=performance.now();st.pulse[key]=0;const loop=now=>{if(rgM!==st||!cv.isConnected)return;const q=(now-t0)/dur;
+   st.pulse[key]=q>=1?0:Math.sin(Math.PI*q);draw(cv);if(q<1)requestAnimationFrame(loop)};requestAnimationFrame(loop)};
+ els.forEach(cv=>{draw(cv);const host=cv.parentElement;
+  if(cv.dataset.mk==="fig")cv.onpointerdown=e=>{const[sc,ox,oy]=cv._t,dpr=Math.min(2,devicePixelRatio||1),r=cv.getBoundingClientRect(),x=cv.getContext("2d");
+   x.setTransform(sc,0,0,sc,ox,oy);const px=(e.clientX-r.left)*dpr,py=(e.clientY-r.top)*dpr,i=st.P.findIndex(q=>x.isPointInPath(q.p,px,py));if(i<0)return;
+   // a muscle is a pair (left and right): animate both sides
+   const k=st.P[i].k,fr=st.P[i].M[0]<FOX.back,same=st.P.map((q,j)=>q.k===k&&(q.M[0]<FOX.back)===fr?j:-1).filter(j=>j>=0);
+   same.forEach(j=>anim("r"+j,cv,1300));if(navigator.vibrate)navigator.vibrate(10)};
+  else host.onpointerdown=()=>anim(cv.dataset.mk,cv,700)})}
 let rgQ=0;function drawRingsSoon(){if(rgQ)return;rgQ=requestAnimationFrame(()=>{rgQ=0;drawRings()})}
 function vRings(s){const{days,list}=rgData(s.src,s.days),{rings,k,mult}=rgRings(list),w=list.length;
  const seg=`<div class="seg on-bg">${[["you","Your streak"],["sample","Sample"]].map(o=>`<button class="${s.src===o[0]?"s":""}" data-a="rgSrc" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
  const cap=!w?(s.src==="you"?"No streak right now. Finish a workout to plant the first ring.":""):
   `${days}-day streak · ${w} workout${w===1?"":"s"}`+(k>1?`. Past ${RG_CAP} rings, each ring holds ${k} workouts and is drawn up to ${mult.toFixed(1)}× thicker.`:".");
- return `${seg}<div class="seg on-bg" style="margin-top:8px">${[["drift","Breathe"],["still","Still"]].map(o=>`<button class="${(s.mo||"drift")===o[0]?"s":""}" data-a="rgMo" data-v="${o[0]}">${o[1]}</button>`).join("")}</div><div class="rgw"><canvas id="rgc" aria-label="Streak rings: ${rings.length} rings"></canvas></div>
+ return `${seg}<div class="rgw"><canvas id="rgc" aria-label="Streak rings: ${rings.length} rings"></canvas></div>
  ${s.src==="sample"?`<label class="fl" for="rgd" style="margin-top:0">Sample streak: <span id="rgdl">${s.days}</span> days</label><input class="rgs" type="range" id="rgd" min="1" max="400" value="${s.days}">`:""}
+ <button class="sec" data-a="rgAdd" style="background:var(--bg);margin-top:4px">${svg("plus",18)}Add a workout</button>
  <p class="cap" id="rgcap" style="margin:6px 0 2px">${cap}</p><p class="cap" id="rgm" style="margin:0"></p>
- <p class="cap" style="margin:10px 0 0">One ring per workout, newest on the outside. Thicker, darker rings are harder workouts (more sets at RIR 4 or less). Missing a scheduled day resets the rings. Breathe makes the rings swell and settle like a slow breath and stops when this sheet closes; with Reduce Motion on, they stay still. A preview only; it isn't on Today yet.</p><h3 style="margin:22px 0 10px;font-size:17px">Mock-ups</h3>
+ <p class="cap" style="margin:10px 0 0">One ring per workout, newest on the outside. Thicker, darker rings are harder workouts (more sets at RIR 4 or less). Missing a scheduled day resets the rings. Add a workout (a pretend one, not saved) to watch the tree take one breath as its new ring grows. With Reduce Motion on, nothing moves. A preview only; it isn't on Today yet.</p><h3 style="margin:22px 0 10px;font-size:17px">Mock-ups</h3>
  <div class="rgmk"><button class="pri rgb" type="button"><canvas data-mk="pri" aria-hidden="true"></canvas><span>Start workout</span></button>
  <button class="sec rgb" type="button" style="background:var(--bg);margin-top:10px"><canvas data-mk="sec" aria-hidden="true"></canvas><span>Start a different workout</span></button>
  <div class="rgrow"><button class="rgb rgt" type="button"><canvas data-mk="tile" aria-hidden="true"></canvas><span><b>28</b><small>day streak</small></span></button>
  <button class="rgb rgt" type="button"><canvas data-mk="red" aria-hidden="true"></canvas><span><b>Expert</b><small>Chest rank</small></span></button></div>
  <div class="rgfig"><canvas data-mk="fig" aria-label="Muscle regions in rank colours with breathing rings"></canvas></div>
- <p class="cap" style="margin:6px 0 0">Muscle regions in sample rank colours: ${TN.map((n,i)=>`<span style="color:${TC[i]};font-weight:600">${n}</span>`).join(", ")}. Mock-ups only; the buttons do nothing.</p></div>`}
+ <p class="cap" style="margin:6px 0 0">Tap a button or a muscle region to see it move. Muscle regions in sample rank colours: ${TN.map((n,i)=>`<span style="color:${TC[i]};font-weight:600">${n}</span>`).join(", ")}. Mock-ups only; the buttons do nothing.</p></div>`}
 
 /* ---------- chart ---------- */
 function chart(pts,fmt,u){return lchart([{pts}],fmt,u)}
@@ -2297,7 +2316,7 @@ const A={
  restOff(){S.live.rest=null;save();render()},
  rings(){sheet={kind:"rings",anim:true,src:"you",days:75};renderSheet()},
  rgSrc(d){sheet.src=d.v;renderSheet()},
- rgMo(d){sheet.mo=d.v;renderSheet()},
+ rgAdd(){sheet.extra=(sheet.extra||0)+1;renderSheet();rgBreath()},
  restMenu(){sheet={kind:"rest",anim:true};renderSheet()},
  restLen(d){S.restLen=+d.v;if(S.live){S.live.restFor=null;if(S.live.rest&&!S.restLen)S.live.rest=null}save();sheet=null;render()},
  restSkip(){S.live.rest=null;save();sheet=null;render()},
