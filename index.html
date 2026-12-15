@@ -110,6 +110,9 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .seg .s{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .seg.on-bg{background:var(--sf)}
 .rgw{position:relative;width:100%;aspect-ratio:1;margin:4px 0 8px}.rgw canvas{width:100%;height:100%;display:block}
+.rgb{position:relative;overflow:hidden;isolation:isolate}.rgb canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.rgb span{position:relative}
+.rgrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.rgt{background:var(--bg);border-radius:20px;padding:16px;text-align:left;min-height:96px;display:flex;align-items:flex-end}.rgt b{display:block;font-size:28px;line-height:1.1}.rgt small{font-size:13px;color:var(--mut);font-weight:600}
+.rgfig{margin-top:12px;background:var(--bg);border-radius:20px;padding:12px;aspect-ratio:420/450}.rgfig canvas{width:100%;height:100%;display:block}
 .rgs{width:100%;accent-color:var(--ink);margin:6px 0 2px;height:32px}
 .seg.on-bg .s{background:var(--bg)}
 .ctl{display:flex;gap:10px;margin-bottom:12px}
@@ -1047,12 +1050,7 @@ function drawRings(){const cv=document.getElementById("rgc");if(!cv||!sheet||she
 // Drift: the same rings drawn by the graphics chip, their wobble drifting slowly. Each pixel works out which ring it sits on
 // in one step (rings are evenly spaced), and reads that ring's width and strength from a small texture. 30 fps cap; it
 // stops when the sheet closes, the app is hidden or the canvas leaves the page. Returns false when WebGL isn't available.
-let rgG=null;
-function rgDrift(cv){const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRings(list),n=rings.length;
- if(!rgG||rgG.cv!==cv){if(rgG)rgG.stop=true;const gl=cv.getContext("webgl",{premultipliedAlpha:true,antialias:false,powerPreference:"low-power"});if(!gl)return false;
-  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
-  gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 R;uniform float T,N,R0,G,D;uniform sampler2D W;
+let rgG=null;const RG_FS=`precision highp float;uniform vec2 R;uniform float T,N,R0,G,D;uniform sampler2D W;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y)-.5;}
 void main(){vec2 p=gl_FragCoord.xy-.5*R;float r=length(p),a=atan(p.y,p.x);vec2 c=vec2(cos(a),sin(a));
@@ -1060,7 +1058,12 @@ void main(){vec2 p=gl_FragCoord.xy-.5*R;float r=length(p),a=atan(p.y,p.x);vec2 c
  float i=floor((u-R0)/G+.5)-1.;float al=0.;
  if(i>=0.&&i<N){vec4 w=texture2D(W,vec2((i+.5)/128.,.5));float lw=max(1.,w.r*G);float d=abs(u-(R0+G*(i+1.)))*f;al=w.g*(1.-smoothstep(lw*.5-.5,lw*.5+.5,d));}
  if(N>0.&&r<D)al=max(al,1.-smoothstep(D-1.,D,r));
- al*=.72+.28*br;gl_FragColor=vec4(vec3(.898,.282,.302)*al,al);}`));
+ al*=.72+.28*br;gl_FragColor=vec4(vec3(.898,.282,.302)*al,al);}`;
+function rgDrift(cv){const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRings(list),n=rings.length;
+ if(!rgG||rgG.cv!==cv){if(rgG)rgG.stop=true;const gl=cv.getContext("webgl",{premultipliedAlpha:true,antialias:false,powerPreference:"low-power"});if(!gl)return false;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,RG_FS));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);["TEXTURE_MIN_FILTER","TEXTURE_MAG_FILTER"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.NEAREST));
@@ -1075,6 +1078,46 @@ void main(){vec2 p=gl_FragCoord.xy-.5*R;float r=length(p),a=atan(p.y,p.x);vec2 c
  const m=document.getElementById("rgm");if(m)m.textContent=`Breathing on the graphics chip, 30 fps · ${n} ring${n===1?"":"s"}`;return true}
 function rgFrame(g,t){const{gl,U,cv}=g,o=g.geo;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform1f(U.N,o.n);gl.uniform1f(U.R0,o.r0);gl.uniform1f(U.G,o.gap);gl.uniform1f(U.D,o.D);gl.uniform1i(U.W,0);gl.drawArrays(gl.TRIANGLES,0,3)}
+// Mock-ups (Settings > Streak rings): buttons and the muscle regions with breathing rings behind them. One small WebGL
+// canvas, kept off the page, draws plain evenly spaced rings; each mock-up canvas copies it in its own colour, clipped
+// to its shape. One 30 fps loop for all of them; it stops when the sheet closes.
+const RG_MK={chest:4,shoulders:3,back:2,arms:1,core:0,thighs:2,lowerlegs:0,hips:3};
+let rgM=null;
+function rgSrcNew(){const cv=document.createElement("canvas");cv.width=cv.height=320;const gl=cv.getContext("webgl",{premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:false});if(!gl)return null;
+ const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,RG_FS));
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);["TEXTURE_MIN_FILTER","TEXTURE_MAG_FILTER"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.NEAREST));
+ ["TEXTURE_WRAP_S","TEXTURE_WRAP_T"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE));
+ const n=26,px=new Uint8Array(128*4);for(let i=0;i<n;i++){px[i*4]=i%5===4?150:80;px[i*4+1]=i%5===4?255:190}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
+ const U={};["R","T","N","R0","G","D","W"].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+ return{cv,gl,U,cv2:cv,geo:{n,r0:4,gap:(320*.47-4)/n,D:0}}}
+function rgTint(src,col,cache){if(cache[col])return cache[col];const c=document.createElement("canvas");c.width=src.width;c.height=src.height;const x=c.getContext("2d");
+ x.drawImage(src,0,0);x.globalCompositeOperation="source-in";x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return cache[col]=c}
+function rgFigPaths(){if(rgFigPaths.p)return rgFigPaths.p;const out=[],bodies=[];
+ // Regions are stored for the left half only; the right half is the same path mirrored about x = 100, as in fig().
+ [["front",FOX.front],["back",FOX.back]].forEach(([v,dx])=>{const mk=(d,mir)=>{const q=new Path2D();q.addPath(new Path2D(d),mir?new DOMMatrix([-1,0,0,1,dx+200,0]):new DOMMatrix([1,0,0,1,dx,0]));return q};
+  bodies.push(mk(FIG2[v].s,0),mk(FIG2[v].s,1));
+  Object.entries(FIG2[v].r).forEach(([k,d])=>{const nums=d.match(/-?\d+(\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+   for(let i=0;i+1<nums.length;i+=2){x0=Math.min(x0,nums[i]);x1=Math.max(x1,nums[i]);y0=Math.min(y0,nums[i+1]);y1=Math.max(y1,nums[i+1])}
+   const cx=(x0+x1)/2,sz=Math.max(x1-x0,y1-y0);out.push({k,p:mk(d,0),x:dx+cx,y:(y0+y1)/2,s:sz},{k,p:mk(d,1),x:dx+200-cx,y:(y0+y1)/2,s:sz})})});
+ out.bodies=bodies;return rgFigPaths.p=out}
+function rgMock(){if(rgM)rgM.stop=true;const els=[...document.querySelectorAll("#sh canvas[data-mk]")];if(!els.length)return;
+ const src=rgSrcNew(),cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),bg=cs.getPropertyValue("--bg").trim(),figo=cs.getPropertyValue("--figo").trim(),line=cs.getPropertyValue("--line").trim();
+ const still=sheet.mo==="still"||matchMedia("(prefers-reduced-motion:reduce)").matches,g={stop:false,last:0,t0:performance.now()};rgM=g;
+ const draw=t=>{if(src)rgFrame(src,t);const cache={},R=src?src.cv:null;
+  els.forEach(cv=>{const k=cv.dataset.mk,dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);
+   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
+   if(k==="fig"){const FW=FOX.back+200,sc=Math.min(W/FW,H/440),ox=(W-FW*sc)/2,P=rgFigPaths();x.setTransform(sc,0,0,sc,ox,(H-440*sc)/2);
+    x.fillStyle=line;P.bodies.forEach(b=>x.fill(b));
+    P.forEach(r=>{const c=TC[RG_MK[r.k]??0];x.fillStyle=c;x.fill(r.p);
+     x.save();x.clip(r.p);if(R){const z=r.s*1.5;x.globalAlpha=.55;x.drawImage(rgTint(R,"#ffffff",cache),r.x-z/2,r.y-z/2,z,z)}x.restore();
+     x.lineWidth=1.1;x.strokeStyle=figo;x.stroke(r.p)});return}
+   if(!R)return;const col=k==="pri"?bg:k==="red"?"#e5484d":ink,z=Math.max(W,H)*(k==="tile"?1.3:1.6),cx=k==="pri"?W*.86:k==="tile"?W*.82:W/2,cy=k==="tile"?H*.7:H/2;
+   x.globalAlpha=k==="pri"?.2:k==="red"?.35:.14;x.drawImage(rgTint(R,col,cache),cx-z/2,cy-z/2,z,z)})};
+ draw(still?4:0);if(still||!src)return;
+ const loop=now=>{if(g.stop||!els[0].isConnected||!sheet||sheet.kind!=="rings"){g.stop=true;return}requestAnimationFrame(loop);if(document.hidden||now-g.last<33)return;g.last=now;draw((now-g.t0)/1000)};requestAnimationFrame(loop)}
 let rgQ=0;function drawRingsSoon(){if(rgQ)return;rgQ=requestAnimationFrame(()=>{rgQ=0;drawRings()})}
 function vRings(s){const{days,list}=rgData(s.src,s.days),{rings,k,mult}=rgRings(list),w=list.length;
  const seg=`<div class="seg on-bg">${[["you","Your streak"],["sample","Sample"]].map(o=>`<button class="${s.src===o[0]?"s":""}" data-a="rgSrc" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
@@ -1083,7 +1126,13 @@ function vRings(s){const{days,list}=rgData(s.src,s.days),{rings,k,mult}=rgRings(
  return `${seg}<div class="seg on-bg" style="margin-top:8px">${[["drift","Breathe"],["still","Still"]].map(o=>`<button class="${(s.mo||"drift")===o[0]?"s":""}" data-a="rgMo" data-v="${o[0]}">${o[1]}</button>`).join("")}</div><div class="rgw"><canvas id="rgc" aria-label="Streak rings: ${rings.length} rings"></canvas></div>
  ${s.src==="sample"?`<label class="fl" for="rgd" style="margin-top:0">Sample streak: <span id="rgdl">${s.days}</span> days</label><input class="rgs" type="range" id="rgd" min="1" max="400" value="${s.days}">`:""}
  <p class="cap" id="rgcap" style="margin:6px 0 2px">${cap}</p><p class="cap" id="rgm" style="margin:0"></p>
- <p class="cap" style="margin:10px 0 0">One ring per workout, newest on the outside. Thicker, darker rings are harder workouts (more sets at RIR 4 or less). Missing a scheduled day resets the rings. Breathe makes the rings swell and settle like a slow breath and stops when this sheet closes; with Reduce Motion on, they stay still. A preview only; it isn't on Today yet.</p>`}
+ <p class="cap" style="margin:10px 0 0">One ring per workout, newest on the outside. Thicker, darker rings are harder workouts (more sets at RIR 4 or less). Missing a scheduled day resets the rings. Breathe makes the rings swell and settle like a slow breath and stops when this sheet closes; with Reduce Motion on, they stay still. A preview only; it isn't on Today yet.</p><h3 style="margin:22px 0 10px;font-size:17px">Mock-ups</h3>
+ <div class="rgmk"><button class="pri rgb" type="button"><canvas data-mk="pri" aria-hidden="true"></canvas><span>Start workout</span></button>
+ <button class="sec rgb" type="button" style="background:var(--bg);margin-top:10px"><canvas data-mk="sec" aria-hidden="true"></canvas><span>Start a different workout</span></button>
+ <div class="rgrow"><button class="rgb rgt" type="button"><canvas data-mk="tile" aria-hidden="true"></canvas><span><b>28</b><small>day streak</small></span></button>
+ <button class="rgb rgt" type="button"><canvas data-mk="red" aria-hidden="true"></canvas><span><b>Expert</b><small>Chest rank</small></span></button></div>
+ <div class="rgfig"><canvas data-mk="fig" aria-label="Muscle regions in rank colours with breathing rings"></canvas></div>
+ <p class="cap" style="margin:6px 0 0">Muscle regions in sample rank colours: ${TN.map((n,i)=>`<span style="color:${TC[i]};font-weight:600">${n}</span>`).join(", ")}. Mock-ups only; the buttons do nothing.</p></div>`}
 
 /* ---------- chart ---------- */
 function chart(pts,fmt,u){return lchart([{pts}],fmt,u)}
@@ -2062,7 +2111,7 @@ function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".she
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
  document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>{if(sl[c.dataset.slot]!=null){c.scrollLeft=sl[c.dataset.slot];return}const x=c.querySelector(".chip.s");if(!x)return;
-  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;lockScroll(!!(sheet||pick));if(sheet&&sheet.kind==="rings")drawRings()}
+  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;lockScroll(!!(sheet||pick));if(sheet&&sheet.kind==="rings"){drawRings();rgMock()}}
 function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick))}
 // While a sheet is open the page behind can't move. overflow:hidden alone doesn't stop iPhone Safari, so the body is pinned in place.
 function lockScroll(on){const b=document.body,st=b.style;
