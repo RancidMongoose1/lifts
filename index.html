@@ -703,6 +703,67 @@ html:not(.uil) :is(.scl button,.met2 .mt,.cro .lbl,.crt span){font-size:13px}
 /* Corners: 20 boxes and cards, 12 inputs and small buttons */
 html:not(.uil) :is(.wc,.pop,.sech.cl){border-radius:20px}
 html:not(.uil) :is(.in,.tgin,.rq button,.rmb,.mini,.tgr .ib,.stp .ib,.wuc .tgin){border-radius:12px}
+/* Pixel pass (v71), Current only. One type scale: 32 page title, 28 sub-page title and big numbers, 20 sheet title, 17 card title,
+   15 section inside a card, 16 body, 14 controls and tables, 13 secondary text and field labels, 11 column heads.
+   16px inside every box, 12px between boxes, 20px page edge, one slider style, calendar cells 50px everywhere. */
+:root{--trk:color-mix(in srgb,var(--mut) 30%,transparent)}
+html:not(.uil) .bk+.hd h1{font-size:28px}
+html:not(.uil) h1[style*="font-size:24px"]{font-size:28px!important}
+html:not(.uil) :is(.streak .sub b,.wk h3,.wc b,.hsh b,.lc h3,.bxh){font-size:17px}
+html:not(.uil) .tgah b{font-size:15px}
+html:not(.uil) :is(.box p,.cap,.ldr,.sysl,.cmg .cmh,.cmg .cml,.sum3 .lbl,.noch){font-size:13px}
+html:not(.uil) h1.greet{line-height:35.2px}
+html:not(.uil) :is(.ldg span,.rl,.metb .rl,.wuc label,.dsl){font-size:13px;font-weight:600}
+html:not(.uil) .shd{font-size:11px!important}
+html:not(.uil) :is(.tb,.hsr,.mbr,.lnk,.see,.chip,.wrap .chip,.drow .chip,.exf2 .chip,.tgadd .chip){font-size:14px}
+html:not(.uil) .seg.sm button{font-size:13px}
+html:not(.uil) .seg:has(>[data-a="tgld"]){grid-auto-columns:auto}
+html:not(.uil) .seg>[data-a="tgld"]{font-size:14px;padding-left:8px;padding-right:8px;white-space:nowrap}
+html:not(.uil) input.txt{font-size:16px;height:50px}
+html:not(.uil) :is(.acard,.wc,.rc,.lc,.sech.cl){padding:16px}
+html:not(.uil) .hs{padding-left:16px;padding-right:16px}
+html:not(.uil) .hint{padding:0 0 12px}
+html:not(.uil) p.lbl[style*="padding:0 4px"]{padding-left:0!important;padding-right:0!important}
+html:not(.uil) .sh+.box{margin-top:12px!important}
+html:not(.uil) .fset>span{width:76px!important}
+html:not(.uil) .box:has(>.seg+p.cap){display:flex;flex-direction:column}
+html:not(.uil) .box>.seg+p.cap{order:-1;margin:0 0 12px!important}
+html:not(.uil) .note:empty{display:none}
+html:not(.uil) .btns:has(>[data-a="wipe"]){flex-direction:column}
+html:not(.uil) .mc .mw{line-height:13px}
+html:not(.uil) .mc .mk{margin:3px 0}
+html:not(.uil) .mc .mk.ms{margin:5.5px 0}
+html:not(.uil) .cbh .lbl{display:none}
+html:not(.uil) .shd.mx .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}
+html:not(.uil) .exf .sec{height:50px;font-size:16px;padding:14px 8px}
+html:not(.uil) .metb .rq button{background:var(--sf);height:44px;border-radius:12px}
+html:not(.uil) [data-a="cdelGo"]{background:#ce2c31!important}
+html:not(.uil) .cro:empty{display:none}
+html:not(.uil) .rpill{position:relative}
+html:not(.uil) .rpill::after{content:"";position:absolute;inset:-8px -2px}
+html:not(.uil) .sheet>.tgp{background:var(--sf);border-radius:20px;padding:16px;margin:12px 0}
+html:not(.uil) .sheet>.tgp .tgx{border-top:0;padding-top:0}
+html:not(.uil) .sheet>.tgp .seg.on-bg{background:var(--bg)}
+html:not(.uil) .sheet>.tgp .seg.on-bg .s{background:var(--sf)}
+html:not(.uil) .sheet>.tgp .tgin{background:var(--bg)}
+html:not(.uil) input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:4px 0 0;padding:0;background:transparent}
+html:not(.uil) input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0 0/var(--p,0%) 100% no-repeat,var(--trk)}
+html:not(.uil) input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--trk)}
+html:not(.uil) input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ink)}
+html:not(.uil) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:var(--sf);border:2px solid var(--ink);box-sizing:border-box;margin-top:-12px}
+html:not(.uil) input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--sf);border:2px solid var(--ink);box-sizing:border-box}
+html:not(.uil) .dst::before{background:var(--trk)}
+html:not(.uil) .dsf{top:20px;height:4px;border-radius:2px}
+html:not(.uil) .box>b:first-child:has(+.tb){font-size:17px;display:block}
+html:not(.uil) .mh b{font-size:17px}
+html:not(.uil) :is(.figl,.calrir>span){font-size:13px}
+html:not(.uil) small[style*="font-weight:600"]{font-size:13px}
+html:not(.uil) .fset span{font-size:15px}
+html.uil .cur-only{display:none!important}
+html:not(.uil) .sheet>.tgp .tgxh{display:none}
+html:not(.uil) .sheet>.fl+.tgp{margin-top:0}
+html:not(.uil) .box[style*="padding:12px 14px"]{padding:16px!important}
+html:not(.uil) :is(p,small,.cap,.hint,.sub,.note,.sysl){text-wrap:pretty}
 </style>
 </head>
 <body>
@@ -1517,7 +1578,7 @@ function weekAll(fn,ago){const [a,b]=wkR(ago);let n=0;S.sessions.forEach(ss=>{if
 const GO=()=>svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"');
 function liftTable(ps,have){
  return `<div class="sbx"><table class="tb lt"><thead><tr><th>Movement</th><th>Strength<br>change</th><th>Sets<br>this week</th><th></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null;
-  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekAll(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table></div><p class="cap lcap">Strength change: your best in the last 4 weeks against your best in the 2 months before (a dash if not done in the last 4 weeks). Sets this week run Monday to Sunday.</p>`}
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td>${on?weekAll(fn,0):"–"}</td><td class="go">${on?svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"'):""}</td></tr>`}).join("")}</tbody></table></div><p class="cap lcap">${nbu("Strength change: your best in the last 4 weeks against your best in the 2 months before (a dash if not done in the last 4 weeks).")} Sets this week run Monday to Sunday.</p>`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
@@ -1691,7 +1752,7 @@ function vLive(){const L=S.live;
    // A set's metrics open in the advanced view: show only that set.
    const fj=it.adv&&it.rj>=0&&it.sets[it.rj]&&!it.sets[it.rj].done?it.rj:-1;
    if(fj<0&&it.adv)h+=fmwHtml(it,i,ex);// Barebones until Advanced exercise metrics is opened.
-   if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr" style="text-align:center;background:none;padding:0 8px"><span>${rp?(isAs(ex)?"Assist "+U():"+ "+U()):U()}</span><span>Reps</span></span><span></span></div>`;
+   if(it.sets.length)h+=`<div class="sg2 shd${SA&&SD?"":" mx"}" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr" style="text-align:center;background:none;padding:0 8px"><span>${rp?(isAs(ex)?"Assist "+U():"+ "+U()):U()}</span><span>Reps</span></span><span></span></div>`;
    const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);// -1 = none selected
    it.sets.forEach((s,j)=>{if(fj>=0&&j!==fj)return;const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
     const pw=(g=>g&&g.w||null)(sugg(it.ex,it.tg)),ls=phLast(it,j);
@@ -1717,7 +1778,9 @@ function repWants(it){const t=it.tg||{},a=S.rep==="all",r=t.rec||{};return {rir:
 // Last time's matching set (kg, reps) for the grey numbers in the boxes; the last set if there were fewer.
 function phLast(it,j){const p=lastSets(it.ex);if(!p||!p.length)return null;const x=p[Math.min(j,p.length-1)];return x&&x.r?{w:x.w,r:x.r}:null}
 // The quiet line under an exercise's name: its rep target (and weight), else last time.
-function hdSub(it,ex){const t=it.tg;if(t){const g=sugg(it.ex,t);return ` · ${t.r0===t.r1?t.r0:t.r0+"–"+t.r1} reps${g&&g.w?" at "+fmtW(g.w):""}`}const a=lastAvg(ex.id);return a?` · last time ${a.r} reps${ex.t==="r"?"":" at "+roundW(a.w).toLocaleString()+" "+U()}`:""}
+// Current look: a number never splits from its unit at a line end ("65 kg", "4 weeks").
+function nbu(t){return S.uiv==="legacy"?t:String(t).replace(/(\d) (?=[a-z%])/g,"$1\u00a0")}
+function hdSub(it,ex){const t=it.tg;if(t){const g=sugg(it.ex,t);return nbu(` · ${t.r0===t.r1?t.r0:t.r0+"–"+t.r1} reps${g&&g.w?" at "+fmtW(g.w):""}`)}const a=lastAvg(ex.id);return a?nbu(` · last time ${a.r} reps${ex.t==="r"?"":" at "+roundW(a.w).toLocaleString()+" "+U()}`):""}
 // Today's target in words, for the drop-down.
 function aimLong(it){const t=it.tg,g=sugg(it.ex,t),a=[(t.r0===t.r1?t.r0:t.r0+"–"+t.r1)+" reps"];if(g&&g.w)a.push(fmtW(g.w));if(g&&g.left!=null&&g.left>=0)a.push(g.left+" left"+(g.pf!=null?" ("+g.pf+"% to failure)":""));if(t.rg)a.push(rgShort(t.rg));if(t.tm)a.push(tmTxt(t.tm));return a.join(", ")}
 // Advanced exercise metrics: a drop-down under the sets (closed to start; tap it, or press and hold the exercise).
@@ -1902,7 +1965,7 @@ function vSheet(){const s=sheet;let b="";
  if(s.kind==="exm"){const it=S.live&&S.live.items[s.i];if(it){const ex=exById(it.ex),o=S.exo[it.ex];b=head(esc(ex.name))+`<p class="lbl" style="margin:0 0 4px">${lastLine(ex)}</p>${sysSub(ex)?`<p class="lbl" style="margin:0 0 4px">${esc(sysSub(ex))}</p>`:""}${o&&o.note?`<p class="lbl" style="margin:0 0 4px">Machine: ${esc(o.note)}</p>`:""}
   <div class="box" style="margin-top:12px">${it.tg?"":""}${ex.t==="r"?"":`<button class="li" data-a="exmGo" data-v="calib"><span class="t"><b>Exercise setup</b></span>${svg("right",18)}</button>`}</div>`}}
  if(s.kind==="cdel"){const it=S.live&&S.live.items[+s.d.i];if(it){const set=s.d.hold==="delSet",n=exById(it.ex).name;b=head(set?`Delete set ${+s.d.j+1}?`:`Remove ${esc(n)}?`)+`<p class="cap" style="margin:0 0 12px">${set?`${esc(n)}, set ${+s.d.j+1}.`:`All its sets in this workout go with it.`} You can undo for a few seconds afterwards.</p><div class="btns"><button class="sec" data-a="close">Cancel</button><button class="pri" style="background:#e5484d;color:#fff" data-a="cdelGo">${set?"Delete set":"Remove exercise"}</button></div>`}}
- if(s.kind==="ltg"){const it=S.live&&S.live.items[s.i];if(it&&it.tg)b=head("Exercise setup")+`<p class="cap" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(exById(it.ex).name)}</b>, ${it.tg.r0===it.tg.r1?it.tg.r0:it.tg.r0+" to "+it.tg.r1} reps from your plan. Effort changes here are for this workout only.</p>`+(it.dm>0?`<p class="cap" style="margin:0 0 8px">Today’s sets put your max at about <b style="color:var(--ink)">${fmtW(it.dm)}</b>, so the weight is worked out from that.</p>`:`<p class="cap" style="margin:0 0 8px">Add a warm-up set and say how many reps you had left: the weight is then worked out from how you feel today.</p>`)+tgPanel(it.ex,s.i,it.tg,"fmw")+(exById(it.ex).t==="r"?"":wuCheck(it,s.i))+fmwSteps(it.ex)+`<button class="pri" data-a="ltgDone" style="margin-top:12px">Done</button>`}
+ if(s.kind==="ltg"){const it=S.live&&S.live.items[s.i];if(it&&it.tg)b=head("Exercise setup")+`<p class="cap" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(exById(it.ex).name)}</b>, ${it.tg.r0===it.tg.r1?it.tg.r0:it.tg.r0+" to "+it.tg.r1} reps from your plan. Effort changes here are for this workout only.</p>`+(it.dm>0?`<p class="cap" style="margin:0 0 8px">Today’s sets put your max at about <b style="color:var(--ink)">${fmtW(it.dm)}</b>, so the weight is worked out from that.</p>`:`<p class="cap" style="margin:0 0 8px">Add a warm-up set and say how many reps you had left: the weight is then worked out from how you feel today.</p>`)+`<span class="fl cur-only">How hard</span>`+tgPanel(it.ex,s.i,it.tg,"fmw")+(exById(it.ex).t==="r"?"":wuCheck(it,s.i))+fmwSteps(it.ex)+`<button class="pri" data-a="ltgDone" style="margin-top:12px">Done</button>`}
  if(s.kind==="rings"){b=head("Streak rings")+vRings(s)}
  if(s.kind==="rest"){const L=S.live,run=L&&restLeft()>0,opts=[0,30,45,60,90,120,150,180,240,300];
   b=head("Rest timer")+`<p class="lbl" style="margin:0">Starts when you tick a set and lets you know when it's time for the next one.</p><div class="rlen">${opts.map(o=>`<button class="${S.restLen===o?"s":""}" data-a="restLen" data-v="${o}">${o?clock(o*1000):"Off"}</button>`).join("")}</div>`+
@@ -1931,8 +1994,12 @@ function pickList(){const q=pick.q.trim().toLowerCase(),have=pick.target==="wk"?
 /* ---------- render ---------- */
 // Scripted scrolls jump instead of gliding when the phone asks for reduced motion.
 function smooth(){return matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
+// Range sliders show the chosen part of the track filled (Current interface draws it from --p).
+function rangeFill(r){const lo=+r.min||0,hi=r.max===""?100:+r.max,p=hi>lo?(r.value-lo)/(hi-lo)*100:0;r.style.setProperty("--p",p+"%")}
+document.addEventListener("input",e=>{if(e.target.type==="range")rangeFill(e.target)},true);
 // Accessibility pass after each draw: selected state on toggle buttons, named modal sheets, keyboard reach for tappable non-buttons.
 function a11y(root){if(!root)return;
+ root.querySelectorAll('input[type="range"]').forEach(rangeFill);
  root.querySelectorAll(".seg button,.chip,.rlen button,.days button,.msel button,.rq button").forEach(b=>{if(b.dataset.a)b.setAttribute("aria-pressed",b.classList.contains("s"))});
  root.querySelectorAll('.sheet[role="dialog"]').forEach((d,i)=>{d.setAttribute("aria-modal","true");d.tabIndex=-1;const h=d.querySelector(".sh h3");if(h&&!d.hasAttribute("aria-labelledby")){h.id=h.id||root.id+"-h"+i;d.setAttribute("aria-labelledby",h.id)}});
  root.querySelectorAll("[data-a]:not(button):not(a):not(input):not(label):not(.ov)").forEach(e=>{if(e.tagName!=="TR"&&!e.hasAttribute("role"))e.setAttribute("role","button");if(!e.hasAttribute("tabindex"))e.setAttribute("tabindex","0")})}
