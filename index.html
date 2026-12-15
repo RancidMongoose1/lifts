@@ -1033,7 +1033,7 @@ function rgData(src,days){if(src==="sample"){const R=rgRng(rgHash("sample"+days)
 // Group into at most RG_CAP rings. k workouts share a ring; the ring is drawn up to mult times thicker.
 function rgRings(list){const k=Math.max(1,Math.ceil(list.length/RG_CAP)),mult=1+.5*Math.log2(k),out=[];
  for(let i=0;i<list.length;i+=k){const g=list.slice(i,i+k);out.push({k:g[0].k,v:g.reduce((a,b)=>a+b.v,0)/g.length})}return{rings:out,k,mult}}
-function drawRings(){const cv=document.getElementById("rgc");if(!cv||!sheet||sheet.kind!=="rings")return;const t0=performance.now();
+function drawRings(){const cv=document.getElementById("rgc");if(!cv||!sheet||sheet.kind!=="rings")return;if(sheet.mo!=="still"&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&rgDrift(cv))return;const t0=performance.now();
  const W=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=W*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.lineCap="round";c.lineJoin="round";
  const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRings(list),n=rings.length,cx=W/2,max=W*.44,r0=W*.03,N=rgNoise(rgHash("lifts-rings"));
  c.clearRect(0,0,W,W);
@@ -1044,15 +1044,46 @@ function drawRings(){const cv=document.getElementById("rgc");if(!cv||!sheet||she
   c.strokeStyle=`rgba(229,72,77,${(.3+.7*g.v).toFixed(2)})`;c.lineWidth=lw;c.stroke()});
   c.beginPath();c.arc(cx,cx,Math.min(r0*.6,gap*.6+1),0,6.2832);c.fillStyle="#e5484d";c.fill()}
  const m=document.getElementById("rgm");if(m)m.textContent=`Drawn in ${Math.max(1,Math.round(performance.now()-t0))} ms · ${n} ring${n===1?"":"s"}`}
+// Drift: the same rings drawn by the graphics chip, their wobble drifting slowly. Each pixel works out which ring it sits on
+// in one step (rings are evenly spaced), and reads that ring's width and strength from a small texture. 30 fps cap; it
+// stops when the sheet closes, the app is hidden or the canvas leaves the page. Returns false when WebGL isn't available.
+let rgG=null;
+function rgDrift(cv){const{list}=rgData(sheet.src,sheet.days),{rings,mult}=rgRings(list),n=rings.length;
+ if(!rgG||rgG.cv!==cv){if(rgG)rgG.stop=true;const gl=cv.getContext("webgl",{premultipliedAlpha:true,antialias:false,powerPreference:"low-power"});if(!gl)return false;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 R;uniform float T,N,R0,G,D;uniform sampler2D W;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y)-.5;}
+void main(){vec2 p=gl_FragCoord.xy-.5*R;float r=length(p),a=atan(p.y,p.x);vec2 c=vec2(cos(a),sin(a));
+ float f=1.+.14*nz(c*1.3+vec2(T*.05,T*.031))+.03*nz(c*3.5-vec2(T*.04,0.));float u=r/f;
+ float i=floor((u-R0)/G+.5)-1.;float al=0.;
+ if(i>=0.&&i<N){vec4 w=texture2D(W,vec2((i+.5)/128.,.5));float lw=max(1.,w.r*G);float d=abs(u-(R0+G*(i+1.)))*f;al=w.g*(1.-smoothstep(lw*.5-.5,lw*.5+.5,d));}
+ if(N>0.&&r<D)al=max(al,1.-smoothstep(D-1.,D,r));
+ gl_FragColor=vec4(vec3(.898,.282,.302)*al,al);}`));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);["TEXTURE_MIN_FILTER","TEXTURE_MAG_FILTER"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.NEAREST));
+  ["TEXTURE_WRAP_S","TEXTURE_WRAP_T"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE));
+  const U={};["R","T","N","R0","G","D","W"].forEach(k=>U[k]=gl.getUniformLocation(pr,k));rgG={cv,gl,U,t0:performance.now(),last:0};
+  const g=rgG,loop=now=>{if(g.stop||!cv.isConnected||!sheet||sheet.kind!=="rings"){g.stop=true;return}requestAnimationFrame(loop);
+   if(document.hidden||now-g.last<33)return;g.last=now;rgFrame(g,(now-g.t0)/1000)};requestAnimationFrame(loop)}
+ const g=rgG,gl=g.gl,dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr);if(cv.width!==W){cv.width=W;cv.height=W}
+ const max=W*.44,r0=W*.03,size=max*Math.max(.3,Math.sqrt(Math.min(n,RG_CAP)/RG_CAP)),gap=n?(size-r0)/n:1,px=new Uint8Array(128*4);
+ rings.forEach((r,i)=>{const lw=Math.max(.5*dpr,Math.min(gap*.72,(.35+2.6*r.v*r.v)*mult*dpr));px[i*4]=Math.round(lw/gap*255);px[i*4+1]=Math.round((.3+.7*r.v)*255)});
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px);g.geo={n,r0,gap,D:n?Math.min(r0*.6,gap*.6+dpr):0};rgFrame(g,(performance.now()-g.t0)/1000);
+ const m=document.getElementById("rgm");if(m)m.textContent=`Drifting on the graphics chip, 30 fps · ${n} ring${n===1?"":"s"}`;return true}
+function rgFrame(g,t){const{gl,U,cv}=g,o=g.geo;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform1f(U.N,o.n);gl.uniform1f(U.R0,o.r0);gl.uniform1f(U.G,o.gap);gl.uniform1f(U.D,o.D);gl.uniform1i(U.W,0);gl.drawArrays(gl.TRIANGLES,0,3)}
 let rgQ=0;function drawRingsSoon(){if(rgQ)return;rgQ=requestAnimationFrame(()=>{rgQ=0;drawRings()})}
 function vRings(s){const{days,list}=rgData(s.src,s.days),{rings,k,mult}=rgRings(list),w=list.length;
  const seg=`<div class="seg on-bg">${[["you","Your streak"],["sample","Sample"]].map(o=>`<button class="${s.src===o[0]?"s":""}" data-a="rgSrc" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
  const cap=!w?(s.src==="you"?"No streak right now. Finish a workout to plant the first ring.":""):
   `${days}-day streak · ${w} workout${w===1?"":"s"}`+(k>1?`. Past ${RG_CAP} rings, each ring holds ${k} workouts and is drawn up to ${mult.toFixed(1)}× thicker.`:".");
- return `${seg}<div class="rgw"><canvas id="rgc" aria-label="Streak rings: ${rings.length} rings"></canvas></div>
+ return `${seg}<div class="seg on-bg" style="margin-top:8px">${[["drift","Drift"],["still","Still"]].map(o=>`<button class="${(s.mo||"drift")===o[0]?"s":""}" data-a="rgMo" data-v="${o[0]}">${o[1]}</button>`).join("")}</div><div class="rgw"><canvas id="rgc" aria-label="Streak rings: ${rings.length} rings"></canvas></div>
  ${s.src==="sample"?`<label class="fl" for="rgd" style="margin-top:0">Sample streak: <span id="rgdl">${s.days}</span> days</label><input class="rgs" type="range" id="rgd" min="1" max="400" value="${s.days}">`:""}
  <p class="cap" id="rgcap" style="margin:6px 0 2px">${cap}</p><p class="cap" id="rgm" style="margin:0"></p>
- <p class="cap" style="margin:10px 0 0">One ring per workout, newest on the outside. Thicker, darker rings are harder workouts (more sets at RIR 4 or less). Missing a scheduled day resets the rings. A preview only; it isn't on Today yet.</p>`}
+ <p class="cap" style="margin:10px 0 0">One ring per workout, newest on the outside. Thicker, darker rings are harder workouts (more sets at RIR 4 or less). Missing a scheduled day resets the rings. Drift moves the rings slowly and stops when this sheet closes; with Reduce Motion on, they stay still. A preview only; it isn't on Today yet.</p>`}
 
 /* ---------- chart ---------- */
 function chart(pts,fmt,u){return lchart([{pts}],fmt,u)}
@@ -2217,6 +2248,7 @@ const A={
  restOff(){S.live.rest=null;save();render()},
  rings(){sheet={kind:"rings",anim:true,src:"you",days:75};renderSheet()},
  rgSrc(d){sheet.src=d.v;renderSheet()},
+ rgMo(d){sheet.mo=d.v;renderSheet()},
  restMenu(){sheet={kind:"rest",anim:true};renderSheet()},
  restLen(d){S.restLen=+d.v;if(S.live){S.live.restFor=null;if(S.live.rest&&!S.restLen)S.live.rest=null}save();sheet=null;render()},
  restSkip(){S.live.rest=null;save();sheet=null;render()},
