@@ -257,7 +257,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .met2{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;gap:8px;align-items:center;min-height:40px;margin-top:-2px;cursor:default}
 .met2 .advk{width:40px;justify-self:center}.met2 .mt{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mut);line-height:1.35;padding:0 4px;font-variant-numeric:tabular-nums}.met2 .mt b{color:var(--ink)}
 .met2.dn{min-height:0;padding-bottom:6px}
-.mcar{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.mcar button{flex:none;min-width:44px;height:36px;border-radius:18px;background:var(--sf);font-weight:700;font-size:14px;color:var(--ink)}.mcar button.s{background:var(--ink);color:var(--bg)}
+.mcar{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.mcar button{flex:none;min-width:44px;min-height:44px;padding:4px 12px;border-radius:12px;background:var(--sf);font-weight:700;font-size:14px;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.mcar button small{font-size:11px;font-weight:600;color:var(--mut)}.mcar button.s small{color:inherit;opacity:.75}.mcar button.s{background:var(--ink);color:var(--bg)}
 
 .met .metl{justify-content:space-between}.met.dn{padding-top:0}.mets{display:flex;gap:8px;margin:0;padding:2px 4px 4px;font-size:13px;color:var(--mut)}.mets b{color:var(--ink);font-size:12px;flex:none}.metp{display:block;font-size:13px;margin:0 0 8px}
 .exc.lk .in{pointer-events:none;background:transparent}.exc.lk .sgw{cursor:pointer}.exc.lk .metl svg,.exc.lk .sxm,.exc.lk .sxp,.exc.lk .sact,.exc.lk .exf,.exc.lk .wuadd{display:none}
@@ -530,7 +530,11 @@ html{touch-action:manipulation}
 .aim span{margin-left:auto;flex:none;font-weight:600;color:var(--ink);font-size:13px}
 .sm3{flex-wrap:nowrap}.sm3 button{font-size:13px;padding:8px 4px;white-space:nowrap}
 .ldo{padding:10px 0 0}.ldb{display:flex;align-items:baseline;gap:6px}.ldb b{font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ldb span{color:var(--mut);font-weight:600;font-size:14px}
-.ldr{margin:4px 0 0;font-size:14px;line-height:1.4}.ldr b{font-weight:700}
+.ldr{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}.ldr b{color:var(--ink)}
+.ldg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.ldg>div{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.ldg span{font-size:12px;color:var(--mut);font-weight:600}.ldg b{font-size:16px;font-variant-numeric:tabular-nums}
+.tgah{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;margin-top:6px;padding:6px 0;border-top:1px solid var(--line);text-align:left;background:none;color:var(--ink)}.tgah span{display:flex;flex-direction:column}.tgah small{font-size:13px;color:var(--mut);font-weight:500}.tgah svg{color:var(--mut);transition:transform .2s}.tgah[aria-expanded="true"] svg{transform:rotate(180deg)}
+.wuc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.wuc label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}.wuc .tgin{width:100%;height:44px;border-radius:10px;background:var(--bg);font-size:17px;font-weight:600;text-align:center;border:0}.box>.rl{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.wuq{display:flex;gap:5px;margin:4px 0 10px}.wuq button{flex:1;height:38px;border-radius:9px;background:var(--bg);font-weight:600;font-size:14px;color:var(--ink)}.wuq button.s{background:var(--ink);color:var(--bg)}.ldr b{font-weight:700}
 input.stp{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:4px 0 0;padding:0;touch-action:pan-y}
 input.stp::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
 input.stp::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
@@ -1595,7 +1599,7 @@ function vLive(){const L=S.live;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
    // A set's metrics open in the advanced view: show only that set.
    const fj=it.adv&&it.rj>=0&&it.sets[it.rj]&&!it.sets[it.rj].done?it.rj:-1;
-   if(fj<0&&(it.adv||(it.wu&&it.wu.length)))h+=fmwHtml(it,i,ex);// Barebones until Advanced exercise metrics is opened.
+   if(fj<0&&it.adv)h+=fmwHtml(it,i,ex);// Barebones until Advanced exercise metrics is opened.
    if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr" style="text-align:center;background:none;padding:0 8px"><span>${rp?(isAs(ex)?"Assist "+U():"+ "+U()):U()}</span><span>Reps</span></span><span></span></div>`;
    const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);// -1 = none selected
    it.sets.forEach((s,j)=>{if(fj>=0&&j!==fj)return;const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
@@ -1636,12 +1640,12 @@ const metSum=o=>[(o.rir!=null&&o.rir!==""?(o.rir===5?"5+":o.rir):"–")+" RIR",(
 function metHtml(it,i,j,ex){const s=it.sets[j];if(!it.adv)return "";metInit(it,s);const t=it.tg||{},g=sugg(it.ex,it.tg),sub=s.d||[];
  const parts=[s].concat(sub);
  // A ticked set is fixed: its values show as text, no arrow. Untick it to change them.
- if(s.done)return `<div class="met2 dn"><span></span><span class="mt">${parts.map((o,n)=>`<span>${parts.length>1?`<b>${n+1}</b> `:""}${metSum(o)}</span>`).join("")}</span><span></span></div>`;
+ if(s.done)return `<div class="met2 dn"><span></span><span class="mt">${parts.map((o,n)=>`<span>${parts.length>1?`<b>${n?"Sub "+n:"Main"}</b> `:""}${metSum(o)}</span>`).join("")}</span><span></span></div>`;
  const op=it.rj===j,pn=op?Math.min(it.rp||0,parts.length-1):0,o=parts[pn],k=pn?pn-1:null,kk=k==null?"":k,ks=k==null?"":"-"+k;
  let h=`<div class="met2"><span></span><span class="mt">${op?"":`<span>${metSum(s)}${sub.length?` · +${sub.length}`:""}</span>`}</span><button class="advk${op?" on":""}" data-a="metOpen" data-i="${i}" data-j="${j}" data-k="" aria-expanded="${op}" aria-label="Advanced metrics for set ${j+1}">${svg("down",18)}</button></div>`;
  if(!op)return h;
  h+=`<div class="metb">`;
- if(parts.length>1)h+=`<div class="mcar" role="tablist" aria-label="Sub-sets">${parts.map((x,n)=>`<button role="tab" aria-selected="${n===pn}" class="${n===pn?"s":""}" data-a="metPart" data-i="${i}" data-j="${j}" data-v="${n}">${n+1}</button>`).join("")}</div>`;
+ if(parts.length>1)h+=`<div class="mcar" role="tablist" aria-label="Sub-sets">${parts.map((x,n)=>`<button role="tab" aria-selected="${n===pn}" class="${n===pn?"s":""}" data-a="metPart" data-i="${i}" data-j="${j}" data-v="${n}"><small>${n?"Sub-set "+n:"Main set"}</small><span>${x.w!==""&&x.w!=null?esc(x.w):"–"} ${U()} · ${x.r!==""&&x.r!=null?esc(x.r):"–"} reps</span></button>`).join("")}</div>`;
  h+=`<span class="rl">Reps left</span><div class="rq" role="group" aria-label="Reps left">${[0,1,2,3,4,5].map(v=>`<button class="${o.rir===v?"s":""}${g&&g.left!=null&&Math.min(5,Math.max(0,g.left))===v?" tg":""}" data-a="metRir" data-i="${i}" data-j="${j}" data-k="${kk}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div>
     <span class="rl" id="dsv-rg-${i}-${j}${ks}" data-short="1">${dsShort("rg",o)}</span>${dsHtml("rg",i,o.rg,["Stretched end","Contracted end"],j,t.rg,k)}
     <span class="rl" id="dsv-tm-${i}-${j}${ks}" data-short="1">${dsShort("tm",o)}</span>${dsHtml("tm",i,o.tm,["Eccentric","Concentric"],j,t.tm,k)}</div>`;
@@ -1650,26 +1654,33 @@ function metHtml(it,i,j,ex){const s=it.sets[j];if(!it.adv)return "";metInit(it,s
 // a warm-up with its reps left, else a working set (its reps left, or the plan's if not given). The working sets then aim from it.
 function planLeft(it){const g=it.tg&&it.tg.ld?sugg(it.ex,it.tg):null;return g&&g.left!=null&&g.left>=0?g.left:null}
 function dayMax(it){const ex=exById(it.ex);if(ex.t==="r")return null;const L0=planLeft(it);let m=null;
- (it.wu||[]).forEach(x=>{if(x.done&&x.rir!==""&&x.rir!=null&&num(x.w)>0&&num(x.r)>0)m=e1rm(toKg(num(x.w)),Math.round(num(x.r))+(+x.rir))});
+ (it.wu||[]).forEach(x=>{if(x.rir!==""&&x.rir!=null&&num(x.w)>0&&num(x.r)>0)m=e1rm(toKg(num(x.w)),Math.round(num(x.r))+(+x.rir))});
  it.sets.forEach(s=>{if(!s.done||!(num(s.w)>0)||!(num(s.r)>0))return;const l=s.rir!==""&&s.rir!=null?+s.rir:L0;if(l!=null)m=e1rm(toKg(num(s.w)),Math.round(num(s.r))+l)});
  return m}
 // After a working set: was it on plan? Reps outside the range, or reps left more than 1 off the plan, count as off.
 function chkOf(it){const t=it.tg;if(!t||!t.ld)return null;let j=-1;it.sets.forEach((s,n)=>{if(s.done)j=n});const g=sugg(it.ex,t);
- if(j<0){const w=(it.wu||[]).some(x=>x.done&&x.rir!==""&&x.rir!=null);return w&&g&&g.w?{k:"ok",t:`Warm-up done · load <b>${fmtW(g.w)}</b>`}:null}
+ if(j<0){const w=(it.wu||[]).some(x=>x.rir!==""&&x.rir!=null&&num(x.w)>0);return w&&g&&g.w?{k:"ok",t:`Warm-up · load <b>${fmtW(g.w)}</b>`}:null}
  const s=it.sets[j],r=Math.round(num(s.r)),l=s.rir!==""&&s.rir!=null?+s.rir:null,L0=g&&g.left!=null?g.left:null,more=it.sets.some(x=>!x.done);
  const heavy=r<t.r0||(l!=null&&L0!=null&&l<L0-1),light=r>t.r1||(l!=null&&L0!=null&&l>L0+1),nx=g&&g.w?fmtW(g.w):"";
  if(heavy)return {k:"hi",t:`Set ${j+1} too heavy${more&&nx?` · try <b>${nx}</b>`:""}`};
  if(light)return {k:"lo",t:`Set ${j+1} too light${more&&nx?` · try <b>${nx}</b>`:""}`};
  return {k:"ok",t:`Set ${j+1} on plan${more&&nx?` · keep <b>${nx}</b>`:""}`}}
+// Warm-up check: a light set or two before the working sets. Not recorded; it only tunes today's weight.
+function wuCheck(it,i){if(!it.wu||!it.wu.length)it.wu=[{w:"",r:"",rir:""}];const g=it.tg&&it.tg.ld?sugg(it.ex,it.tg):null,pw=g&&g.w?Math.round(g.w*.6/wStep(it.ex))*wStep(it.ex):null;
+ let h=`<span class="fl">Warm-up check</span><div class="box"><p class="cap" style="margin:0 0 8px">Do a light set, then fill it in. It isn’t recorded: it tunes today’s weight to how you feel.</p>`;
+ it.wu.forEach((x,n)=>{h+=`<div class="wuc"><label><span>${U()}</span><input class="tgin win" inputmode="decimal" data-i="${i}" data-n="${n}" data-f="w" value="${esc(x.w)}"${pw?` placeholder="${toDisp(pw)}"`:""} aria-label="Warm-up weight"></label><label><span>Reps</span><input class="tgin win" inputmode="numeric" data-i="${i}" data-n="${n}" data-f="r" value="${esc(x.r)}" placeholder="8" aria-label="Warm-up reps"></label></div>
+  <span class="rl">Reps left</span><div class="rq wuq" role="group" aria-label="Reps left">${[0,1,2,3,4,5].map(v=>`<button class="${x.rir===v?"s":""}" data-a="wuRir" data-i="${i}" data-n="${n}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div>`});
+ h+=`<div id="wures">${wuRes(it)}</div>`;
+ if(it.wu.length<3)h+=`<button class="see" data-a="wuMore" data-i="${i}">Add a heavier warm-up</button>`;
+ return h+`</div>`}
+function wuRes(it){const g=it.tg&&it.tg.ld?sugg(it.ex,it.tg):null;if(!(it.dm>0))return `<p class="cap" style="margin:8px 0 0">Fill in weight, reps and reps left to see today’s weight.</p>`;
+ return `<div class="ldg" style="margin-top:10px"><div><span>Today’s max</span><b>about ${fmtW(it.dm)}</b></div>${g&&g.w?`<div><span>Load today</span><b>${fmtW(g.w)}</b></div>`:""}</div>`}
 function fmwSteps(id){const o=S.exo[id]||{};return `<span class="fl">This machine</span><div class="box"><span class="fl" style="margin-top:0">Weight steps (${U()})</span><div class="chips" style="margin:0 0 4px;padding:0">${(S.units==="lb"?[2.5,5,10,15]:[1,2,2.5,5,10]).map(v=>{const kg=toKg(v),cur=Math.abs(wStep(id)-kg)<.01;return `<button class="chip ${cur?"s":""}" style="background:${cur?"var(--ink)":"var(--bg)"}" data-a="fstep" data-v="${kg}">${v}</button>`}).join("")}</div>
  <label class="fl" for="fmnote">Settings</label><input class="txt" id="fmnote" value="${esc(o.note||"")}" placeholder="e.g. Seat 4, back pad 2, handles middle" maxlength="60" style="background:var(--bg)"></div>`}
 function fmwHtml(it,i,ex){if(ex.t==="r")return "";const t=it.tg,g=t&&t.ld?sugg(it.ex,t):null;
  const sub=!t||!t.ld?"Set how hard to work, and get a weight":g&&g.none?"Do a warm-up set to find today’s weight":`${t.ld.v}% ${t.ld.m==="rm"?"rep max":"reps to failure"} · ${t.r0===t.r1?t.r0:t.r0+"–"+t.r1} reps · <b>${fmtW(g.w)}</b>`;
  let h=`<div class="fmw">`;
  const wu=it.wu||[],pw=g&&g.w?Math.round(g.w*.6/wStep(it.ex))*wStep(it.ex):null;
- wu.forEach((x,n)=>{h+=`<div class="wur${x.done?" ok":""}"><div class="sg2 ${x.done?"ok":""}"><span class="n">W</span><div class="pr mx"><input class="in win" inputmode="decimal" data-i="${i}" data-n="${n}" data-f="w" value="${esc(x.w)}"${pw?` placeholder="${toDisp(pw)}"`:""} aria-label="Warm-up ${n+1} weight"><input class="in win" inputmode="numeric" data-i="${i}" data-n="${n}" data-f="r" value="${esc(x.r)}" placeholder="${t?Math.max(3,t.r0):8}" aria-label="Warm-up ${n+1} reps"><button class="sxm" data-a="wuDel" data-i="${i}" data-n="${n}" aria-label="Remove warm-up ${n+1}">${svg("minus",16)}</button></div><button class="cb" data-a="wuTick" data-i="${i}" data-n="${n}" aria-label="Complete warm-up ${n+1}">${svg("check",18)}</button></div>`;
-  if(x.done)h+=`<div class="wul"><span>Reps left</span><div class="rq" role="group" aria-label="Reps left in warm-up ${n+1}">${[0,1,2,3,4,5].map(v=>`<button class="${x.rir===v?"s":""}" data-a="wuRir" data-i="${i}" data-n="${n}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div></div>`;
-  h+=`</div>`});
  const c=chkOf(it);if(c)h+=`<p class="chk ${c.k}">${c.t}</p>`;
  return h+`</div>`}
 // A completed exercise is locked: its numbers and advanced metrics can't change. Tapping a set (or a metrics line) unlocks it.
@@ -1800,7 +1811,7 @@ function vSheet(){const s=sheet;let b="";
  if(s.kind==="exm"){const it=S.live&&S.live.items[s.i];if(it){const ex=exById(it.ex),o=S.exo[it.ex];b=head(esc(ex.name))+`<p class="lbl" style="margin:0 0 4px">${lastLine(ex)}</p>${sysSub(ex)?`<p class="lbl" style="margin:0 0 4px">${esc(sysSub(ex))}</p>`:""}${o&&o.note?`<p class="lbl" style="margin:0 0 4px">Machine: ${esc(o.note)}</p>`:""}
   <div class="box" style="margin-top:12px">${it.tg?"":""}${ex.t==="r"?"":`<button class="li" data-a="exmGo" data-v="calib"><span class="t"><b>Exercise setup</b></span>${svg("right",18)}</button>`}</div>`}}
  if(s.kind==="cdel"){const it=S.live&&S.live.items[+s.d.i];if(it){const set=s.d.hold==="delSet",n=exById(it.ex).name;b=head(set?`Delete set ${+s.d.j+1}?`:`Remove ${esc(n)}?`)+`<p class="cap" style="margin:0 0 12px">${set?`${esc(n)}, set ${+s.d.j+1}.`:`All its sets in this workout go with it.`} You can undo for a few seconds afterwards.</p><div class="btns"><button class="sec" data-a="close">Cancel</button><button class="pri" style="background:#e5484d;color:#fff" data-a="cdelGo">${set?"Delete set":"Remove exercise"}</button></div>`}}
- if(s.kind==="ltg"){const it=S.live&&S.live.items[s.i];if(it&&it.tg)b=head("Exercise setup")+`<p class="cap" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(exById(it.ex).name)}</b>, ${it.tg.r0===it.tg.r1?it.tg.r0:it.tg.r0+" to "+it.tg.r1} reps from your plan. Effort changes here are for this workout only.</p>`+(it.dm>0?`<p class="cap" style="margin:0 0 8px">Today’s sets put your max at about <b style="color:var(--ink)">${fmtW(it.dm)}</b>, so the weight is worked out from that.</p>`:`<p class="cap" style="margin:0 0 8px">Add a warm-up set and say how many reps you had left: the weight is then worked out from how you feel today.</p>`)+tgPanel(it.ex,s.i,it.tg,"fmw")+(exById(it.ex).t==="r"?"":`<button class="sec" data-a="wuAdd" data-i="${s.i}" style="margin-top:12px">${svg("plus",18)}Add warm-up set</button>`)+fmwSteps(it.ex)+`<button class="pri" data-a="ltgDone" style="margin-top:12px">Done</button>`}
+ if(s.kind==="ltg"){const it=S.live&&S.live.items[s.i];if(it&&it.tg)b=head("Exercise setup")+`<p class="cap" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(exById(it.ex).name)}</b>, ${it.tg.r0===it.tg.r1?it.tg.r0:it.tg.r0+" to "+it.tg.r1} reps from your plan. Effort changes here are for this workout only.</p>`+(it.dm>0?`<p class="cap" style="margin:0 0 8px">Today’s sets put your max at about <b style="color:var(--ink)">${fmtW(it.dm)}</b>, so the weight is worked out from that.</p>`:`<p class="cap" style="margin:0 0 8px">Add a warm-up set and say how many reps you had left: the weight is then worked out from how you feel today.</p>`)+tgPanel(it.ex,s.i,it.tg,"fmw")+(exById(it.ex).t==="r"?"":wuCheck(it,s.i))+fmwSteps(it.ex)+`<button class="pri" data-a="ltgDone" style="margin-top:12px">Done</button>`}
  if(s.kind==="rest"){const L=S.live,run=L&&restLeft()>0,opts=[0,30,45,60,90,120,150,180,240,300];
   b=head("Rest timer")+`<p class="lbl" style="margin:0">Starts when you tick a set and lets you know when it's time for the next one.</p><div class="rlen">${opts.map(o=>`<button class="${S.restLen===o?"s":""}" data-a="restLen" data-v="${o}">${o?clock(o*1000):"Off"}</button>`).join("")}</div>`+
   (run?`<button class="sec" style="margin-top:16px" data-a="restSkip">Skip this rest</button>`:"")}
@@ -1934,6 +1945,7 @@ const A={
  wtg(d){const x=sheet.d,i=+d.v,id=x.ex[i];if(!x.tg[id]){const p=lastSets(id);x.tg[id]={s:p?p.length:3,r0:8,r1:12}}x.topen=x.topen===i?-1:i;x.ropen=-1;renderSheet()},
  tgs(d){const t=tgAt(+d.i),f=d.f,v=+d.v;if(f==="s"){t.s=Math.max(1,Math.min(10,t.s+v));rirFit(t)}
   else{t[f]=Math.max(1,Math.min(50,t[f]+v));if(f==="r0"&&t.r0>t.r1)t.r1=t.r0;if(f==="r1"&&t.r1<t.r0)t.r0=t.r1}tgSaved();renderSheet()},
+ tgadv(d){const x=sheet.d;x.aopen=x.aopen===+d.i?-1:+d.i;renderSheet()},
  tgxadd(d){const t=tgAt(+d.i);if(d.k==="rg")t.rg=[0,0];if(d.k==="tm")t.tm=[3,1];t.rec={...(t.rec||{}),[d.k]:true};tgSaved();renderSheet()},
  tgrec(d){const t=tgAt(+d.i);t.rec={...(t.rec||{}),[d.k]:d.v==="1"};tgSaved();renderSheet()},
  exMenu(d){sheet={kind:"exm",i:+d.i,anim:true};renderSheet()},
@@ -1947,7 +1959,8 @@ const A={
  wuTick(d){const it=S.live.items[+d.i],x=it.wu[+d.n];if(!x.done){const el=[...document.querySelectorAll(`.win[data-i="${d.i}"][data-n="${d.n}"]`)];el.forEach(e=>{if(e.value===""&&e.placeholder)x[e.dataset.f]=e.placeholder});
    if(!(num(x.w)>0)||!(num(x.r)>0)){const f=el.find(e=>!(num(x[e.dataset.f])>0));f&&f.focus();return}try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
   x.done=!x.done;it.dm=dayMax(it)||0;save();render()},
- wuRir(d){const it=S.live.items[+d.i],x=it.wu[+d.n];x.rir=x.rir===+d.v?"":+d.v;it.dm=dayMax(it)||0;save();render()},
+ wuRir(d){const it=S.live.items[+d.i],x=it.wu[+d.n];x.rir=x.rir===+d.v?"":+d.v;it.dm=dayMax(it)||0;save();if(sheet)renderSheet();else render()},
+ wuMore(d){const it=S.live.items[+d.i];it.wu.push({w:"",r:"",rir:""});save();renderSheet()},
  metOpen(d){const it=S.live.items[+d.i],j=+d.j;if(it.rj===j){it.rj=-1}else{it.rj=j;it.rp=0}it.rk=null;save();render()},
  metPart(d){S.live.items[+d.i].rp=+d.v;save();render()},
  metRir(d){const it=S.live.items[+d.i],s=it.sets[+d.j],o=d.k===""?s:s.d[+d.k];o.rir=o.rir===+d.v?"":+d.v;it.dm=dayMax(it)||0;save();render()},
@@ -2131,12 +2144,13 @@ function sampleData(){
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||t.disabled||!A[t.dataset.a])return;if(t.classList.contains("ov")&&e.target!==t)return;A[t.dataset.a](t.dataset)});
 // Typed sets and reps: keep within limits and the range in order, then update the panel in place (no redraw, so a tap on Save still lands).
-function ldHtml(id,i,t){const ex=exById(id),g=sugg(id,t),rr=t.r0===t.r1?t.r0+" reps":t.r0+" to "+t.r1+" reps";
- if(!g)return "";const lf=g.left==null?"":g.left<0?`At ${t.r0} reps that’s past failure: you could do about ${Math.max(1,Math.round(g.tf))}.`:`About ${g.left} left at ${t.r0} reps${g.pf!=null&&t.ld.m==="rm"?` (${g.pf}% to failure)`:""}.`;
- let h=`<div class="ldb"><b>${t.ld.v}%</b><span>${t.ld.m==="rm"?"of your rep max":"of reps to failure"}</span></div>`;
- if(ex.t==="r")h+=`<p class="ldr">${lf}</p>`;
- else if(g.none)h+=`<p class="ldr">No max for this exercise yet. Log a set, or type your max below, and the weight is worked out for you.</p>${t.ld.m==="rtf"?`<p class="ldr">${lf}</p>`:""}`;
- else h+=`<p class="ldr">Suggests <b>${fmtW(g.w)}</b> for ${rr}${t.ld.m==="rtf"?`, ${g.pr}% of your max`:""}. ${lf}${g.rough?" Rough: estimates get loose past 12 reps.":""}</p>`;
+function ldHtml(id,i,t){const ex=exById(id),g=sugg(id,t),rr=t.r0===t.r1?String(t.r0):t.r0+"–"+t.r1;
+ if(!g)return "";const rm=t.ld.m==="rm";
+ let h=`<div class="ldb"><b>${t.ld.v}%</b><span>${rm?"of your rep max":"of reps to failure"}</span></div>`;
+ const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`,left=g.left==null?null:g.left<0?"past failure":"about "+g.left;
+ if(g.none&&ex.t!=="r")return h+`<p class="ldr">No max for this exercise yet. Log a set, type your max below, or do a warm-up check, and the weight is worked out for you.</p>`;
+ h+=`<div class="ldg">${ex.t==="r"?"":row("Weight",fmtW(g.w))}${row("Reps",rr)}${left!=null?row(`Reps left at ${t.r0}`,left):""}${rm?(g.pf!=null?row("Effort",g.pf+"% of reps to failure"):""):ex.t==="r"?"":row("Share of max",g.pr+"%")}</div>`;
+ h+=`<p class="ldr">${ex.t==="r"?"":`Load <b>${fmtW(g.w)}</b>. `}Stop between ${t.r0===t.r1?t.r0+" reps":t.r0+" and "+t.r1+" reps"}${left!=null&&g.left>=0?`; at ${t.r0} you should have ${left} left in the tank`:""}.${g.rough?" Rough: estimates get loose past 12 reps.":""}</p>`;
  return h}
 function dsHtml(k,i,v,labs,j,aim,sk){const K=DSK[k],L=dsPos(k,v[0]),R=100-dsPos(k,v[1]);
  const th=(h,x,pos)=>`<button class="dsh" data-h="${h}" role="slider" aria-label="${labs[h]}" aria-valuemin="${K.min}" aria-valuemax="${K.max}" aria-valuenow="${x}" aria-valuetext="${k==="tm"?x+" seconds":x+"% short"}" style="left:${pos}%">${k==="tm"?`<b>${x}</b>`:""}</button>`;
@@ -2149,15 +2163,20 @@ const dsTxt=(k,t)=>k==="rg"?rgTxt(t.rg):!("r0" in t)?`${tmTxt(t.tm)}: ${t.tm[0]+
 function tgPanel(id,i,t,live){const ex=exById(id);
  const fm=live==="fmw";let h=`<div class="tgp">${fm?"":((live?[]:[["s","Sets"]]).concat([["r0",t.r0===t.r1?"Reps":"Reps from"],["r1","Reps to"]]).map(f=>`<div class="tgr"><span>${f[1]}</span><div class="bt"><button class="ib" data-a="tgs" data-i="${i}" data-f="${f[0]}" data-v="-1" aria-label="${f[1]} down">${svg("minus",16)}</button><input class="tgin" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-tgi="${i}" data-f="${f[0]}" value="${t[f[0]]}" aria-label="${f[1]}"><button class="ib" data-a="tgs" data-i="${i}" data-f="${f[0]}" data-v="1" aria-label="${f[1]} up">${svg("plus",16)}</button></div></div>`).join(""))}`;
  const md=t.ld?t.ld.m:"",opts=[["","Off"],["rtf","% reps to failure"]].concat(ex.t==="r"?[]:[["rm","% rep max"]]);
- h+=`<div class="tgx"><div class="tgxh"><b>${fm?"How hard":"Weight and effort"}</b></div><div class="seg on-bg sm3">${opts.map(o=>`<button class="${md===o[0]?"s":""}" data-a="tgld" data-i="${i}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
+ h+=`<div class="tgx"><div class="tgxh"><b>How hard</b></div><div class="seg on-bg sm3">${opts.map(o=>`<button class="${md===o[0]?"s":""}" data-a="tgld" data-i="${i}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
  if(t.ld){h+=`<div class="ldo" id="ldo-${i}">${ldHtml(id,i,t)}</div><input type="range" class="stp" min="50" max="100" step="5" value="${t.ld.v}" data-tgld="${i}" aria-label="${ldName(t.ld.m)}"><div class="stk" aria-hidden="true">${[50,60,70,80,90,100].map(v=>`<span>${v}</span>`).join("")}</div>`;
   if(ex.t!=="r"){const o=S.exo[id]||{},own=o.max>0?o.max:null,est=estMax(id);
    h+=`<div class="tgr"><span>Your max</span><div class="bt"><input class="tgin" style="width:72px" inputmode="decimal" enterkeyhint="done" data-tgmx="${i}" value="${own?toDisp(own):""}" placeholder="${est?toDisp(est):"–"}" aria-label="Your 1-rep max in ${U()}"><small style="color:var(--mut);font-weight:600">${U()}</small></div></div><p class="cap" style="margin:2px 0 4px">${own?"Your own max, used for every workout with this exercise. Clear it to go back to the estimate.":est?`Estimated from your best set in the last 90 days. Type your own to use it instead.`:"No estimate yet. Log a set or type your own."}</p>`}}
  h+=`</div>`;if(fm)return h+`</div>`;
+ const ao=sheet&&sheet.d&&sheet.d.aopen===i,asum=[t.rg?(100-t.rg[0]-t.rg[1])+"% ROM":"",t.tm?`ecc ${t.tm[0]} s · con ${t.tm[1]} s`:""].filter(Boolean).join(" · ")||"Off";
+ h+=`<button class="tgah" data-a="tgadv" data-i="${i}" aria-expanded="${ao}"><span><b>Advanced exercise metrics</b><small>${asum}</small></span>${svg("down",18)}</button>`;
+ if(ao){
  if(t.rg)h+=`<div class="tgx"><div class="tgxh"><b>Range of motion</b><button class="mini" data-a="tgxrm" data-i="${i}" data-k="rg" aria-label="Remove range of motion">${svg("close",14)}</button></div>${dsHtml("rg",i,t.rg,["Stretched end","Contracted end"])}<p class="dsv" id="dsv-rg-${i}">${dsTxt("rg",t)}</p><p class="cap" style="margin:2px 0 4px">Target. Slide an end in to stop short of it. E.g. lat pulldown: the bar to your chest is the full contracted end.</p></div>`;
- if(t.tm)h+=`<div class="tgx"><div class="tgxh"><b>Lowering and lifting</b><button class="mini" data-a="tgxrm" data-i="${i}" data-k="tm" aria-label="Remove lowering and lifting time">${svg("close",14)}</button></div>${dsHtml("tm",i,t.tm,["Lowering (eccentric)","Lifting (concentric)"])}<p class="dsv" id="dsv-tm-${i}">${dsTxt("tm",t)}</p><p class="cap" style="margin:2px 0 4px">Target seconds for each rep.</p></div>`;
- const add=[["rg","Range of motion"],["tm","Lowering and lifting time"]].filter(o=>!t[o[0]]);
+ if(t.tm)h+=`<div class="tgx"><div class="tgxh"><b>Eccentric and concentric</b><button class="mini" data-a="tgxrm" data-i="${i}" data-k="tm" aria-label="Remove eccentric and concentric time">${svg("close",14)}</button></div>${dsHtml("tm",i,t.tm,["Eccentric","Concentric"])}<p class="dsv" id="dsv-tm-${i}">${dsTxt("tm",t)}</p><p class="cap" style="margin:2px 0 4px">Target seconds for each rep.</p></div>`;
+ const add=[["rg","Range of motion"],["tm","Eccentric and concentric"]].filter(o=>!t[o[0]]);
  if(add.length)h+=`<div class="tgadd">${add.map(o=>`<button class="chip" data-a="tgxadd" data-i="${i}" data-k="${o[0]}">${svg("plus",14)}${o[1]}</button>`).join("")}</div>`;
+ }
+ h+=`<button class="pri" data-a="wtg" data-v="${i}" style="margin-top:12px">Done</button>`;
  return h+`<button class="see" data-a="tgclr" data-i="${i}">Clear target</button></div>`}
 // Dual sliders: each handle slides in from its own end (left handle in the left half, right in the right half).
 let dsd=null;
@@ -2193,7 +2212,7 @@ document.addEventListener("input",e=>{const el=e.target;
  else if(el.dataset&&el.dataset.cal&&sheet&&sheet.kind==="calib"){sheet.d.tests[+el.dataset.n][el.dataset.cal]=el.value;const c=document.getElementById("calres");if(c)c.innerHTML=calResHtml(sheet.d);const u=document.querySelector('[data-a="caluse"]');if(u)u.disabled=!calRes(sheet.d)}
  else if(el.id==="fmnote"&&sheet&&sheet.kind==="ltg"){const id=S.live.items[sheet.i].ex;S.exo[id]={...(S.exo[id]||{}),note:el.value.trim()};saveSoon()}
  else if(el.id==="calnote"&&sheet&&sheet.kind==="calib"){const id=sheet.d.id;S.exo[id]={...(S.exo[id]||{}),note:el.value.trim()};saveSoon()}
- else if(el.classList.contains("win")&&S.live){const x=S.live.items[el.dataset.i].wu[el.dataset.n];x[el.dataset.f]=el.value;saveSoon()}
+ else if(el.classList.contains("win")&&S.live){const it=S.live.items[el.dataset.i],x=it.wu[el.dataset.n];x[el.dataset.f]=el.value;it.dm=dayMax(it)||0;const r=document.getElementById("wures");if(r)r.innerHTML=wuRes(it);saveSoon()}
  else if(el.classList.contains("rin")&&S.live){S.live.items[el.dataset.i].sets[el.dataset.j][el.dataset.f]=el.value;saveSoon()}
  else if(el.classList.contains("in")&&S.live){let s=S.live.items[el.dataset.i].sets[el.dataset.j];if(el.dataset.k!=null)s=s.d[el.dataset.k];s[el.dataset.f]=el.value;saveSoon()}});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.dataset.tgx==null||!sheet||sheet.kind!=="wk")return;const t=sheet.d.tg[sheet.d.ex[+el.dataset.i]],v=num(el.value);if(!t)return;
