@@ -1580,7 +1580,7 @@ function vLive(){const L=S.live;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
   h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}${i===fx?" fx":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets${hdSub(it,ex)}</small></span>${it.open?`<button class="exm" data-a="exMenu" data-i="${i}" aria-label="More for ${esc(ex.name)}">${svg("more",20)}</button>`:""}${end}</div></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
-   h+=fmwHtml(it,i,ex);
+   if(it.adv)h+=fmwHtml(it,i,ex);// Barebones until Advanced exercise metrics is opened.
    if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr" style="text-align:center;background:none;padding:0 8px"><span>${rp?(isAs(ex)?"Assist "+U():"+ "+U()):U()}</span><span>Reps</span></span><span></span></div>`;
    const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);// -1 = none selected
    it.sets.forEach((s,j)=>{const sub=s.d||[],br=sub.length>0,nw=it._new&&it._new.j===j;
@@ -1613,7 +1613,7 @@ function aimLong(it){const t=it.tg,g=sugg(it.ex,t),a=[(t.r0===t.r1?t.r0:t.r0+"â€
 // Advanced exercise metrics: a drop-down under the sets (closed to start; tap it, or press and hold the exercise).
 // Today's target, then for each ticked set what the workout switches on: reps left, range of motion, lowering and lifting.
 function advHtml(it,i,ex){const on=!!it.adv;
- return `<button class="advh" data-a="advT" data-i="${i}" aria-expanded="${on}"><span>Advanced exercise metrics</span>${svg("down",18)}</button>`+(on?`<p class="cap advn">Range of motion, lowering and lifting, and reps left are recorded on each ticked set and sub-set. They start as your plan, so only change a set that was different.</p>`:"")}
+ return `<button class="advh" data-a="advT" data-i="${i}" aria-expanded="${on}"><span>Advanced exercise metrics</span>${svg("down",18)}</button>`+(on?`<p class="cap advn">Tap a setâ€™s line to change its range of motion, lowering and lifting, or reps left. They start as your plan.</p>`:"")}
 // Advanced metrics on a ticked set: one line per part (the set, then each sub-set). Tap a line to open its controls under it.
 const RG0=[0,0],TM0=[2,1];
 function metInit(it,o){const t=it.tg||{};if(!o.rg)o.rg=[...(t.rg||RG0)];if(!o.tm)o.tm=[...(t.tm||TM0)];(o.d||[]).forEach(x=>{if(!x.rg)x.rg=[...o.rg];if(!x.tm)x.tm=[...o.tm]})}
