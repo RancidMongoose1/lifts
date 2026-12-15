@@ -244,6 +244,11 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .exc.dn .exhd .t{opacity:.7}
 .exb{padding:0 16px 14px}
 .exb.anim{animation:fold .22s ease}
+.fxb{display:flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 6px -6px;padding:0 6px;font-weight:600;font-size:15px;color:var(--ink);background:none}
+.exc.fx{margin:0 -14px 12px;border-radius:16px}.exc.fx .sww{border-radius:16px}
+.exc.fx .exhd{padding:12px 12px 8px}.exc.fx .exb{padding:0 8px 10px}
+.exc.fx .advh{margin-top:6px;padding:6px 4px}.exc.fx .advs{padding:0 10px;margin-top:6px}.exc.fx .advr{padding:10px 12px}
+.exc.fx .advrow{padding:2px 0 10px}.exc.fx .advrow .ds{padding:0 12px}
 @keyframes fold{from{opacity:0;transform:translateY(-6px)}}
 .sww{position:relative;overflow:hidden;border-radius:12px}
 .swc{position:relative;z-index:1;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
@@ -1546,13 +1551,16 @@ function vSettings(){
 
 function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${restLeft()>0?`<button class="rest on" data-a="restMenu" aria-label="Rest timer">Rest <span class="tm3">${clock(restLeft()+999)}</span></button>`:`<button class="rest" data-a="restMenu" aria-label="Rest timer settings">Rest timer ${S.restLen?clock(S.restLen*1000):"off"}</button>`}</span><button class="fin" data-a="finish">Finish</button></div>`;
- h+=`<h1 style="font-size:24px;margin:6px 0 12px;overflow-wrap:anywhere">${esc(L.name)}</h1>`;
+ // Advanced exercise metrics open = that exercise alone, edge to edge; the rest of the workout waits behind "All exercises".
+ const fx=L.items.findIndex(x=>x.open&&x.adv);
+ if(fx>=0)h+=`<button class="fxb" data-a="advT" data-i="${fx}">${svg("back",18)}All exercises</button>`;
+ else h+=`<h1 style="font-size:24px;margin:6px 0 12px;overflow-wrap:anywhere">${esc(L.name)}</h1>`;
  const SA=S.ctl.add==="swipe",SD=S.ctl.del==="swipe",hk="sw_"+S.ctl.add+S.ctl.del;
  const tip=[SA?"Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe an exercise name right to add a set.":"Tap a set to show its + button for adding a sub-set.",SD?"Swipe left, then tap Delete, to delete a set, sub-set or exercise.":""].filter(Boolean).join(" ");
- if(!S.tips[hk]&&L.items.length)h+=`<div class="hint"><span>${tip}</span><button data-a="tipok" data-v="${hk}">Got it</button></div>`;
- L.items.forEach((it,i)=>{const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
+ if(fx<0&&!S.tips[hk]&&L.items.length)h+=`<div class="hint"><span>${tip}</span><button data-a="tipok" data-v="${hk}">Got it</button></div>`;
+ L.items.forEach((it,i)=>{if(fx>=0&&i!==fx)return;const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
   const end=all?`<span class="cb sm">${svg("check",16)}</span>`:`<span class="chev">${svg("down",20)}</span>`;
-  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets${hdSub(it,ex)}</small></span>${it.open?`<button class="exm" data-a="exMenu" data-i="${i}" aria-label="More for ${esc(ex.name)}">${svg("more",20)}</button>`:""}${end}</div></div>`;
+  h+=`<div class="exc ${it.open?"open":""} ${all?"dn":""}${i===fx?" fx":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets${hdSub(it,ex)}</small></span>${it.open?`<button class="exm" data-a="exMenu" data-i="${i}" aria-label="More for ${esc(ex.name)}">${svg("more",20)}</button>`:""}${end}</div></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
    if(it.sets.length)h+=`<div class="sg2" style="font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px"><span class="n">Set</span><span class="pr" style="text-align:center;background:none;padding:0 8px"><span>${rp?(isAs(ex)?"Assist "+U():"+ "+U()):U()}</span><span>Reps</span></span><span></span></div>`;
    const selJ=it.sel!=null&&it.sel<it.sets.length?it.sel:curSet(it);// -1 = none selected
@@ -1572,7 +1580,7 @@ function vLive(){const L=S.live;
    // Find my weight lives in the exercise menu (⋯).
    h+=`</div>`}
   h+=`</div>`;delete it._new});
- h+=`<button class="sec" data-a="pick" data-v="live">${svg("plus",18)}Add exercise</button><div style="height:12px"></div><button class="sec danger" data-a="discard">${S._disc?"Tap again to discard":"Discard workout"}</button>`;
+ if(fx<0)h+=`<button class="sec" data-a="pick" data-v="live">${svg("plus",18)}Add exercise</button><div style="height:12px"></div><button class="sec danger" data-a="discard">${S._disc?"Tap again to discard":"Discard workout"}</button>`;
  return h}
 
 // After a set is ticked: what you report (reps in reserve, tempo, range of motion). Settings > Set reports decides which show.
@@ -1603,7 +1611,7 @@ function advHtml(it,i,ex){const t=it.tg,w=repWants(it),on=!!it.adv;
 let lp=null,lpAt=0,lpOn=false;
 document.addEventListener("pointerdown",e=>{const hd=live&&e.target.closest&&e.target.closest(".exhd");if(!hd||e.target.closest("button"))return;const i=+hd.dataset.i;
  lp={x:e.clientX,y:e.clientY,tm:setTimeout(()=>{lp=null;lpOn=true;const it=S.live&&S.live.items[i];if(!it)return;const was=it.open&&it.adv;S.live.items.forEach(x=>x.open=false);it.open=true;it.adv=!was;
-  try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}save();render();const a=document.querySelectorAll(".advh")[0];if(it.adv&&a)a.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},500)}});
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}save();render();if(it.adv)scrollTo(0,0)},500)}});
 document.addEventListener("pointermove",e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.tm);lp=null}});
 ["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,()=>{if(lp){clearTimeout(lp.tm);lp=null}if(lpOn){lpOn=false;lpAt=Date.now()}}));
 // The release after a hold would land as a tap on whatever has moved under the finger: swallow it.
@@ -1862,7 +1870,7 @@ const A={
  tgrec(d){const t=tgAt(+d.i);t.rec={...(t.rec||{}),[d.k]:d.v==="1"};tgSaved();renderSheet()},
  exMenu(d){sheet={kind:"exm",i:+d.i,anim:true};renderSheet()},
  exmGo(d){const i=sheet.i,it=S.live.items[i];if(d.v==="calib"){sheet=null;A.calib({i})}else if(d.v==="tg"){if(!it.tg){const p=lastSets(it.ex);it.tg={s:it.sets.length||(p?p.length:3),r0:8,r1:12,v2:1}}sheet={kind:"ltg",i,anim:false};renderSheet()}else if(d.v==="rm"){if(!sheet.sure){sheet.sure=true;renderSheet();return}sheet=null;A.delEx({i})}},
- advT(d){const it=S.live.items[+d.i];it.adv=!it.adv;save();render()},
+ advT(d){const i=+d.i,it=S.live.items[i];it.adv=!it.adv;save();render();if(it.adv)scrollTo(0,0);else{const e=document.querySelectorAll(".exc")[i];e&&e.scrollIntoView({block:"start"});scrollBy(0,-80)}},
  advTg(d){const i=+d.i,it=S.live.items[i];if(!it.tg){const p=lastSets(it.ex);it.tg={s:it.sets.length||(p?p.length:3),r0:8,r1:12,v2:1}}sheet={kind:"ltg",i,anim:true};renderSheet()},
  recOpen(d){const it=S.live.items[+d.i];it.rj=it.rj===+d.j?-1:+d.j;render()},
  tgxrm(d){const t=tgAt(+d.i);delete t[d.k];if(t.rec)delete t.rec[d.k];tgSaved();renderSheet()},
