@@ -680,6 +680,9 @@ h1.greet{font-size:28px}
 .itp::after{content:"";position:absolute;inset:-11px}.itp.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #0b72d6}
 .itx{background:var(--bg);border-left:3px solid #0b72d6;border-radius:4px 12px 12px 4px;padding:10px 12px;margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--mut);animation:fold .2s ease}
 .itx b{color:var(--ink);font-weight:600}.itx p{margin:0 0 6px;font-size:13px}.itx p:last-child{margin:0}
+.hst .go svg{transition:transform .2s ease}.hst tr.op .go svg{transform:rotate(180deg)}.hst tr.hsa td{cursor:pointer}.hst tr.op td{border-bottom:0}
+.hst tr.hsm>td{text-align:left;padding:0 0 10px}.hst tr.hsm .st{margin:0;background:var(--bg);border-radius:12px;padding:10px 12px;gap:18px}
+button.sech.hxo{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.hxo .lbl{display:flex;align-items:center;gap:2px}.hxb{cursor:pointer}
 .sech .h2t{display:flex;align-items:center;gap:8px}
 .tb.lt th.c,.tb.lt td.c{text-align:center;width:64px;padding-left:6px}.tb.lt td.z{color:var(--mut);font-weight:500}.tb.lt th.go{width:22px;padding-left:4px;text-align:right;vertical-align:middle}
 .chart .bb.pr{fill:var(--ink);opacity:.42}.chart .bv{fill:var(--ink);font-size:10px;font-weight:700}
@@ -1780,6 +1783,7 @@ function vStats(){
  let h=`<div class="hd"><div><div class="date">Your training data</div><h1>Stats</h1></div></div>`;
  if(!ids.length)return h+`<div class="empty"><b>No lifts logged yet</b><p>Finish a workout and your stats appear here.</p></div>`;
  if(prog.view==="ex"&&ids.includes(prog.ex))return vStatsEx(exById(prog.ex));
+ if(prog.view==="hist"&&ids.includes(prog.ex))return vStatsHist(exById(prog.ex));
  if(prog.view==="pat"&&prog.pat&&ids.some(id=>xOf(exById(id)).p===prog.pat))return vStatsPat(prog.pat);
  prog.view="ov";
  h+=calBox("s","Your history",S.ui.cals?"Tap a day":"Tap for more weeks",hCell,"",S.uiv==="legacy"?"":histTop())+histBelow();
@@ -1788,10 +1792,11 @@ function vStats(){
  if(SHOW_MS)h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
  const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))];
  const iso=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));
- // Compound and isolation lifts share one swipeable carousel; the switch above shows which you're on and jumps to the other.
+ // v91: one table at a time, picked with the Compound/Isolation switch (no sideways swipe, no scroll box inside it).
  if(!iso.length)prog.lc=0;
- h+=`<div class="sech"><h2>Lifts</h2>${iso.length?`<div class="seg sm" id="lseg">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.lc||0)===i?"s":""}" data-a="lcar" data-v="${i}">${t}</button>`).join("")}</div>`:""}</div>`;
- h+=`<div class="car lcar" data-car="lift"><div class="lc"><h3>Compound</h3>${liftTable(Object.keys(PAT).filter(isComp),pats,0)}</div>${iso.length?`<div class="lc"><h3>Isolation</h3>${liftTable(iso,pats,1)}</div>`:""}</div>`;
+ h+=`<div class="sech"><h2>Lifts</h2><span class="h2t">${tipB("lt","What compound, isolation, Change and Sets mean")}${iso.length?`<div class="seg sm" id="lseg">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.lc||0)===i?"s":""}" data-a="lcar" data-v="${i}">${t}</button>`).join("")}</div>`:""}</span></div>`;
+ h+=tipT("lt",`<p><b>Compound</b> ${nbu("lifts move two or more joints and work several muscles together, like squats, presses, rows and pull-ups.")}</p><p><b>Isolation</b> ${nbu("lifts move one joint to focus on one muscle, like curls, lateral raises and leg extensions.")}</p><p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 12 weeks before that. A dash means not done in the last 4 weeks. New means not done in the 12 weeks before.")}</p><p><b>Sets</b> ${nbu("are the sets done this week, Monday to Sunday.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
+ h+=`<div class="box lbox">${prog.lc===1&&iso.length?liftTable(iso,pats):liftTable(Object.keys(PAT).filter(isComp),pats)}</div>`;
  return h+hPanel()}
 const SHOW_MS=false;
 const scaleObj=(o,k)=>{const r={};for(const x in o)r[x]=o[x]*k;return r};
@@ -1810,9 +1815,9 @@ const GO=()=>svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)
 let tipOn="";
 const tipB=(id,lbl)=>`<button class="itp${tipOn===id?" on":""}" data-a="tip" data-v="${id}" aria-expanded="${tipOn===id}" aria-label="${lbl}">i</button>`;
 const tipT=(id,html)=>tipOn===id?`<div class="itx" role="note">${html}</div>`:"";
-function liftTable(ps,have,ti){const tid="lt"+(ti||0);
- return `<div class="sbx"><table class="tb lt"><thead><tr><th>Movement</th><th class="c">Change</th><th class="c">Sets</th><th class="go">${tipB(tid,"What Change and Sets mean")}</th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null,n=on?weekAll(fn,0):null;
-  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td class="c${n?"":" z"}">${on?n:"–"}</td><td class="go">${on?GO():""}</td></tr>`}).join("")}</tbody></table></div>${tipT(tid,`<p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 2 months before. A dash means you haven't done it in the last 4 weeks; New means there's nothing earlier to compare.")}</p><p><b>Sets</b> ${nbu("are the sets you've done this week, Monday to Sunday.")}</p>`)}`}
+function liftTable(ps,have){
+ return `<table class="tb lt"><thead><tr><th>Movement</th><th class="c">Change</th><th class="c">Sets</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null,n=on?weekAll(fn,0):null;
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td class="c${n?"":" z"}">${on?n:"–"}</td><td class="go">${on?GO():""}</td></tr>`}).join("")}</tbody></table>`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
@@ -1820,8 +1825,8 @@ function idxSeries(fn){const by={};
   const b=Math.max(...segs(it.sets).map(x=>setStr(ex,x,ss.date)));if(!(b>0))return;const k=ss.date;(by[k]=by[k]||{})[it.ex]=Math.max(by[k][it.ex]||0,b)}));
  const base={};let I=1;return Object.keys(by).sort().map(k=>{const v=by[k],r=[];for(const id in v){if(!base[id])base[id]=v[id]/I;r.push(v[id]/base[id])}
   I=r.reduce((a,b)=>a+b,0)/r.length;return {x:pd(k).getTime(),y:I*100,n:Object.keys(v)}})}
-// Best of the last 4 weeks against the best of the 9 weeks before. undefined = not done in the last 4 weeks; null = nothing before to compare.
-function idxChange(sr){const now=Date.now(),d=864e5,a=sr.filter(p=>p.x>now-28*d),b=sr.filter(p=>p.x<=now-28*d&&p.x>now-91*d);
+// Best of the last 4 weeks against the best of the 12 weeks before that (v91, was 9). undefined = not done in the last 4 weeks; null = nothing before to compare.
+function idxChange(sr){const now=Date.now(),d=864e5,a=sr.filter(p=>p.x>now-28*d),b=sr.filter(p=>p.x<=now-28*d&&p.x>now-112*d);
  if(!a.length)return undefined;if(!b.length)return null;const x=Math.max(...a.map(p=>p.y)),y=Math.max(...b.map(p=>p.y));return y?(x-y)/y:null}
 // Hard sets per muscle: the main muscle counts the whole set, helper muscles half.
 function muscleSets(days){const from=days===7?wkR(0)[0]:wkR(4)[0],to=days===7?wkR(0)[1]:wkR(1)[1],o={};Object.keys(MUS).forEach(m=>o[m]=0);
@@ -1875,9 +1880,10 @@ function vStatsPat(p){const exIds=loggedIds().filter(id=>xOf(exById(id)).p===p);
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
  ${sel.length===1?`<button class="lnk" data-a="pex" data-v="${sel[0]}">Exercise details${GO()}</button>`:""}</div>`;
  // History: every workout with one of the picked exercises, newest first.
- const rec=S.sessions.filter(ss=>ss.items.some(it=>sel.includes(it.ex))).sort((a,b)=>b.start-a.start);
- h+=`<div class="sech"><h2>History</h2><span>${plural(rec.length,"workout")}</span></div><div class="box"><div class="sbx"><table class="tb"><thead><tr><th>Date</th><th class="l">Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.map(ss=>ss.items.filter(it=>sel.includes(it.ex)).map((it,j)=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
-  return `<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${ex.t==="r"?bwCell(a.bw):wCell(a.w)}</td></tr>`}).join("")).join("")}</tbody></table></div></div>`;
+ // History: the last 5 workouts with the picked exercise (averages). Tap it to open the History page with every set (v91).
+ const rec=S.sessions.filter(ss=>ss.items.some(it=>sel.includes(it.ex))).sort((a,b)=>b.start-a.start),fdt=d=>pd(d).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+ h+=`<button class="sech hxo" data-a="phist" data-v="${sel[0]}"><h2>History</h2><span class="lbl">${plural(rec.length,"workout")}${GO()}</span></button><div class="box hxb" data-a="phist" data-v="${sel[0]}" role="button" tabindex="0" aria-label="Open History: every set"><table class="tb"><thead><tr><th>Date</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.slice(0,5).map(ss=>ss.items.filter(it=>sel.includes(it.ex)).map(it=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
+  return `<tr><td>${fdt(ss.date)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${ex.t==="r"?bwCell(a.bw):wCell(a.w)}</td></tr>`}).join("")).join("")}</tbody></table><span class="lnk" style="margin-top:10px;justify-content:center">Every set${GO()}</span></div>`;
  return h}
 // Best set by estimated 1-rep max: {m: est. max, w, r}.
 function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEach(it=>{if(it.ex!==ex.id)return;segs(it.sets).forEach(x=>{const m=setStr(ex,x,ss.date);if(m>b.m)b={m,w:ex.t==="r"?(+x.w||0):x.w,r:x.r}})}));return b}
@@ -1903,15 +1909,23 @@ function vStatsEx(ex){
  <div class="st"><span><b>${rp?hv:fmtW(hv)}</b>${rp?"Most reps":"Heaviest"}</span><span><b>${rp?tv:fmtV(tv)}</b>${rp?"Total reps":"Volume"}</span><span><b>${all.length}</b>Sessions</span></div></div>`;
  if(S.exo[ex.id]&&S.exo[ex.id].note)h+=`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`;
  h+=advSection(ex);
- // Recent sets: one row per set and sub-set (1, 1b...), weight and reps in their own columns.
- const recent=S.sessions.filter(ss=>ss.items.some(i=>i.ex===ex.id)).slice(-5).reverse(),showW=!rp||recent.some(ss=>ss.items.some(i=>i.ex===ex.id&&segs(i.sets).some(x=>+x.w)));
- const has=v=>v!=null&&v!=="",showL=recent.some(ss=>ss.items.some(i=>i.ex===ex.id&&segs(i.sets).some(x=>has(x.rir))));
- const wh=rp?(isAs(ex)?"Assist "+U():"Added "+U()):U(),wc=x=>rp?(+x.w?r1(toDisp(Math.abs(+x.w))).toLocaleString():"–"):wCell(x.w);
- h+=`<h2>Recent sets</h2><div class="box"><table class="tb"><thead><tr><th>Date</th><th>Set</th>${showW?`<th>${wh}</th>`:""}<th>Reps</th>${showL?`<th>Left</th>`:""}</tr></thead><tbody>`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id),rows=[];
-  it.sets.forEach((x,j)=>{rows.push([String(j+1),x]);(x.d||[]).forEach((y,k)=>rows.push([(j+1)+"bcdefgh"[k],y]))});
-  return rows.map((r,j)=>`<tr class="${j?"":"top"}"><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${r[0]}</td>${showW?`<td>${wc(r[1])}</td>`:""}<td>${r[1].r}</td>${showL?`<td class="${has(r[1].rir)?"":"mu"}">${has(r[1].rir)?(+r[1].rir>=5?"5+":r[1].rir):"–"}</td>`:""}</tr>`).join("")}).join("")+`</tbody></table></div>`;
  return h}
 
+// History page (v91): every set of one exercise, newest workout first, 10 workouts at a time. A set with advanced metrics
+// recorded (reps left, range, seconds down/up) has a chevron; tap it to open those underneath.
+function vStatsHist(ex){const rp=ex.t==="r",has=v=>v!=null&&v!=="",adv=x=>has(x.rir)||Array.isArray(x.rg)||Array.isArray(x.tm);
+ const all=S.sessions.filter(ss=>ss.items.some(i=>i.ex===ex.id)).sort((a,b)=>b.start-a.start),hn=prog.hn||10,recent=all.slice(0,hn);
+ const showW=!rp||recent.some(ss=>ss.items.some(i=>i.ex===ex.id&&segs(i.sets).some(x=>+x.w)));
+ const wh=rp?(isAs(ex)?"Assist "+U():"Added "+U()):U(),wc=x=>rp?(+x.w?r1(toDisp(Math.abs(+x.w))).toLocaleString():"–"):wCell(x.w),nc=2+(showW?1:0)+2;
+ if(!prog.hx)prog.hx={};
+ let h=back(patName(xOf(ex).p))+`<div class="hd"><div><div class="date">History</div><h1 style="font-size:28px">${esc(ex.name)}</h1></div></div>`;
+ h+=`<div class="box"><table class="tb hst"><thead><tr><th>Date</th><th>Set</th>${showW?`<th>${wh}</th>`:""}<th>Reps</th><th class="go"></th></tr></thead><tbody>`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id),rows=[];
+  it.sets.forEach((x,j)=>{rows.push([String(j+1),x]);(x.d||[]).forEach((y,k)=>rows.push([(j+1)+"bcdefgh"[k],y]))});
+  return rows.map((r,j)=>{const x=r[1],k=ss.id+"|"+r[0],a=adv(x),op=a&&!!prog.hx[k];
+   const m=[has(x.rir)?[+x.rir>=5?"5+":x.rir,"Reps left"]:null,Array.isArray(x.rg)?[(100-x.rg[0]-x.rg[1])+"%","Range"]:null,Array.isArray(x.tm)?[x.tm[0]+" s","Down"]:null,Array.isArray(x.tm)?[x.tm[1]+" s","Up"]:null].filter(Boolean);
+   return `<tr class="${j?"":"top"}${a?" hsa":""}${op?" op":""}"${a?` data-a="hx" data-v="${k}" role="button" tabindex="0" aria-expanded="${op}"`:""}><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${r[0]}</td>${showW?`<td>${wc(x)}</td>`:""}<td>${x.r}</td><td class="go">${a?svg("down",16):""}</td></tr>${op?`<tr class="hsm"><td colspan="${nc}"><div class="st">${m.map(z=>`<span><b>${z[0]}</b>${z[1]}</span>`).join("")}</div></td></tr>`:""}`}).join("")}).join("")+`</tbody></table>${all.length>hn?`<button class="lnk" data-a="hxm">Show ${Math.min(10,all.length-hn)} more workouts</button>`:""}</div>`;
+ if(all.some(ss=>ss.items.some(i=>i.ex===ex.id&&segs(i.sets).some(adv))))h+=`<p class="cap" style="padding:0 4px">${nbu("Tap a set with an arrow to see its reps left, range and seconds down and up.")}</p>`;
+ return h}
 // Advanced metrics on the exercise page (v79): what you recorded with Advanced exercise metrics open: reps left, range of
 // motion (100% minus what you cut short at each end) and the seconds down and up. Averaged over the sets that have them,
 // per workout. Hidden until something has been recorded.
@@ -1926,8 +1940,8 @@ function advSection(ex){const rows=advRows(ex);if(!rows.length)return "";
  const L=av(src,x=>x.rir),R=av(src,x=>x.rg),D=av(src,x=>x.dn),P=av(src,x=>x.up);
  let h=`<div class="sech"><span class="h2t"><h2>How you lifted</h2>${tipB("adv","What these numbers mean")}</span><span class="lbl">${wk.length?"Last 4 weeks":"Last time"}</span></div><div class="box">`;
  h+=`<div class="st" style="margin-top:0">${L!=null?`<span><b>${r1s(L)}</b>Reps left</span>`:""}${R!=null?`<span><b>${Math.round(R)}%</b>Range</span>`:""}${D!=null?`<span><b>${r1s(D)} s</b>Down</span><span><b>${r1s(P)} s</b>Up</span>`:""}</div>`;
- h+=tipT("adv",`<p><b>Reps left</b> ${nbu("is how many more you could have done, on average per set.")}</p><p><b>Range</b> ${nbu("is how much of the full movement you used: 100% is all the way at both ends.")}</p><p><b>Down</b> and <b>Up</b> ${nbu("are the seconds you took to lower and to lift each rep.")}</p><p>${nbu("These come from Advanced exercise metrics during a workout. Below, each workout's average.")}</p>`);
- h+=`<h3 style="margin:16px 0 0;font-size:12px;font-weight:600;color:var(--mut)">Each workout</h3><div class="sbx" style="max-height:230px"><table class="tb"><thead><tr><th>Date</th><th>Left</th><th>Range</th><th>Down</th><th>Up</th></tr></thead><tbody>${rows.slice(0,12).map(x=>`<tr><td>${fd(x.t)}</td><td>${r1s(x.rir)}</td><td>${x.rg==null?"–":Math.round(x.rg)+"%"}</td><td>${x.dn==null?"–":r1s(x.dn)+" s"}</td><td>${x.up==null?"–":r1s(x.up)+" s"}</td></tr>`).join("")}</tbody></table></div></div>`;
+ h+=tipT("adv",`<p><b>Reps left</b> ${nbu("is how many more you could have done, on average per set.")}</p><p><b>Range</b> ${nbu("is how much of the full movement you used: 100% is all the way at both ends.")}</p><p><b>Down</b> and <b>Up</b> ${nbu("are the seconds you took to lower and to lift each rep.")}</p><p>${nbu("These come from Advanced exercise metrics during a workout. Each set is in History on the movement page.")}</p>`);
+ h+=`</div>`;
  return h}
 
 /* ---------- ranks ---------- */
@@ -2396,7 +2410,8 @@ const A={
  hday(d){if(!hsel)hp.full=false;hsel=hsel===d.v?null:d.v;render()},
  hpt(){hp.full=!hp.full;render()},
  chclr(){cmk=[];document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw)},
- lcar(d){const c=document.querySelector('.car[data-car="lift"]'),i=+d.v;if(!c)return;prog.lc=i;document.querySelectorAll("#lseg button").forEach((b,j)=>b.classList.toggle("s",j===i));c.scrollTo({left:i?c.children[1].offsetLeft-20:0,behavior:smooth()})},
+ lcar(d){prog.lc=+d.v;render()},
+ hx(d){prog.hx=prog.hx||{};prog.hx[d.v]=!prog.hx[d.v];render()},hxm(){prog.hn=(prog.hn||10)+10;render()},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
  // Picking what the routine already plans removes the change instead of storing a copy.
  cset(d){const b=planOf(pd(d.v))[0];if((b?b.id:"")===d.id)delete S.over[d.v];else S.over[d.v]=d.id;save();render()},
@@ -2559,8 +2574,9 @@ const A={
  sess(d){sheet={kind:"sess",id:d.id,anim:true};renderSheet()},
  delSess(d){if(!sheet.sure){sheet.sure=true;renderSheet();return}S.sessions=S.sessions.filter(s=>s.id!==d.id);save();sheet=null;render()},
  pex(d){if(tab!=="stats"||prog.view!=="pat"){prog.pat=null;prog.path=null}prog.ex=d.v;prog.view="ex";tab="stats";sheet=null;render();scrollTo(0,0)},
- ppat(d){prog.pat=d.v;prog.path=null;prog.gv="";prog.gx="";prog.bl="";cmk=[];prog.view="pat";render();scrollTo(0,0)},ppath(d){prog.path=d.v;prog.view="pat";render();scrollTo(0,0)},pgx(d){prog.gx=d.v;cmk=[];render()},pbl(d){prog.bl=d.v;cmk=[];render()},pgv(d){prog.gv=d.v;prog.gx="";prog.bl="";cmk=[];render()},pfm(d){prog.fm=d.v;render()},pmw(d){prog.mw=d.v;render()},
- pback(){if(prog.view==="ex"&&prog.pat===xOf(exById(prog.ex)).p)prog.view="pat";else if(prog.view==="pat"&&prog.path)prog.path=null;else{prog.view="ov";prog.pat=prog.path=null}render();scrollTo(0,0)},
+ ppat(d){prog.hx={};prog.hn=10;prog.pat=d.v;prog.path=null;prog.gv="";prog.gx="";prog.bl="";cmk=[];prog.view="pat";render();scrollTo(0,0)},ppath(d){prog.path=d.v;prog.view="pat";render();scrollTo(0,0)},pgx(d){prog.gx=d.v;prog.hx={};prog.hn=10;cmk=[];render()},pbl(d){prog.bl=d.v;cmk=[];render()},pgv(d){prog.gv=d.v;prog.gx="";prog.bl="";cmk=[];render()},pfm(d){prog.fm=d.v;render()},pmw(d){prog.mw=d.v;render()},
+ phist(d){prog.ex=d.v;prog.view="hist";prog.hx={};prog.hn=10;render();scrollTo(0,0)},
+ pback(){if(prog.view==="hist"&&prog.pat)prog.view="pat";else if(prog.view==="ex"&&prog.pat===xOf(exById(prog.ex)).p)prog.view="pat";else if(prog.view==="pat"&&prog.path)prog.path=null;else{prog.view="ov";prog.pat=prog.path=null}render();scrollTo(0,0)},
  mset(d){sheet={kind:"mset",m:d.v,anim:true};renderSheet()},
  mtgs(d){const m=sheet.m,t=[...mTarget(m)],k=+d.k;t[k]=Math.max(0,Math.min(40,t[k]+ +d.v));if(t[0]>t[1])k?t[0]=t[1]:t[1]=t[0];S.mtg[m]=t;save();renderSheet();render()},
  mtgr(){delete S.mtg[sheet.m];save();renderSheet();render()},
