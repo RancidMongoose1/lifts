@@ -2047,7 +2047,7 @@ function metHtml(it,i,j,ex){const s=it.sets[j];if(!it.adv)return "";metInit(it,s
  if(!op)return h;
  h+=`<div class="metb">`;
  if(parts.length>1)h+=`<div class="mcar" role="tablist" aria-label="Sub-sets">${parts.map((x,n)=>`<button role="tab" aria-selected="${n===pn}" class="${n===pn?"s":""}" data-a="metPart" data-i="${i}" data-j="${j}" data-v="${n}"><small>${n?"Sub-set "+n:"Main set"}</small><span>${x.w!==""&&x.w!=null?esc(x.w):"–"} ${U()} · ${x.r!==""&&x.r!=null?esc(x.r):"–"} reps</span></button>`).join("")}</div>`;
- h+=`<span class="rl">Reps left</span><div class="rq" role="group" aria-label="Reps left">${[0,1,2,3,4,5].map(v=>`<button class="${o.rir===v?"s":""}${g&&g.left!=null&&Math.min(5,Math.max(0,g.left))===v?" tg":""}" data-a="metRir" data-i="${i}" data-j="${j}" data-k="${kk}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div>
+ h+=`${t.rec&&t.rec.rir?`<span class="rl">Reps left</span><div class="rq" role="group" aria-label="Reps left">${[0,1,2,3,4,5].map(v=>`<button class="${o.rir===v?"s":""}${g&&g.left!=null&&Math.min(5,Math.max(0,g.left))===v?" tg":""}" data-a="metRir" data-i="${i}" data-j="${j}" data-k="${kk}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div>`:""}
 ${o.rg?`<span class="rl" id="dsv-rg-${i}-${j}${ks}" data-short="1">${dsShort("rg",o)}</span>${dsHtml("rg",i,o.rg,["Stretched end","Contracted end"],j,t.rg,k)}`:""}
     ${o.tm?`<span class="rl" id="dsv-tm-${i}-${j}${ks}" data-short="1">${dsShort("tm",o)}</span>${dsHtml("tm",i,o.tm,["Eccentric","Concentric"],j,t.tm,k)}`:""}</div>`;
  return h}
@@ -2160,7 +2160,7 @@ function vSheet(){const s=sheet;let b="";
   (d.disc?`<div class="disc" role="alert"><p>Discard your changes?</p><div class="btns"><button class="sec" data-a="wkDisc">Discard</button><button class="pri" data-a="wkKeep">Keep editing</button></div></div>`:"")+
   (d.restored?`<div class="drf"><span>Carried on from where you left off.</span><button class="see" data-a="wkFresh">Start over</button></div>`:"")+
   `<label class="fl" for="wn">Name</label><input class="txt" id="wn" value="${esc(d.name)}" placeholder="e.g. Push day" maxlength="30" autocomplete="off">
-  <span class="fl">Exercises</span><div class="box" style="padding:12px 14px">${d.ex.length?d.ex.map((id,i)=>{const rv=d.rest[id],op=d.ropen===i,t=d.tg[id],mo=d.mopen===i;return `<div class="li wrow" data-i="${i}" style="padding:8px 0"><span class="grip" aria-hidden="true">${svg("grip",20)}</span><span class="t"><b>${esc(exById(id).name)}</b><small>${exById(id).m.map(m=>MUS[m]).join(", ")}</small><span class="pills"><button class="rpill ${t?"set":""}" data-a="wtg" data-v="${i}" aria-expanded="${d.topen===i}">Reps</button><button class="rpill ${t&&(t.rg||t.tm)?"set":""}" data-a="wmet" data-v="${i}" aria-expanded="${mo}">Range &amp; tempo</button><button class="rpill ${rv!=null?"set":""}" data-a="wrest" data-v="${i}" aria-expanded="${op}">Rest ${rv==null?(S.restLen?clock(S.restLen*1000):"off"):rv?clock(rv*1000):"off"}</button></span></span><button class="mini" data-a="wrm" data-v="${i}" aria-label="Remove">${svg("close",16)}</button></div>${op?`<div class="rlen sm">${[[null,"Default ("+(S.restLen?clock(S.restLen*1000):"off")+")"],[0,"Off"],[30],[60],[90],[120],[180],[240],[300]].map(o=>`<button class="${(rv==null?null:rv)===o[0]?"s":""}" data-a="wrv" data-i="${i}" data-v="${o[0]==null?"":o[0]}">${o[1]||clock(o[0]*1000)}</button>`).join("")}</div>`:""}${d.topen===i&&t?tgPanel(id,i,t,false):""}${mo&&t?metPanel(id,i,t):""}`}).join(""):`<p style="margin:0">No exercises yet.</p>`}</div>
+  <span class="fl">Exercises</span><div class="box" style="padding:12px 14px">${d.ex.length?d.ex.map((id,i)=>{const rv=d.rest[id],op=d.ropen===i,t=d.tg[id],mo=d.mopen===i;return `<div class="li wrow" data-i="${i}" style="padding:8px 0"><span class="grip" aria-hidden="true">${svg("grip",20)}</span><span class="t"><b>${esc(exById(id).name)}</b><small>${exById(id).m.map(m=>MUS[m]).join(", ")}</small><span class="pills"><button class="rpill ${t?"set":""}" data-a="wtg" data-v="${i}" aria-expanded="${d.topen===i}">Reps</button><button class="rpill ${t&&(t.rg||t.tm||(t.rec&&t.rec.rir))?"set":""}" data-a="wmet" data-v="${i}" aria-expanded="${mo}" aria-label="Advanced metrics">Advanced</button><button class="rpill ${rv!=null?"set":""}" data-a="wrest" data-v="${i}" aria-expanded="${op}">Rest ${rv==null?(S.restLen?clock(S.restLen*1000):"off"):rv?clock(rv*1000):"off"}</button></span></span><button class="mini" data-a="wrm" data-v="${i}" aria-label="Remove">${svg("close",16)}</button></div>${op?`<div class="rlen sm">${[[null,"Default ("+(S.restLen?clock(S.restLen*1000):"off")+")"],[0,"Off"],[30],[60],[90],[120],[180],[240],[300]].map(o=>`<button class="${(rv==null?null:rv)===o[0]?"s":""}" data-a="wrv" data-i="${i}" data-v="${o[0]==null?"":o[0]}">${o[1]||clock(o[0]*1000)}</button>`).join("")}</div>`:""}${d.topen===i&&t?tgPanel(id,i,t,false):""}${mo&&t?metPanel(id,i,t):""}`}).join(""):`<p style="margin:0">No exercises yet.</p>`}</div>
   <button class="sec" data-a="pick" data-v="wk">${svg("plus",18)}Add exercise</button>
   ${d.id?`${d.sure?(u=>u.length?`<p class="note">Used in ${andList(u.map(r=>esc(r.name)))}. Those days become rest days.</p>`:"")(S.routines.filter(r=>Object.values(r.days).includes(d.id))):""}<div class="acts"><button class="sec danger" style="width:auto" data-a="delWk">${d.sure?"Confirm":"Delete workout"}</button></div>`:""}`}
  if(s.kind==="rt"){const d=s.d,cyc=d.mode==="cycle",wk=d.len===7||d.len===14,t=new Date();
@@ -2405,8 +2405,8 @@ const A={
  exDone(d){const it=S.live.items[+d.i],all=it.sets.length&&it.sets.every(x=>x.done),was=it.done!=null?it.done:all;it.done=!was;
   if(it.done){try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}exBack(+d.i);return}save();render()},
  recOpen(d){const it=S.live.items[+d.i];it.rj=it.rj===+d.j?-1:+d.j;render()},
- tgxrm(d){const t=tgAt(+d.i);delete t[d.k];if(t.rec)delete t.rec[d.k];tgSaved();renderSheet()},
- tgld(d){const t=tgAt(+d.i);if(!d.v)delete t.ld;else if(!t.ld||t.ld.m!==d.v)t.ld={m:d.v,v:d.v==="rm"?75:80};tgSaved();renderSheet()},
+ tgxrm(d){const t=tgAt(+d.i);if(d.k!=="rir")delete t[d.k];if(t.rec)delete t.rec[d.k];tgSaved();renderSheet()},
+ tgld(d){const t=tgAt(+d.i);if(!d.v)delete t.ld;else if(!t.ld||t.ld.m!==d.v)t.ld={m:d.v,v:d.v==="rm"?ldRec(t):80};tgSaved();renderSheet()},
  ririn(d){S.rirIn=d.v;save();renderSheet()},
  tgclr(d){if(sheet.kind==="ltg"){delete S.live.items[sheet.i].tg;sheet=null;save();render();return}delete sheet.d.tg[sheet.d.ex[+d.i]];sheet.d.topen=sheet.d.mopen=-1;renderSheet()},
  ltg(d){if(!S.live.items[+d.i].tg)return;sheet={kind:"ltg",i:+d.i,anim:true};renderSheet()},
@@ -2613,7 +2613,7 @@ const dsPos=(k,v)=>(v-DSK[k].min)/(DSK[k].max-DSK[k].min)*44;
 const dsShort=(k,o)=>k==="rg"?`Range of motion · ${100-o.rg[0]-o.rg[1]}%`:`Eccentric ${o.tm[0]} s · Concentric ${o.tm[1]} s`;
 const dsTxt=(k,t)=>k==="rg"?rgTxt(t.rg):!("r0" in t)?`${tmTxt(t.tm)}: ${t.tm[0]+t.tm[1]} s a rep${num(t.r)>0?`, ${(t.tm[0]+t.tm[1])*Math.round(num(t.r))} s for ${Math.round(num(t.r))} reps`:""}.`:`${t.tm[0]+t.tm[1]} s a rep`;
 // The target panel: sets (editor only), rep range, how the weight is chosen, range of motion, lowering and lifting time.
-function tgPanel(id,i,t,live){const ex=exById(id),fm=live==="fmw",bw=ex.t==="r";ldMig(t,id);
+function tgPanel(id,i,t,live){const ex=exById(id),fm=live==="fmw",bw=ex.t==="r";ldMig(t,id);ldK.set(t,t.r0+"-"+t.r1);
  let h=`<div class="tgp">`;
  if(!fm){if(!live)h+=`<div class="tgr"><span>Sets</span><div class="bt"><button class="ib" data-a="tgs" data-i="${i}" data-f="s" data-v="-1" aria-label="Sets down">${svg("minus",16)}</button><input class="tgin" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-tgi="${i}" data-f="s" value="${t.s}" aria-label="Sets"><button class="ib" data-a="tgs" data-i="${i}" data-f="s" data-v="1" aria-label="Sets up">${svg("plus",16)}</button></div></div>`;
   h+=`<div class="tgr tgrr"><span>Reps</span><div class="bt"><input class="tgin" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-tgi="${i}" data-f="r0" value="${t.r0}" aria-label="Fewest reps"><span class="to">to</span><input class="tgin" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-tgi="${i}" data-f="r1" value="${t.r1}" aria-label="Most reps"></div></div>`}
@@ -2626,11 +2626,13 @@ function tgPanel(id,i,t,live){const ex=exById(id),fm=live==="fmw",bw=ex.t==="r";
  if(fm)return h+`</div>`;
  h+=`<button class="pri" data-a="wtg" data-v="${i}" style="margin-top:12px">Done</button>`;
  return h+`<button class="see" data-a="tgclr" data-i="${i}">Reset</button></div>`}
-// Range & tempo panel in the workout page: what each set aims for, and what the tracker asks you to record.
-function metPanel(id,i,t){let h=`<div class="tgp">`;
+// Advanced metrics panel in the workout page: optional extras the tracker asks you to record on each set
+// (reps in reserve: t.rec.rir; range of motion: t.rg + t.rec.rg; down and up seconds: t.tm + t.rec.tm).
+function metPanel(id,i,t){let h=`<div class="tgp">`;const rr=!!(t.rec&&t.rec.rir);
+ if(rr)h+=`<div class="tgx"><div class="tgxh"><b>Reps in reserve ${tipB("rr-"+i,"About reps in reserve")}</b><button class="mini" data-a="tgxrm" data-i="${i}" data-k="rir" aria-label="Remove reps in reserve">${svg("close",14)}</button></div>${tipT("rr-"+i,"<p>After each set you note how many more reps you could have done: 0 means you couldn't do another.</p><p>It shows how hard each set really was, next to your plan.</p>")}</div>`;
  if(t.rg)h+=`<div class="tgx"><div class="tgxh"><b>Range of motion ${tipB("rg-"+i,"About range of motion")}</b><button class="mini" data-a="tgxrm" data-i="${i}" data-k="rg" aria-label="Remove range of motion">${svg("close",14)}</button></div>${tipT("rg-"+i,TIP.rg)}${dsHtml("rg",i,t.rg,["Stretched end","Contracted end"])}<p class="dsv" id="dsv-rg-${i}">${dsTxt("rg",t)}</p></div>`;
  if(t.tm){const a=t.tm[0]+t.tm[1];h+=`<div class="tgx"><div class="tgxh"><b>Down and up ${tipB("tm-"+i,"About down and up")}</b><button class="mini" data-a="tgxrm" data-i="${i}" data-k="tm" aria-label="Remove down and up time">${svg("close",14)}</button></div>${tipT("tm-"+i,`<p>Seconds to lower the weight (down, the eccentric) and to lift it (up, the concentric) on each rep.</p><p>At ${t.tm[0]} s down and ${t.tm[1]} s up, a set of ${t.r0===t.r1?t.r0:t.r0+" to "+t.r1} reps takes about ${a*t.r0}${t.r1>t.r0?" to "+a*t.r1:""} s.</p>`)}${dsHtml("tm",i,t.tm,["Down","Up"])}<p class="dsv" id="dsv-tm-${i}">${dsTxt("tm",t)}</p></div>`}
- const add=[["rg","Range of motion"],["tm","Down and up"]].filter(o=>!t[o[0]]);
+ const add=[["rir","Reps in reserve"],["rg","Range of motion"],["tm","Down and up"]].filter(o=>o[0]==="rir"?!rr:!t[o[0]]);
  if(add.length)h+=`<div class="tgadd">${add.map(o=>`<button class="chip" data-a="tgxadd" data-i="${i}" data-k="${o[0]}">${svg("plus",14)}${o[1]}</button>`).join("")}</div>`;
  return h+`<button class="pri" data-a="wmet" data-v="${i}" style="margin-top:12px">Done</button></div>`}
 const TIP={ld:"<p>Sets the weight as a share of your max: the most you could lift for one rep. 75% of a 100 kg max is 75 kg.</p><p>Reps left is how many more you could do after the bottom of your rep range. The higher the percentage, the fewer you'll have left.</p>",
@@ -2655,7 +2657,12 @@ document.addEventListener("pointermove",e=>{if(dsd){e.preventDefault();dsAt(e)}}
 document.addEventListener("keydown",e=>{const b=e.target.closest&&e.target.closest(".dsh");if(!b)return;const ds=b.closest(".ds"),k=ds.dataset.ds,h=+b.dataset.h,t=dsObj(ds);if(!t||!t[k])return;
  const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();const inw=e.key==="ArrowUp"||e.key==="ArrowDown"?d:h?-d:d;dsSet(ds,h,t[k][h]+inw*DSK[k].st)});
 function rirFit(t){if(!t.rir)return;const l=t.rir.length?t.rir[t.rir.length-1]:2;while(t.rir.length<t.s)t.rir.push(l);t.rir.length=t.s}
-function tgNorm(i){const t=tgAt(i);if(!t)return;tgSaved();t.s=Math.max(1,Math.min(10,t.s|0||1));rirFit(t);t.r0=Math.max(1,Math.min(50,t.r0|0||1));t.r1=Math.max(1,Math.min(50,t.r1|0||1));
+// Suggested % of max for a rep range: the weight you could lift for the top of the range to failure, so the bottom
+// leaves a few reps in the tank (8 to 12 = 70%, 3 to 5 = 85%, 1 to 3 = 90%). Changing the range moves the slider there.
+function ldRec(t){return Math.max(50,Math.min(100,Math.round(100/(1+Math.min(t.r1||t.r0||8,15)/30)/5)*5))}
+const ldK=new WeakMap();// the rep range each panel was drawn with (not saved)
+function ldFollow(i,t){const k=t.r0+"-"+t.r1;if(!t.ld||t.ld.m!=="rm"||!ldK.has(t)||ldK.get(t)===k)return;ldK.set(t,k);t.ld.v=ldRec(t);const r=document.querySelector(`[data-tgld="${i}"]`);if(r){r.value=t.ld.v;rangeFill(r)}const o=document.getElementById("ldo-"+i);if(o)o.innerHTML=ldHtml(idAt(i),i,t)}
+function tgNorm(i){const t=tgAt(i);if(!t)return;tgSaved();t.s=Math.max(1,Math.min(10,t.s|0||1));rirFit(t);t.r0=Math.max(1,Math.min(50,t.r0|0||1));t.r1=Math.max(1,Math.min(50,t.r1|0||1));ldFollow(i,t);
  document.querySelectorAll(`[data-tgi="${i}"]`).forEach(x=>x.value=t[x.dataset.f])}
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.tgmx!=null&&sheet){const id=idAt(+el.dataset.tgmx),v=num(el.value);S.exo[id]={...(S.exo[id]||{})};if(v>0)S.exo[id].max=toKg(v);else delete S.exo[id].max;save();renderSheet();return}
  if(el.dataset&&el.dataset.tgi!=null&&sheet&&(sheet.kind==="wk"||sheet.kind==="ltg")){const t=tgAt(+el.dataset.tgi),f=el.dataset.f;if(t){t[f]=parseInt(el.value,10)||1;if(f==="r0"&&t.r0>t.r1)t.r1=t.r0;if(f==="r1"&&t.r1<t.r0)t.r0=t.r1}tgNorm(+el.dataset.tgi);return}if(el.id==="rs"&&sheet&&sheet.kind==="rt"&&el.value){sheet.d.start=el.value;renderSheet()}});
