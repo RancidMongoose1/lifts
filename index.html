@@ -1933,15 +1933,16 @@ function vSettings(){
 
 function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" aria-label="Minimise workout" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${restLeft()>0?`<button class="rest on" data-a="restMenu" aria-label="Rest timer">Rest <span class="tm3">${clock(restLeft()+999)}</span></button>`:`<button class="rest" data-a="restMenu" aria-label="Rest timer settings">Rest timer ${S.restLen?clock(S.restLen*1000):"off"}</button>`}</span><button class="fin" data-a="finish">Finish</button></div>`;
- // Advanced exercise metrics open = that exercise alone, edge to edge; the rest of the workout waits behind "All exercises".
- const fx=L.items.findIndex(x=>x.open&&x.adv);
+ // The workout is a collapsed list; tapping an exercise opens it alone, edge to edge, with everything (sets, setup check, per-set metrics). "All exercises" goes back.
+ L.items.forEach(x=>{x.adv=!!x.open});
+ const fx=L.items.findIndex(x=>x.open);
  if(fx>=0)h+=`<button class="fxb" data-a="advT" data-i="${fx}">${svg("back",18)}All exercises</button>`;
  else h+=`<h1 style="font-size:24px;margin:6px 0 12px;overflow-wrap:anywhere">${esc(L.name)}</h1>`;
  const SA=S.ctl.add==="swipe",SD=S.ctl.del==="swipe",hk="sw_"+S.ctl.add+S.ctl.del;
  const tip=[SA?"Swipe a set right, then tap + Sub-set for a drop set or weight change. Swipe an exercise name right to add a set.":"Tap a set to show its + button for adding a sub-set.",SD?"Swipe left, then tap Delete, to delete a set, sub-set or exercise.":S.ctl.del==="hold"?"Hold a set’s tick to delete it, or an exercise’s tick to remove it.":""].filter(Boolean).join(" ");
  if(fx<0&&!S.notips&&!S.tips[hk]&&L.items.length)h+=`<div class="hint"><span>${tip}</span><button data-a="tipok" data-v="${hk}">Got it</button></div>`;
  L.items.forEach((it,i)=>{if(fx>=0&&i!==fx)return;const ex=exById(it.ex),rp=ex.t==="r",nd=it.sets.filter(x=>x.done).length,all=nd&&nd===it.sets.length;
-  const exd=it.done!=null?it.done:all,end=`<button class="cb exk${exd?" on":""}" data-a="exDone" data-hold="delEx" data-i="${i}" aria-label="${exd?"Exercise complete":"Mark exercise complete"}. Hold to remove it.">${svg("check",18)}</button>`,endc=`<span class="exrc">${end}${it.open&&it.done!==true?`<button class="advk${it.adv?" on":""}" data-a="advT" data-i="${i}" aria-expanded="${!!it.adv}" aria-label="Advanced exercise metrics">${svg("down",18)}</button>`:""}</span>`;
+  const exd=it.done!=null?it.done:all,end=`<button class="cb exk${exd?" on":""}" data-a="exDone" data-hold="delEx" data-i="${i}" aria-label="${exd?"Exercise complete":"Mark exercise complete"}. Hold to remove it.">${svg("check",18)}</button>`,endc=`<span class="exrc">${end}</span>`;
   h+=`<div class="exc ${it.open?"open":""} ${exd?"dn":""}${it.done===true?" lk":""}${i===fx?" fx":""}"><div class="sww"><div class="swbg"><button class="sb ad swx" data-a="addSet" data-i="${i}">+ Set</button><button class="sb dl swx" data-a="delEx" data-i="${i}">Remove</button></div><div class="exhd swc" role="button" tabindex="0" data-sw="ex" data-i="${i}" data-a="exOpen" aria-expanded="${!!it.open}">${SA?`<i class="cue"></i>`:""}<span class="t"><b>${esc(ex.name)}</b><small>${nd} of ${it.sets.length} sets${hdSub(it,ex)}</small></span>${it.open?`<button class="exm" data-a="exMenu" data-i="${i}" aria-label="More for ${esc(ex.name)}">${svg("more",20)}</button>`:""}${endc}</div></div>`;
   if(it.open){h+=`<div class="exb${animEx===i?" anim":""}${SA&&SD?"":" bm"}">`;
    // A set's metrics open in the advanced view: show only that set.
@@ -2259,7 +2260,9 @@ setInterval(()=>{document.querySelectorAll(".tm[data-start],.tm2[data-start]").f
  if(S.live&&S.live.rest&&restDur()){const l=restLeft();if(l<=0)restDone();else document.querySelectorAll(".tm3").forEach(e=>e.textContent=clock(l+999))}},500);
 
 /* ---------- actions ---------- */
-function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id),rv=w&&w.rest&&w.rest[id],tg=w&&w.tg&&w.tg[id];return {ex:id,open:!n,...(rv!=null?{rest:rv}:{}),...(tg?{tg:JSON.parse(JSON.stringify(tg))}:{}),sets:Array.from({length:tg?tg.s:p?p.length:3},()=>({w:"",r:"",done:false}))}});
+// Leave an exercise's full view and land back on it in the collapsed list.
+function exBack(i){const it=S.live.items[i];if(it){it.open=false;it.adv=false;it.rj=-1}save();render();const e=document.querySelectorAll(".exc")[i];if(e){e.scrollIntoView({block:"start"});scrollBy(0,-80)}}
+function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id),rv=w&&w.rest&&w.rest[id],tg=w&&w.tg&&w.tg[id];return {ex:id,open:false,...(rv!=null?{rest:rv}:{}),...(tg?{tg:JSON.parse(JSON.stringify(tg))}:{}),sets:Array.from({length:tg?tg.s:p?p.length:3},()=>({w:"",r:"",done:false}))}});
  S.live={wid:w?w.id:"",name:w?w.name:"Workout",start:Date.now(),items};save();live=true;scrollTo(0,0);render()}
 function num(v){const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN}
 const A={
@@ -2313,7 +2316,7 @@ const A={
  tgrec(d){const t=tgAt(+d.i);t.rec={...(t.rec||{}),[d.k]:d.v==="1"};tgSaved();renderSheet()},
  exMenu(d){sheet={kind:"exm",i:+d.i,anim:true};renderSheet()},
  exmGo(d){const i=sheet.i,it=S.live.items[i];if(d.v==="adv"){sheet=null;A.advT({i});return}if(d.v==="calib"){sheet=null;A.fmw({i})}else if(d.v==="tg"){if(!it.tg){const p=lastSets(it.ex);it.tg={s:it.sets.length||(p?p.length:3),r0:8,r1:12,v2:1}}sheet={kind:"ltg",i,anim:false};renderSheet()}else if(d.v==="rm"){if(!sheet.sure){sheet.sure=true;renderSheet();return}sheet=null;A.delEx({i})}},
- advT(d){const i=+d.i,it=S.live.items[i];it.adv=!it.adv;save();render();if(it.adv)scrollTo(0,0);else{const e=document.querySelectorAll(".exc")[i];e&&e.scrollIntoView({block:"start"});scrollBy(0,-80)}},
+ advT(d){const i=+d.i,it=S.live.items[i];if(it.open){exBack(i);return}S.live.items.forEach(x=>{x.open=false;x.adv=false});it.open=true;it.adv=true;save();render();scrollTo(0,0)},
  advTg(d){const i=+d.i,it=S.live.items[i];if(!it.tg){const p=lastSets(it.ex);it.tg={s:it.sets.length||(p?p.length:3),r0:8,r1:12,v2:1}}sheet={kind:"ltg",i,anim:true};renderSheet()},
  fmw(d){const i=+d.i,it=S.live.items[i];if(!it.tg){const p=lastSets(it.ex);it.tg={s:it.sets.length||(p?p.length:3),r0:8,r1:12,v2:1}}if(!it.tg.ld)it.tg.ld={m:"rtf",v:80};sheet={kind:"ltg",i,anim:true};renderSheet()},
  fstep(d){const id=S.live.items[sheet.i].ex;S.exo[id]={...(S.exo[id]||{}),step:+d.v};save();renderSheet()},
@@ -2330,7 +2333,7 @@ const A={
  holdAsk(d){const it=S.live.items[+d.i];if(!it)return;sheet={kind:"cdel",anim:true,d:{...d}};renderSheet()},
  cdelGo(){const d=sheet.d;sheet=null;A[d.hold]&&A[d.hold](d)},
  exDone(d){const it=S.live.items[+d.i],all=it.sets.length&&it.sets.every(x=>x.done),was=it.done!=null?it.done:all;it.done=!was;
-  if(it.done){try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}it.open=false;it.adv=false;const nx=S.live.items.find(x=>x!==it&&!(x.done!=null?x.done:x.sets.length&&x.sets.every(y=>y.done)));if(nx&&!S.live.items.some(x=>x.open))nx.open=true}save();render()},
+  if(it.done){try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}exBack(+d.i);return}save();render()},
  recOpen(d){const it=S.live.items[+d.i];it.rj=it.rj===+d.j?-1:+d.j;render()},
  tgxrm(d){const t=tgAt(+d.i);delete t[d.k];if(t.rec)delete t.rec[d.k];tgSaved();renderSheet()},
  tgld(d){const t=tgAt(+d.i);if(!d.v)delete t.ld;else if(!t.ld||t.ld.m!==d.v)t.ld={m:d.v,v:d.v==="rm"?75:80};tgSaved();renderSheet()},
@@ -2347,7 +2350,7 @@ const A={
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
  pclose(){pick=null;renderPick()},
  padd(d){if(pick.target==="wk"){const x=sheet.d;x.ex.push(d.v);const i=x.ex.length-1,p=lastSets(d.v);if(!x.tg[d.v])x.tg[d.v]={s:p?p.length:3,r0:8,r1:12};x.topen=i;x.ropen=-1;pick=null;renderSheet();renderPick();
-  const tp=document.querySelector("#sh .tgp");if(tp)tp.scrollIntoView({block:"center"})}else{const p=lastSets(d.v);S.live.items.forEach(x=>x.open=false);S.live.items.push({ex:d.v,open:true,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))});save();pick=null;render()}},
+  const tp=document.querySelector("#sh .tgp");if(tp)tp.scrollIntoView({block:"center"})}else{const p=lastSets(d.v);S.live.items.forEach(x=>{x.open=false;x.adv=false});S.live.items.push({ex:d.v,open:true,adv:true,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))});save();pick=null;render()}},
  cnew(){pick.custom={name:pick.q.trim(),t:"w",m:[],mt:""};renderPick()},
  cmt(d){pick.custom.mt=d.v;renderPick()},
  cpat(d){const c=pick.custom,el=document.getElementById("cn");if(el)c.name=el.value;c.p=d.v;const ps=PAT[d.v]?Object.keys(PAT[d.v][3]):[];c.q=ps.includes(guessPQ(c.name).q)?guessPQ(c.name).q:ps[0]||"";renderPick()},
@@ -2376,7 +2379,8 @@ const A={
   // Finished every set: fold this exercise away and open the next unfinished one.
   if(s.done&&!it.adv&&it.sets.every(x=>x.done)){it.open=false;const nx=S.live.items.find(x=>x.sets.some(y=>!y.done));if(nx)nx.open=true}
   save();render()},
- exOpen(d){const it=S.live.items[d.i],o=!it.open;S.live.items.forEach(x=>x.open=false);it.open=o;animEx=o?+d.i:-1;save();render();animEx=-1},
+ // Tapping a collapsed exercise opens its full view; inside it the header does nothing (use All exercises).
+ exOpen(d){const it=S.live.items[d.i];if(it.open)return;S.live.items.forEach(x=>{x.open=false;x.adv=false});it.open=true;it.adv=true;it.rj=-1;save();render();scrollTo(0,0)},
  // Sub-sets: extra weight/rep parts of one set (drop sets, weight changes). k = insert after that sub-set.
  addSeg(d){const it=S.live.items[d.i],t=it.sets[+d.j];if(!t)return;t.d=t.d||[];const at=t.d.length,src=at?t.d[at-1]:t;
   it.sel=+d.j;t.d.splice(at,0,{w:S.fill.w?src.w:"",r:S.fill.r?src.r:""});it._new={j:+d.j,k:at};save();render();
@@ -2407,7 +2411,7 @@ const A={
  restMenu(){sheet={kind:"rest",anim:true};renderSheet()},
  restLen(d){S.restLen=+d.v;if(S.live){S.live.restFor=null;if(S.live.rest&&!S.restLen)S.live.rest=null}save();sheet=null;render()},
  restSkip(){S.live.rest=null;save();sheet=null;render()},
- addSet(d){const it=S.live.items[d.i],st=it.sets,l=st[st.length-1];st.push({w:S.fill.w&&l?l.w:"",r:S.fill.r&&l?l.r:"",done:false,d:[]});if(!it.open){S.live.items.forEach(x=>x.open=false);it.open=true;animEx=+d.i}it._new={j:st.length-1};it.sel=st.length-1;save();render();animEx=-1;
+ addSet(d){const it=S.live.items[d.i],st=it.sets,l=st[st.length-1];st.push({w:S.fill.w&&l?l.w:"",r:S.fill.r&&l?l.r:"",done:false,d:[]});if(!it.open){S.live.items.forEach(x=>{x.open=false;x.adv=false});it.open=true;it.adv=true;scrollTo(0,0)}it._new={j:st.length-1};it.sel=st.length-1;save();render();animEx=-1;
   const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${st.length-1}"]:not([data-k])`);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center",behavior:smooth()})}},
  delSet(d){withUndo("Set "+(+d.j+1)+" deleted",()=>S.live.items[d.i].sets.splice(+d.j,1),"set")},
  delEx(d){const n=exById(S.live.items[d.i].ex).name;withUndo(n+" removed",()=>S.live.items.splice(+d.i,1),"ex")},
