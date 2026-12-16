@@ -939,7 +939,7 @@ const LIB=[
 const TN=["Beginner","Novice","Intermediate","Advanced","Expert"],TC=["#46a758","#0090ff","#8e4ec6","#f76b15","#e5484d"];
 const DL=["S","M","T","W","T","F","S"],DS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ORDER=[1,2,3,4,5,6,0];
 
-let S=load(),tab="today",sheet=null,pick=null,note="",live=!!S.live,todayK=kf(new Date());
+let S=load(),tab="today",sset="",sheet=null,pick=null,note="",live=!!S.live,todayK=kf(new Date());
 let prog={view:"ov",pat:null,path:null,ex:null,metric:"max",fm:"str",range:"3m",mw:"w"};
 let animEx=-1,undo=null;
 applyTheme();
@@ -1965,25 +1965,36 @@ function vRanks(){
  return h}
 
 
+// Settings: a short list of sub-menus (sset), each opening its own page. Every control keeps its old action.
 function vSettings(){
  const seg=(a,cur,opts)=>`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?"s":""}" data-a="${a}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
- return `<button class="bk" data-a="tab" data-v="today">${svg("back",18)}Today</button><div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
- <h2>You</h2><div class="box"><label class="fl" for="nick" style="margin-top:0">Nickname</label><input class="txt" id="nick" value="${esc(S.nick)}" placeholder="Used in the greeting on Today" maxlength="24" autocomplete="off" style="background:var(--bg)"></div>
+ const TH={system:"System",light:"Light",dark:"Dark"},on=v=>v?"on":"off";
+ const M=[["you","Profile",[S.nick||"No nickname",S.units==="lb"?"Pounds":"Kilograms",(S.std==="f"?"Women's":"Men's")+" standards"].join(", ")],
+  ["wk","Workouts",`${S.ctl.add==="swipe"?"Swipe":"Buttons"} to add, ${{hold:"hold",swipe:"swipe",btn:"buttons"}[S.ctl.del]} to delete, tips ${on(!S.notips)}`+(TEMPO?`, metronome ${on(S.met.on)}`:"")],
+  ["acc","Accessibility",`${TH[S.theme]||"System"} theme, ${S.uiv==="legacy"?"Legacy":"Current"} text and tap areas`],
+  ["ver","Versions and previews",`${S.figv==="current"?"Current":"Legacy"} muscle figure, streak rings`],
+  ["data","Backup and data","Save, restore or erase"]];
+ const cur=M.find(m=>m[0]===sset);
+ if(!cur)return `<button class="bk" data-a="tab" data-v="today">${svg("back",18)}Today</button><div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
+ <div class="box">${M.map(m=>`<button class="li" data-a="sset" data-v="${m[0]}"><span class="t"><b>${m[1]}</b><small>${esc(m[2])}</small></span>${svg("right",18)}</button>`).join("")}</div>`;
+ const P={you:()=>`<h2>Nickname</h2><div class="box"><input class="txt" id="nick" aria-label="Nickname" value="${esc(S.nick)}" placeholder="Used in the greeting on Today" maxlength="24" autocomplete="off" style="background:var(--bg)"></div>
  <h2>Units</h2><div class="box">${seg("units",S.units,[["kg","Kilograms"],["lb","Pounds"]])}</div>
- <h2>Tips</h2><div class="box"><p>Short hints shown during a workout.</p>${seg("tipset",S.notips?"off":"on",[["on","Show"],["off","Hide"]])}</div>
- <h2>Workout controls</h2><div class="box"><p>How you add and delete sets, sub-sets and exercises during a workout.</p><div class="fset"><span>Adding</span>${seg("ctladd",S.ctl.add,[["swipe","Swipe"],["btn","Buttons"]])}</div><div class="fset"><span>Deleting</span>${seg("ctldel",S.ctl.del,[["hold","Hold"],["swipe","Swipe"],["btn","Buttons"]])}</div>${S.ctl.del==="hold"?`<p class="cap">Hold a set’s tick to delete the set. Hold an exercise’s tick to remove the exercise.</p>`:""}</div>
- <h2>Undo messages</h2><div class="box"><p>Show an Undo bar after deleting during a workout.</p>${[["ex","Exercises"],["set","Sets"],["sub","Sub-sets"]].map(([k,n])=>`<div class="fset"><span style="width:76px">${n}</span>${seg("undoset",S.undo[k]?"on":"off",[["on","On"],["off","Off"]]).replace(/data-a="undoset"/g,`data-a="undoset" data-k="${k}"`)}</div>`).join("")}</div>
+ <h2>Rank standards</h2><div class="box"><p>Ranks compare your lifts to strength standards for your bodyweight.</p>${seg("std",S.std,[["m","Men"],["f","Women"]])}</div>`,
+  wk:()=>`<h2>Workout controls</h2><div class="box"><p>How you add and delete sets, sub-sets and exercises during a workout.</p><div class="fset"><span>Adding</span>${seg("ctladd",S.ctl.add,[["swipe","Swipe"],["btn","Buttons"]])}</div><div class="fset"><span>Deleting</span>${seg("ctldel",S.ctl.del,[["hold","Hold"],["swipe","Swipe"],["btn","Buttons"]])}</div>${S.ctl.del==="hold"?`<p class="cap">Hold a set’s tick to delete the set. Hold an exercise’s tick to remove the exercise.</p>`:""}</div>
  <h2>New sets and sub-sets</h2><div class="box"><p>What a new set or sub-set starts with during a workout.</p><div class="fset"><span>Weight</span>${seg("fillw",S.fill.w?"c":"b",[["b","Leave blank"],["c","Copy previous"]])}</div><div class="fset"><span>Reps</span>${seg("fillr",S.fill.r?"c":"b",[["b","Leave blank"],["c","Copy previous"]])}</div></div>
+ <h2>Undo messages</h2><div class="box"><p>Show an Undo bar after deleting during a workout.</p>${[["ex","Exercises"],["set","Sets"],["sub","Sub-sets"]].map(([k,n])=>`<div class="fset"><span style="width:76px">${n}</span>${seg("undoset",S.undo[k]?"on":"off",[["on","On"],["off","Off"]]).replace(/data-a="undoset"/g,`data-a="undoset" data-k="${k}"`)}</div>`).join("")}</div>
+ <h2>Tips</h2><div class="box"><p>Short hints shown during a workout.</p>${seg("tipset",S.notips?"off":"on",[["on","Show"],["off","Hide"]])}</div>
  ${TEMPO?`<h2>Metronome</h2><div class="box"><p>A Tempo button on each exercise keeps time for your reps: a tone starts each part of the rep, with a soft tick every second. It uses the exercise’s tempo target, or the default below.</p>
   <div class="fset"><span>Show</span>${seg("meton",S.met.on?"on":"off",[["on","On"],["off","Off"]])}</div><div class="fset"><span>Count-in</span>${seg("metlead",String(S.met.lead),[["0","None"],["3","3 s"],["5","5 s"]])}</div>
-  <div class="fset"><span>Default</span>${seg("metdef",S.met.def.join("-"),[["2-0-1-0","2-0-1-0"],["3-0-1-0","3-0-1-0"],["3-1-1-0","3-1-1-0"],["4-0-2-0","4-0-2-0"]])}</div><p class="cap">Tempo is lower, pause, lift, pause, in seconds.</p></div>`:""}
- <h2>Rank standards</h2><div class="box"><p>Ranks compare your lifts to strength standards for your bodyweight.</p>${seg("std",S.std,[["m","Men"],["f","Women"]])}</div>
- <h2>Appearance</h2><div class="box">${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>
- <h2>Interface</h2><div class="box">${seg("uiv",S.uiv,[["current","Current"],["legacy","Legacy"]])}<p class="cap" style="margin:8px 0 0">Current has clearer grey and red text and larger tap areas. Legacy is the look from before (v67).</p></div>
- <h2>Muscle figure</h2><div class="box">${seg("figv",S.figv,[["legacy","Legacy"],["current","Current"]])}<p class="cap" style="margin:8px 0 0">Legacy is the earlier figure with every muscle shown. Current shows muscle groups first, then each muscle, then its heads.</p></div>
- <h2>Streak rings</h2><div class="box"><p>A preview of art that grows with your streak: one red ring per workout. Not on Today yet.</p><button class="sec" data-a="rings" style="background:var(--bg)">Open preview</button></div>
- <h2>Backup</h2><div class="box"><p>Your workouts never leave this device. Save a backup now and then (choose Save to Files).</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
- <h2>Data</h2><div class="box"><div class="btns"><button class="sec" data-a="sample">Load sample data</button><button class="sec danger" data-a="wipe">${S._wipe?"Tap again to erase":"Erase everything"}</button></div></div>`}
+  <div class="fset"><span>Default</span>${seg("metdef",S.met.def.join("-"),[["2-0-1-0","2-0-1-0"],["3-0-1-0","3-0-1-0"],["3-1-1-0","3-1-1-0"],["4-0-2-0","4-0-2-0"]])}</div><p class="cap">Tempo is lower, pause, lift, pause, in seconds.</p></div>`:""}`,
+  acc:()=>`<h2>Text and tap areas</h2><div class="box">${seg("uiv",S.uiv,[["current","Current"],["legacy","Legacy"]])}<p class="cap" style="margin:8px 0 0">Current has clearer grey and red text and larger tap areas. Legacy is the look from before (v67).</p></div>
+ <h2>Theme</h2><div class="box"><p>Light, dark, or follow your phone.</p>${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>`,
+  ver:()=>`<h2>Muscle figure</h2><div class="box">${seg("figv",S.figv,[["legacy","Legacy"],["current","Current"]])}<p class="cap" style="margin:8px 0 0">Legacy is the earlier figure with every muscle shown. Current shows muscle groups first, then each muscle, then its heads.</p></div>
+ <h2>Streak rings</h2><div class="box"><p>A preview of art that grows with your streak: one red ring per workout. Not on Today yet.</p><button class="sec" data-a="rings" style="background:var(--bg)">Open preview</button></div>`,
+  data:()=>`<h2>Backup</h2><div class="box"><p>Your workouts never leave this device. Save a backup now and then (choose Save to Files).</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
+ <h2>Data</h2><div class="box"><div class="btns"><button class="sec" data-a="sample">Load sample data</button><button class="sec danger" data-a="wipe">${S._wipe?"Tap again to erase":"Erase everything"}</button></div></div>`};
+ return `<button class="bk" data-a="sset" data-v="">${svg("back",18)}Settings</button><div class="hd"><div><h1>${cur[1]}</h1></div></div>
+ ${P[sset]()}`}
 
 function vLive(){const L=S.live;
  let h=`<div class="lhd"><button data-a="minimise" aria-label="Minimise workout" style="color:var(--mut)">${svg("down",22)}</button><span style="display:flex;flex-direction:column;align-items:center"><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span>${restLeft()>0?`<button class="rest on" data-a="restMenu" aria-label="Rest timer">Rest <span class="tm3">${clock(restLeft()+999)}</span></button>`:`<button class="rest" data-a="restMenu" aria-label="Rest timer settings">Rest timer ${S.restLen?clock(S.restLen*1000):"off"}</button>`}</span><button class="fin" data-a="finish">Finish</button></div>`;
@@ -2353,7 +2364,7 @@ function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id),
 function num(v){const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN}
 const A={
  tip(d){tipOn=tipOn===d.v?"":d.v;render()},
- tab(d){if(d.v!==tab)calCollapse();tab=d.v;cmk=[];tipOn="";menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
+ tab(d){if(d.v!==tab)calCollapse();tab=d.v;sset="";cmk=[];tipOn="";menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
  newWk(){menu=false;const base={name:"",days:[],ex:[],rest:{},tg:{},ropen:-1,topen:-1,mopen:-1},dr=wkGet("");sheet={kind:"wk",anim:true,d:dr?{...dr,ropen:-1,topen:-1,mopen:-1,disc:false,sure:false,restored:true}:base,d0:wkSnap(base)};render()},
  plus(){menu=!menu;render()},
  goNewWk(){tab="workouts";scrollTo(0,0);A.newWk()},
@@ -2495,6 +2506,7 @@ const A={
  fzout(){A.fzback()},
  fzv(d){if(fz.v===d.v)return;fz.v=d.v;fz.l=0;if(fz.h&&!inView(fz.v,"h",fz.h))fz.h=null;render()},
  undoset(d){S.undo[d.k]=d.v==="on";save();render()},
+ sset(d){sset=d.v;note="";S._wipe=false;scrollTo(0,0);render()},
  tipset(d){S.notips=d.v==="off";save();render()},
  ctladd(d){S.ctl.add=d.v;save();render()},ctldel(d){S.ctl.del=d.v;save();render()},
  tipok(d){S.tips[d.v]=true;save();render()},
