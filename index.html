@@ -165,8 +165,8 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .fig2 .vw{transition:opacity .34s ease}
 .fig2 .vw.off{opacity:0;pointer-events:none}
 .fig2 path.pr{opacity:.62;transition-duration:.06s}
-.fig3{border-radius:14px}.fig3 .abg{fill:var(--ab)}.fig3 g.ast{fill:var(--abody);opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s .32s}.fig3 g.ast.on{opacity:1;visibility:visible;transition:opacity .32s ease}
-.fig3 path{vector-effect:none;fill-rule:nonzero}.fig3 g.ast.old{opacity:1;visibility:visible;transition:none}.fig3 g.ast.old .alb{opacity:0}.fig3 .alb{transition:opacity .25s ease}.fig3.foc .alb{opacity:0;pointer-events:none}.fig3 path.pr{opacity:1}.fig3 path[data-hit]{fill:transparent!important;stroke:transparent!important;stroke-width:22px;vector-effect:non-scaling-stroke;pointer-events:all}.fig3 path[data-hit="2"]{stroke-width:0;pointer-events:fill}.fig3 path[fill="#242426"],.fig3 path[fill="#893bcc"]{fill:var(--abody)}.fig3 [stroke="#050407"]{stroke:var(--aout)}.fig3 .alb text{fill:var(--alab);font-family:-apple-system,system-ui,sans-serif;font-size:28px}.fig3 .alb polyline{stroke:var(--alab)}.fig3 .alb circle{stroke:var(--alab);stroke-width:2.5px}.fig3 .alb>g{cursor:pointer;transition:opacity .32s ease}.fig3 .alb>g.x{opacity:0;pointer-events:none}.fig3 .alb>g.dm{opacity:.45}.fig3 .alb text{paint-order:stroke;stroke:var(--ab);stroke-width:5px;stroke-linejoin:round}
+.fig3{position:relative;overflow:hidden;border-radius:14px;background:var(--ab)}.fig3 .acam{position:absolute;inset:0;transform-origin:0 0}.fig3 svg.ast{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:var(--abody);opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s .32s}.fig3 .am{pointer-events:visiblePainted}.fig3 svg.ast.on{opacity:1;visibility:visible;transition:opacity .32s ease}.fig3 svg.nt path{transition:none}
+.fig3 path{vector-effect:none;fill-rule:nonzero}.fig3 svg.ast.old{opacity:1;visibility:visible;transition:none}.fig3 svg.ast.old .alb{opacity:0}.fig3 .alb{transition:opacity .25s ease}.fig3.foc .alb{opacity:0;pointer-events:none}.fig3 path.pr{opacity:1}.fig3 path[data-hit]{fill:transparent!important;stroke:transparent!important;stroke-width:22px;vector-effect:non-scaling-stroke;pointer-events:all}.fig3 path[data-hit="2"]{stroke-width:0;pointer-events:fill}.fig3 path[fill="#242426"],.fig3 path[fill="#893bcc"]{fill:var(--abody)}.fig3 [stroke="#050407"]{stroke:var(--aout)}.fig3 .alb text{fill:var(--alab);font-family:-apple-system,system-ui,sans-serif;font-size:28px}.fig3 .alb polyline{stroke:var(--alab)}.fig3 .alb circle{stroke:var(--alab);stroke-width:2.5px}.fig3 .alb>g{cursor:pointer;transition:opacity .32s ease}.fig3 .alb>g.x{opacity:0;pointer-events:none}.fig3 .alb>g.dm{opacity:.45}.fig3 .alb text{paint-order:stroke;stroke:var(--ab);stroke-width:5px;stroke-linejoin:round}
 .fzb{position:absolute;left:4px;top:4px;width:38px;height:38px;border-radius:19px;background:var(--bg);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .fzb.fzin{animation:fzin .3s ease}
 @keyframes fzin{from{opacity:0;transform:scale(.85)}}
@@ -1502,28 +1502,42 @@ function aMir(set){if(!set||!fz.m||fz.s!=="l")return false;const f=ART[set].f;re
 // A muscle with no close-up: the camera frames that muscle on the tapped side ([x, y, w, h], set by figSync).
 let aFoc=null;
 function camTarget(){const s=aSet();let f=s?(aFoc||ART[s].f):ART.l1f.f,cx=f[0]+f[2]/2;if(aMir(s))cx=2*AMID[ART[s].v]-cx;return [cx,f[1]+f[3]/2,Math.max(f[2],f[3])]}
-let cam=null,camRaf=0;
-function camSet(el,c){el.setAttribute("viewBox",`${(c[0]-c[2]/2).toFixed(2)} ${(c[1]-c[2]/2).toFixed(2)} ${c[2].toFixed(2)} ${c[2].toFixed(2)}`)}
-function camGo(el,t,anim){cancelAnimationFrame(camRaf);
- if(!cam||!anim||matchMedia("(prefers-reduced-motion: reduce)").matches){cam=t;camSet(el,t);return}
- if(Math.abs(cam[0]-t[0])+Math.abs(cam[1]-t[1])+Math.abs(cam[2]-t[2])<.5)return;
- const f=cam.slice(),t0=performance.now(),D=460,ease=p=>1-Math.pow(1-p,3),l0=Math.log(f[2]),l1=Math.log(t[2]);
- const step=now=>{const p=Math.min(1,(now-t0)/D),e=ease(p);cam=[f[0]+(t[0]-f[0])*e,f[1]+(t[1]-f[1])*e,Math.exp(l0+(l1-l0)*e)];camSet(el,cam);if(p<1)camRaf=requestAnimationFrame(step)};
- camRaf=requestAnimationFrame(step)}
+// v97: the camera no longer redraws the artwork every frame (that is what made zooming look low frame rate on a phone).
+// Each set is its own <svg> layer; for a move, every layer is drawn once at a view covering both the start and the end,
+// and the layer stack (.acam) is moved and scaled by the compositor. At the end the views swap to the target, pin sharp.
+let cam=null,camA=null;
+const camEase=p=>1-Math.pow(1-p,3);
+function camAt(A,now){const e=camEase(Math.min(1,(now-A.t0)/A.D)),f=A.f,t=A.t;return [f[0]+(t[0]-f[0])*e,f[1]+(t[1]-f[1])*e,Math.exp(Math.log(f[2])+(Math.log(t[2])-Math.log(f[2]))*e)]}
+function camSet(el,c){const vb=`${(c[0]-c[2]/2).toFixed(2)} ${(c[1]-c[2]/2).toFixed(2)} ${c[2].toFixed(2)} ${c[2].toFixed(2)}`;el._vb=vb;el.querySelectorAll("svg.ast").forEach(x=>x.setAttribute("viewBox",vb))}
+function camGo(el,t,anim){
+ if(camA){const A=camA;camA=null;cam=camAt(A,performance.now());A.an.onfinish=null;A.an.cancel();camSet(el,cam)}
+ const ac=el.querySelector(".acam"),W=ac.clientWidth;
+ if(!cam||!anim||!W||!ac.animate||matchMedia("(prefers-reduced-motion: reduce)").matches){cam=t;camSet(el,t);return}
+ if(Math.abs(cam[0]-t[0])+Math.abs(cam[1]-t[1])+Math.abs(cam[2]-t[2])<.5){cam=t;camSet(el,t);return}
+ const f=cam.slice(),x0=Math.min(f[0]-f[2]/2,t[0]-t[2]/2),x1=Math.max(f[0]+f[2]/2,t[0]+t[2]/2),y0=Math.min(f[1]-f[2]/2,t[1]-t[2]/2),y1=Math.max(f[1]+f[2]/2,t[1]+t[2]/2),
+  U=[(x0+x1)/2,(y0+y1)/2,Math.max(x1-x0,y1-y0)];
+ camSet(el,U);
+ // The transform that makes the stack, drawn at U, look like camera c.
+ const tf=c=>{const k=U[2]/c[2],s=W/c[2];return `translate(${(W/2*(1-k)+(U[0]-c[0])*s).toFixed(2)}px,${(W/2*(1-k)+(U[1]-c[1])*s).toFixed(2)}px) scale(${k.toFixed(5)})`};
+ const A={f,t,t0:performance.now(),D:460},kf=[];for(let i=0;i<=24;i++){const p=i/24;kf.push({offset:p,transform:tf(camAt({f,t,t0:0,D:1},p))})}
+ A.an=ac.animate(kf,{duration:A.D,fill:"forwards"});
+ A.an.onfinish=()=>{if(camA!==A)return;camA=null;cam=t;camSet(el,t);A.an.cancel()};
+ camA=A}
 let figEl=null,figMs={},figTap=null,figLvl=1;
 function figBuild(){const w=document.createElement("div");
- w.innerHTML=`<svg class="fig2 fig3" viewBox="0 0 10 10" role="img" aria-label="Muscle figure, anterior and posterior"><rect class="abg" x="-5000" y="-5000" width="12000" height="12000"/></svg>`;return w.firstChild}
+ w.innerHTML=`<div class="fig2 fig3" role="img" aria-label="Muscle figure, anterior and posterior"><div class="acam"></div></div>`;return w.firstChild}
 // Bounding box of an element in figure units.
-function aBox(e){const M=figEl.querySelector(".abg").getScreenCTM().inverse().multiply(e.getScreenCTM()),b=e.getBBox();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+function aBox(e){const M=e.ownerSVGElement.getScreenCTM().inverse().multiply(e.getScreenCTM()),b=e.getBBox();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  [[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].forEach(([x,y])=>{const X=M.a*x+M.c*y+M.e,Y=M.b*x+M.d*y+M.f;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});return [x0,y0,x1-x0,y1-y0]}
 // Add a set's artwork the first time it is needed; each named path learns what it stands for. Small muscles in
 // zoomed views get an invisible wider outline on top, so they are easier to tap (v83).
-function aMake(set){let g=figEl.querySelector(`g.ast[data-set="${set}"]`);if(g)return g;
- g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","ast");g.dataset.set=set;g.innerHTML=ART[set].g;
+function aMake(set){let g=figEl.querySelector(`svg.ast[data-set="${set}"]`);if(g)return g;const NS="http://www.w3.org/2000/svg";
+ g=document.createElementNS(NS,"svg");g.setAttribute("class","ast");g.dataset.set=set;g.setAttribute("viewBox",figEl._vb||"0 0 10 10");
+ const am=document.createElementNS(NS,"g");am.setAttribute("class","am");am.innerHTML=ART[set].g;g.appendChild(am);
  g.querySelectorAll("path[data-k]").forEach(p=>{const t=atg(set,p.dataset.k);if(t)p.dataset.t=t;if(/^#893bcc$/i.test(p.getAttribute("fill")||""))p.dataset.p="1"});
  g.querySelectorAll(".alb > g[data-n]").forEach(l=>{const k=ALBK[set]&&ALBK[set][l.dataset.n],t=k&&atg(set,k);if(!t)return;l.dataset.t=t;l.dataset.p=g.querySelector(`path[data-k="${k}"][data-p="1"]`)?"1":"";
   const c=l.querySelector("circle");if(c)l.dataset.s=+c.getAttribute("cx")<485?"l":"r"});
- figEl.appendChild(g);g.getBoundingClientRect();
+ figEl.querySelector(".acam").appendChild(g);g.getBoundingClientRect();
  if(set!=="l1f"&&set!=="l1b"){const F=ART[set].f,px=330/Math.max(F[2],F[3]);
   g.querySelectorAll("path[data-t]").forEach(p=>{if(p.closest("[clip-path]")||!p.dataset.p)return;const b=aBox(p);if(Math.min(b[2],b[3])*px>=30)return;p.dataset.tn="1";
    const h=p.cloneNode(false);h.dataset.hit="1";h.removeAttribute("fill");p.parentNode.appendChild(h)});
@@ -1535,10 +1549,10 @@ function aMake(set){let g=figEl.querySelector(`g.ast[data-set="${set}"]`);if(g)r
 // solid underneath, so no lines show through mid-fade.
 function figSync(ms,anim){const el=figEl,s=aSet(),show=s?[s]:["l1f","l1b"],lv=fz.m&&AL3[fz.m]&&AL3[fz.m][fz.v]?3:fz.r?2:1;
  show.forEach(aMake);aFoc=null;
- el.querySelectorAll("g.ast").forEach(g=>{const on=show.includes(g.dataset.set),was=g.classList.contains("on");
+ el.querySelectorAll("svg.ast").forEach(g=>{const on=show.includes(g.dataset.set),was=g.classList.contains("on");
   if(!on){if(was&&anim){g.classList.add("old");clearTimeout(g._t);g._t=setTimeout(()=>g.classList.remove("old"),360)}g.classList.remove("on");return}
-  if(!was){clearTimeout(g._t);g.classList.remove("old");el.appendChild(g);g.getBoundingClientRect()}g.classList.add("on");
-  const mir=aMir(g.dataset.set);if(String(mir)!==g.dataset.mir){g.dataset.mir=mir;g.setAttribute("transform",mir?`translate(${2*AMID[ART[g.dataset.set].v]} 0) scale(-1 1)`:"");
+  if(!was){clearTimeout(g._t);g.classList.remove("old");g.classList.add("nt");el.querySelector(".acam").appendChild(g);g.getBoundingClientRect();g._t=setTimeout(()=>g.classList.remove("nt"),360)}g.classList.add("on");
+  const mir=aMir(g.dataset.set);if(String(mir)!==g.dataset.mir){g.dataset.mir=mir;g.firstChild.setAttribute("transform",mir?`translate(${2*AMID[ART[g.dataset.set].v]} 0) scale(-1 1)`:"");
    g.querySelectorAll(".alb text").forEach(tx=>{const x=+tx.getAttribute("x"),an=tx.dataset.an||(tx.dataset.an=tx.getAttribute("text-anchor")||"start");
     if(mir){tx.setAttribute("transform",`matrix(-1 0 0 1 ${2*x} 0)`);tx.setAttribute("text-anchor",an==="start"?"end":an==="end"?"start":an)}else{tx.removeAttribute("transform");tx.setAttribute("text-anchor",an)}})}
   g.querySelectorAll("path[data-t],.alb>g[data-t]").forEach(p=>{const lab=p.tagName==="g";const t=p.dataset.t,m=tMus(t),r=regOf(m),hd=t.startsWith("h:")?t.slice(2):null,pur=p.dataset.p==="1";let f="",c="",a="",v="";
@@ -1547,7 +1561,7 @@ function figSync(ms,anim){const el=figEl,s=aSet(),show=s?[s]:["l1f","l1b"],lv=fz
    else{if(pur&&m===fz.m){f=fillA(mScore(m,ms));if(hd){if(fz.h&&fz.h!==hd)c="dm";a="fzh";v=hd}else{a="fzm";v=m}}
     else if(pur){f=fillA(mScore(m,ms));c="dm";a="fzm";v=m}else if(r===fz.r){a="fzm";v=m}else if(r){a="fzr";v=r}}
    if(lab){p.setAttribute("class",!f?"x":c);const dt=p.querySelector("circle");if(dt)dt.style.fill=f;if(f){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}return}
-   if(c&&f)f=`color-mix(in srgb,${f} 36%,var(--abody))`;p.style.fill=f;p.setAttribute("class",(a?"tap ":"")+c);if(a){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}});
+   if(c&&f)f=`color-mix(in srgb,${f} 36%,var(--abody))`;delete p._f;p.style.fill=f;p.setAttribute("class",(a?"tap ":"")+c);if(a){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}});
   // Level 2 with a muscle picked that has no close-up: frame that muscle, on the side that was tapped.
   if(lv===2&&fz.m){let ps=[...g.querySelectorAll(`path[data-t]:not([data-hit])`)].filter(p=>tMus(p.dataset.t)===fz.m);const sd=ps.filter(p=>p.dataset.s===fz.s);if(sd.length)ps=sd;
    if(ps.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ps.forEach(p=>{const b=aBox(p);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])});
@@ -1558,21 +1572,22 @@ function figSync(ms,anim){const el=figEl,s=aSet(),show=s?[s]:["l1f","l1b"],lv=fz
 function figMount(){const slot=document.getElementById("figslot");if(!slot)return;
  if(!figEl){figEl=figBuild();slot.appendChild(figEl);figSync(figMs,false);return}
  slot.appendChild(figEl);figEl.getBoundingClientRect();figSync(figMs,true)}
+// x._f keeps the fill from before a press; figSync clears it, so a late restore can't paint an old highlight back (v97).
 // Press feedback (a darker fill, not see-through) on every shape that shares the target, and which view and side a
 // tap landed on (flipped when the close-up is mirrored).
 // A press on a big shape right beside a tiny one (teres minor, rhomboid) goes to the tiny one.
 function aNear(t,x,y){if(t.tagName!=="path"||t.dataset.tn)return t;
  for(const r of [6,11])for(let i=0;i<8;i++){const a=i*Math.PI/4,el=document.elementFromPoint(x+r*Math.cos(a),y+r*Math.sin(a));
-  if(el&&el.dataset&&el.dataset.tn&&el.classList.contains("tap")&&el.closest("g.ast")===t.closest("g.ast"))return el}
+  if(el&&el.dataset&&el.dataset.tn&&el.classList.contains("tap")&&el.closest("svg.ast")===t.closest("svg.ast"))return el}
  return t}
 let figRe=null;
 document.addEventListener("click",e=>{const r=figRe;figRe=null;if(!r||Date.now()-r.t>900||!e.target.closest||!e.target.closest(".fig3"))return;
  e.stopPropagation();e.preventDefault();if(A[r.el.dataset.a])A[r.el.dataset.a](r.el.dataset)},true);
 document.addEventListener("pointerdown",e=>{let t=e.target.closest&&e.target.closest(".fig3 path.tap,.fig3 .alb>g[data-a]");figRe=null;if(!t)return;
  const n=aNear(t,e.clientX,e.clientY);if(n!==t){t=n;figRe={el:n,t:Date.now()}}
- const g=t.closest("g.ast"),set=g.dataset.set;let sd=t.dataset.s||"r";if(g.dataset.mir==="true")sd=sd==="l"?"r":"l";figTap={v:ART[set].v,s:sd,t:Date.now()};
+ const g=t.closest("svg.ast"),set=g.dataset.set;let sd=t.dataset.s||"r";if(g.dataset.mir==="true")sd=sd==="l"?"r":"l";figTap={v:ART[set].v,s:sd,t:Date.now()};
  const els=[...g.querySelectorAll(`path.tap[data-a="${t.dataset.a}"][data-v="${t.dataset.v}"]:not([data-hit])`)];
- els.forEach(x=>{x._f=x.style.fill;x.style.fill=`color-mix(in srgb,${x._f||getComputedStyle(x).fill} 70%,var(--ab))`});
+ els.forEach(x=>{if(x._f===undefined)x._f=x.style.fill;x.style.fill=`color-mix(in srgb,${x._f||getComputedStyle(x).fill} 70%,var(--ab))`});
  const up=()=>{setTimeout(()=>els.forEach(x=>{if(x._f!==undefined){x.style.fill=x._f;delete x._f}}),90);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true)};
  addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)},{passive:true});
 const figTapNow=()=>figTap&&Date.now()-figTap.t<900?figTap:null;
