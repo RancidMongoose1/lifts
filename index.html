@@ -263,7 +263,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .advk{width:44px;height:40px;display:grid;place-items:center;color:var(--mut);background:none;border-radius:12px;flex:none}.advk svg{transition:transform .2s ease}.advk.on svg{transform:rotate(180deg)}.advk.on{color:var(--ink)}
 .met2{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;gap:8px;align-items:center;min-height:40px;margin-top:-2px;cursor:default}
 .met2 .advk{width:40px;justify-self:center}.met2 .mt{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mut);line-height:1.35;padding:0 4px;font-variant-numeric:tabular-nums}.met2 .mt b{color:var(--ink)}
-.met2.dn{min-height:0;padding-bottom:6px}
+.met2.dn{min-height:0;padding-bottom:6px;grid-template-columns:34px minmax(0,1fr)}
 .mcar{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}.mcar button{flex:none;min-width:44px;min-height:44px;padding:4px 12px;border-radius:12px;background:var(--sf);font-weight:700;font-size:14px;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.mcar button small{font-size:11px;font-weight:600;color:var(--mut)}.mcar button.s small{color:inherit;opacity:.75}.mcar button.s{background:var(--ink);color:var(--bg)}
 
 .met .metl{justify-content:space-between}.met.dn{padding-top:0}.mets{display:flex;gap:8px;margin:0;padding:2px 4px 4px;font-size:13px;color:var(--mut)}.mets b{color:var(--ink);font-size:12px;flex:none}.metp{display:block;font-size:13px;margin:0 0 8px}
@@ -282,9 +282,8 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .exc.dn .exhd .t{opacity:.7}
 .exb{padding:0 16px 14px}
 .exb.anim{animation:fold .22s ease}
-.fxb{display:flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 6px -6px;padding:0 6px;font-weight:600;font-size:15px;color:var(--ink);background:none}
-.exc.fx{margin:0 -14px 12px;border-radius:16px}.exc.fx .sww{border-radius:16px}
-.exc.fx .exhd{padding:12px 12px 8px}.exc.fx .exb{padding:0 8px 10px}
+.fxb{display:flex;align-items:center;gap:6px;min-height:44px;margin:-4px 0 4px -6px;padding:0 6px;font-weight:600;font-size:15px;color:var(--ink);background:none}
+.exc.fx .exhd{padding:16px 16px 8px}
 .exc.fx .advh{margin-top:6px;padding:6px 4px}.exc.fx .advs{padding:0 10px;margin-top:6px}.exc.fx .advr{padding:10px 12px}
 .exc.fx .advrow{padding:2px 0 10px}.exc.fx .advrow .ds{padding:0 12px}
 @keyframes fold{from{opacity:0;transform:translateY(-6px)}}
@@ -2121,21 +2120,23 @@ function advHtml(it,i,ex){return ""}
 // Advanced metrics on a ticked set: one line per part (the set, then each sub-set). Tap a line to open its controls under it.
 const RG0=[0,0],TM0=[2,1];
 // Range of motion and down/up time are only recorded for exercises whose plan sets them (Range & tempo in the workout page).
-function metInit(it,o){const t=it.tg||{};if(!o.rg&&t.rg)o.rg=[...t.rg];if(!o.tm&&t.tm)o.tm=[...t.tm];(o.d||[]).forEach(x=>{if(!x.rg&&o.rg)x.rg=[...o.rg];if(!x.tm&&o.tm)x.tm=[...o.tm]})}
+function metInit(it,o){const t=it.tg||{},r=t.rec||{};if(!o.rg&&t.rg&&r.rg)o.rg=[...t.rg];if(!o.tm&&t.tm&&r.tm)o.tm=[...t.tm];(o.d||[]).forEach(x=>{if(!x.rg&&o.rg)x.rg=[...o.rg];if(!x.tm&&o.tm)x.tm=[...o.tm]})}
 function metTxt(o){return [o.rg?rgShort(o.rg).replace(/^f/,"F"):"",o.tm?`${o.tm[0]} s down, ${o.tm[1]} s up`:"",o.rir!=null&&o.rir!==""?(o.rir===5?"5+":o.rir)+" left":"reps left?"].filter(Boolean).join(" · ")}
-const metSum=o=>[(o.rir!=null&&o.rir!==""?(o.rir===5?"5+":o.rir):"–")+" RIR",o.rg?(100-o.rg[0]-o.rg[1])+"% ROM":"",o.tm?`ecc ${o.tm[0]} s`:"",o.tm?`con ${o.tm[1]} s`:""].filter(Boolean).join(" · ");
-function metHtml(it,i,j,ex){const s=it.sets[j];if(!it.adv)return "";metInit(it,s);const t=it.tg||{},g=sugg(it.ex,it.tg),sub=s.d||[];
+// Which advanced metrics this exercise's plan records (all off = no set drop-down in the tracker).
+function trackMet(it){const t=it.tg||{},r=t.rec||{};return {rir:r.rir===true,rg:!!(t.rg&&r.rg),tm:!!(t.tm&&r.tm)}}
+const metSum=o=>[o.rir!=null&&o.rir!==""?(o.rir===5?"5+":o.rir)+" RIR":"",o.rg?(100-o.rg[0]-o.rg[1])+"% ROM":"",o.tm?`ecc ${o.tm[0]} s`:"",o.tm?`con ${o.tm[1]} s`:""].filter(Boolean).join(" · ");
+function metHtml(it,i,j,ex){const s=it.sets[j];if(!it.adv)return "";const tw=trackMet(it);if(!tw.rir&&!tw.rg&&!tw.tm)return "";metInit(it,s);const t=it.tg||{},g=sugg(it.ex,it.tg),sub=s.d||[];
  const parts=[s].concat(sub);
  // A ticked set is fixed: its values show as text, no arrow. Untick it to change them.
- if(s.done)return `<div class="met2 dn"><span></span><span class="mt">${parts.map((o,n)=>`<span>${parts.length>1?`<b>${n?"Sub "+n:"Main"}</b> `:""}${metSum(o)}</span>`).join("")}</span><span></span></div>`;
+ if(s.done)return parts.every(o=>!metSum(o))?"":`<div class="met2 dn"><span></span><span class="mt">${parts.map((o,n)=>`<span>${parts.length>1?`<b>${n?"Sub "+n:"Main"}</b> `:""}${metSum(o)}</span>`).join("")}</span></div>`;
  const op=it.rj===j,pn=op?Math.min(it.rp||0,parts.length-1):0,o=parts[pn],k=pn?pn-1:null,kk=k==null?"":k,ks=k==null?"":"-"+k;
  let h=`<div class="met2"><span></span><span class="mt">${op?"":`<span>${metSum(s)}${sub.length?` · +${sub.length}`:""}</span>`}</span><button class="advk${op?" on":""}" data-a="metOpen" data-i="${i}" data-j="${j}" data-k="" aria-expanded="${op}" aria-label="Advanced metrics for set ${j+1}">${svg("down",18)}</button></div>`;
  if(!op)return h;
  h+=`<div class="metb">`;
  if(parts.length>1)h+=`<div class="mcar" role="tablist" aria-label="Sub-sets">${parts.map((x,n)=>`<button role="tab" aria-selected="${n===pn}" class="${n===pn?"s":""}" data-a="metPart" data-i="${i}" data-j="${j}" data-v="${n}"><small>${n?"Sub-set "+n:"Main set"}</small><span>${x.w!==""&&x.w!=null?esc(x.w):"–"} ${U()} · ${x.r!==""&&x.r!=null?esc(x.r):"–"} reps</span></button>`).join("")}</div>`;
- h+=`${t.rec&&t.rec.rir?`<span class="rl">Reps left</span><div class="rq" role="group" aria-label="Reps left">${[0,1,2,3,4,5].map(v=>`<button class="${o.rir===v?"s":""}${g&&g.left!=null&&Math.min(5,Math.max(0,g.left))===v?" tg":""}" data-a="metRir" data-i="${i}" data-j="${j}" data-k="${kk}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div>`:""}
-${o.rg?`<span class="rl" id="dsv-rg-${i}-${j}${ks}" data-short="1">${dsShort("rg",o)}</span>${dsHtml("rg",i,o.rg,["Stretched end","Contracted end"],j,t.rg,k)}`:""}
-    ${o.tm?`<span class="rl" id="dsv-tm-${i}-${j}${ks}" data-short="1">${dsShort("tm",o)}</span>${dsHtml("tm",i,o.tm,["Eccentric","Concentric"],j,t.tm,k)}`:""}</div>`;
+ if(tw.rir)h+=`<span class="rl">Reps left</span><div class="rq" role="group" aria-label="Reps left">${[0,1,2,3,4,5].map(v=>`<button class="${o.rir===v?"s":""}${g&&g.left!=null&&Math.min(5,Math.max(0,g.left))===v?" tg":""}" data-a="metRir" data-i="${i}" data-j="${j}" data-k="${kk}" data-v="${v}">${v===5?"5+":v}</button>`).join("")}</div>`;
+h+=`${o.rg&&tw.rg?`<span class="rl" id="dsv-rg-${i}-${j}${ks}" data-short="1">${dsShort("rg",o)}</span>${dsHtml("rg",i,o.rg,["Stretched end","Contracted end"],j,t.rg,k)}`:""}
+    ${o.tm&&tw.tm?`<span class="rl" id="dsv-tm-${i}-${j}${ks}" data-short="1">${dsShort("tm",o)}</span>${dsHtml("tm",i,o.tm,["Eccentric","Concentric"],j,t.tm,k)}`:""}</div>`;
  return h}
 // Built-in calibrator. Today's max comes from the latest ticked set that says how hard it was:
 // a warm-up with its reps left, else a working set (its reps left, or the plan's if not given). The working sets then aim from it.
