@@ -166,7 +166,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .fig2 .vw.off{opacity:0;pointer-events:none}
 .fig2 path.pr{opacity:.62;transition-duration:.06s}
 .fig3{border-radius:14px}.fig3 .abg{fill:var(--ab)}.fig3 g.ast{fill:var(--abody);opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s .32s}.fig3 g.ast.on{opacity:1;visibility:visible;transition:opacity .32s ease}
-.fig3 path{vector-effect:none;fill-rule:nonzero}.fig3 path[fill="#242426"],.fig3 path[fill="#893bcc"]{fill:var(--abody)}.fig3 [stroke="#050407"]{stroke:var(--aout)}.fig3 .alb text{fill:var(--alab);font-family:-apple-system,system-ui,sans-serif;font-size:28px}.fig3 .alb polyline{stroke:var(--alab)}.fig3 .alb circle{stroke:var(--alab);stroke-width:2.5px}.fig3 .alb>g{cursor:pointer;transition:opacity .32s ease}.fig3 .alb>g.x{opacity:0;pointer-events:none}.fig3 .alb>g.dm{opacity:.45}.fig3 .alb text{paint-order:stroke;stroke:var(--ab);stroke-width:5px;stroke-linejoin:round}
+.fig3 path{vector-effect:none;fill-rule:nonzero}.fig3 g.ast.old{opacity:1;visibility:visible;transition:none}.fig3 g.ast.old .alb{opacity:0}.fig3 .alb{transition:opacity .25s ease}.fig3.foc .alb{opacity:0;pointer-events:none}.fig3 path.pr{opacity:1}.fig3 path[data-hit]{fill:transparent!important;stroke:transparent!important;stroke-width:22px;vector-effect:non-scaling-stroke;pointer-events:all}.fig3 path[data-hit="2"]{stroke-width:0;pointer-events:fill}.fig3 path[fill="#242426"],.fig3 path[fill="#893bcc"]{fill:var(--abody)}.fig3 [stroke="#050407"]{stroke:var(--aout)}.fig3 .alb text{fill:var(--alab);font-family:-apple-system,system-ui,sans-serif;font-size:28px}.fig3 .alb polyline{stroke:var(--alab)}.fig3 .alb circle{stroke:var(--alab);stroke-width:2.5px}.fig3 .alb>g{cursor:pointer;transition:opacity .32s ease}.fig3 .alb>g.x{opacity:0;pointer-events:none}.fig3 .alb>g.dm{opacity:.45}.fig3 .alb text{paint-order:stroke;stroke:var(--ab);stroke-width:5px;stroke-linejoin:round}
 .fzb{position:absolute;left:4px;top:4px;width:38px;height:38px;border-radius:19px;background:var(--bg);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .fzb.fzin{animation:fzin .3s ease}
 @keyframes fzin{from{opacity:0;transform:scale(.85)}}
@@ -188,7 +188,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .figs.one{grid-template-columns:1fr;max-width:60%;margin:0 auto}
 .fzn{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}.fzn b{font-size:16px}
 .fzl .li.on b{text-decoration:underline;text-underline-offset:3px}
-.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:16px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-top:16px}.itx .legend{margin-top:10px}.exh .lbl .itp{margin:-4px 0 -4px 6px}
 .legend span{text-align:center;font-size:12px;color:var(--mut)}
 .legend i{display:block;height:8px;border-radius:4px;margin-bottom:5px;background:var(--ink)}
 /* live workout */
@@ -1431,14 +1431,23 @@ const tMus=t=>t?(t.startsWith("h:")?headMus(t.slice(2)):t):null;
 const ADR={};function aDraws(set){if(ADR[set])return ADR[set];const o=new Set(),re=/<path([^>]*?)\/?>/g;let x;
  while((x=re.exec(ART[set].g))){const k=/data-k="([^"]+)"/.exec(x[1]);if(k&&/fill="#893bcc"/i.test(x[1])){const t=atg(set,k[1]);if(t){o.add(t);o.add(tMus(t))}}}return ADR[set]=o}
 const fillA=v=>v==null?"var(--anone)":TC[tierOf(v).i];
+// Every target a set draws, purple or grey.
+const ADA={};function aHas(set){if(ADA[set])return ADA[set];const o=new Set();for(const x of ART[set].g.matchAll(/data-k="([^"]+)"/g)){const t=atg(set,x[1]);if(t){o.add(t);o.add(tMus(t))}}return ADA[set]=o}
 function inView(v,k,id){if(k==="r")return !!(AL2[id]&&AL2[id][v]);
  if(k==="m"){const s=AL2[regOf(id)];return !!(AL3[id]&&AL3[id][v])||!!(s&&s[v]&&aDraws(s[v]).has(id))}
  const m=headMus(id);return !!(AL3[m]&&AL3[m][v]&&AL3[m][v].some(s=>aDraws(s).has("h:"+id)))}
+// A muscle can also be shown on a side where it is only a grey edge (v83: no jump to the other side).
+function canShow(v,m){const s=AL2[regOf(m)];return inView(v,"m",m)||!!(s&&s[v]&&aHas(s[v]).has(m))}
 function viewFor(k,id,pref){return [pref,fz.v,"front","back"].find(v=>v&&inView(v,k,id))||"front"}
 // The set on screen now (null at level 1).
 function aSet(){if(!fz.r)return null;if(fz.m){const L=AL3[fz.m]&&AL3[fz.m][fz.v];if(L)return L[Math.min(fz.l||0,L.length-1)]}
  const s=AL2[fz.r];return s[fz.v]||s.front||s.back}
-function camTarget(){const s=aSet(),f=s?ART[s].f:ART.l1f.f,S=Math.max(f[2],f[3]);return [f[0]+f[2]/2,f[1]+f[3]/2,S]}
+// Each view's mirror line. Close-ups drawn for the right of the screen are mirrored when the left side was tapped.
+const AMID={front:0,back:900};
+function aMir(set){if(!set||!fz.m||fz.s!=="l")return false;const f=ART[set].f;return f[0]+f[2]/2>AMID[ART[set].v]+40}
+// A muscle with no close-up: the camera frames that muscle on the tapped side ([x, y, w, h], set by figSync).
+let aFoc=null;
+function camTarget(){const s=aSet();let f=s?(aFoc||ART[s].f):ART.l1f.f,cx=f[0]+f[2]/2;if(aMir(s))cx=2*AMID[ART[s].v]-cx;return [cx,f[1]+f[3]/2,Math.max(f[2],f[3])]}
 let cam=null,camRaf=0;
 function camSet(el,c){el.setAttribute("viewBox",`${(c[0]-c[2]/2).toFixed(2)} ${(c[1]-c[2]/2).toFixed(2)} ${c[2].toFixed(2)} ${c[2].toFixed(2)}`)}
 function camGo(el,t,anim){cancelAnimationFrame(camRaf);
@@ -1450,34 +1459,67 @@ function camGo(el,t,anim){cancelAnimationFrame(camRaf);
 let figEl=null,figMs={},figTap=null,figLvl=1;
 function figBuild(){const w=document.createElement("div");
  w.innerHTML=`<svg class="fig2 fig3" viewBox="0 0 10 10" role="img" aria-label="Muscle figure, anterior and posterior"><rect class="abg" x="-5000" y="-5000" width="12000" height="12000"/></svg>`;return w.firstChild}
-// Add a set's artwork the first time it is needed; each named path learns what it stands for.
+// Bounding box of an element in figure units.
+function aBox(e){const M=figEl.querySelector(".abg").getScreenCTM().inverse().multiply(e.getScreenCTM()),b=e.getBBox();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ [[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].forEach(([x,y])=>{const X=M.a*x+M.c*y+M.e,Y=M.b*x+M.d*y+M.f;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});return [x0,y0,x1-x0,y1-y0]}
+// Add a set's artwork the first time it is needed; each named path learns what it stands for. Small muscles in
+// zoomed views get an invisible wider outline on top, so they are easier to tap (v83).
 function aMake(set){let g=figEl.querySelector(`g.ast[data-set="${set}"]`);if(g)return g;
  g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","ast");g.dataset.set=set;g.innerHTML=ART[set].g;
  g.querySelectorAll("path[data-k]").forEach(p=>{const t=atg(set,p.dataset.k);if(t)p.dataset.t=t;if(/^#893bcc$/i.test(p.getAttribute("fill")||""))p.dataset.p="1"});
- g.querySelectorAll(".alb > g[data-n]").forEach(l=>{const k=ALBK[set]&&ALBK[set][l.dataset.n],t=k&&atg(set,k);if(!t)return;l.dataset.t=t;l.dataset.p=g.querySelector(`path[data-k="${k}"][data-p="1"]`)?"1":""});
- figEl.appendChild(g);g.getBoundingClientRect();return g}
-// Colour and tap target of every path for the current level. CSS fades the sets in and out.
+ g.querySelectorAll(".alb > g[data-n]").forEach(l=>{const k=ALBK[set]&&ALBK[set][l.dataset.n],t=k&&atg(set,k);if(!t)return;l.dataset.t=t;l.dataset.p=g.querySelector(`path[data-k="${k}"][data-p="1"]`)?"1":"";
+  const c=l.querySelector("circle");if(c)l.dataset.s=+c.getAttribute("cx")<485?"l":"r"});
+ figEl.appendChild(g);g.getBoundingClientRect();
+ if(set!=="l1f"&&set!=="l1b"){const F=ART[set].f,px=330/Math.max(F[2],F[3]);
+  g.querySelectorAll("path[data-t]").forEach(p=>{if(p.closest("[clip-path]")||!p.dataset.p)return;const b=aBox(p);if(Math.min(b[2],b[3])*px>=30)return;p.dataset.tn="1";
+   const h=p.cloneNode(false);h.dataset.hit="1";h.removeAttribute("fill");p.parentNode.appendChild(h)});
+  // Then a see-through copy of every highlighted shape above the wide outlines, so a tap inside a shape still finds it.
+  g.querySelectorAll('path[data-hit="1"]').forEach(h=>{const pa=h.parentNode;if(pa._core)return;pa._core=1;
+   pa.querySelectorAll("path[data-t]:not([data-hit])").forEach(p=>{if(p.closest("[clip-path]"))return;const c=p.cloneNode(false);c.dataset.hit="2";c.removeAttribute("fill");pa.appendChild(c)})})}
+ return g}
+// Colour and tap target of every path for the current level. A newly shown set fades in on top while the old one stays
+// solid underneath, so no lines show through mid-fade.
 function figSync(ms,anim){const el=figEl,s=aSet(),show=s?[s]:["l1f","l1b"],lv=fz.m&&AL3[fz.m]&&AL3[fz.m][fz.v]?3:fz.r?2:1;
- show.forEach(aMake);
- el.querySelectorAll("g.ast").forEach(g=>{const on=show.includes(g.dataset.set);g.classList.toggle("on",on);if(!on)return;
+ show.forEach(aMake);aFoc=null;
+ el.querySelectorAll("g.ast").forEach(g=>{const on=show.includes(g.dataset.set),was=g.classList.contains("on");
+  if(!on){if(was&&anim){g.classList.add("old");clearTimeout(g._t);g._t=setTimeout(()=>g.classList.remove("old"),360)}g.classList.remove("on");return}
+  if(!was){clearTimeout(g._t);g.classList.remove("old");el.appendChild(g);g.getBoundingClientRect()}g.classList.add("on");
+  const mir=aMir(g.dataset.set);if(String(mir)!==g.dataset.mir){g.dataset.mir=mir;g.setAttribute("transform",mir?`translate(${2*AMID[ART[g.dataset.set].v]} 0) scale(-1 1)`:"");
+   g.querySelectorAll(".alb text").forEach(tx=>{const x=+tx.getAttribute("x"),an=tx.dataset.an||(tx.dataset.an=tx.getAttribute("text-anchor")||"start");
+    if(mir){tx.setAttribute("transform",`matrix(-1 0 0 1 ${2*x} 0)`);tx.setAttribute("text-anchor",an==="start"?"end":an==="end"?"start":an)}else{tx.removeAttribute("transform");tx.setAttribute("text-anchor",an)}})}
   g.querySelectorAll("path[data-t],.alb>g[data-t]").forEach(p=>{const lab=p.tagName==="g";const t=p.dataset.t,m=tMus(t),r=regOf(m),hd=t.startsWith("h:")?t.slice(2):null,pur=p.dataset.p==="1";let f="",c="",a="",v="";
    if(lv===1){if(pur){f=fillA(regScore(r,ms));a="fzr";v=r}}
-   else if(lv===2){if(pur&&r===fz.r){f=fillA(mScore(m,ms));if(fz.m&&fz.m!==m)c="dm";a="fzm";v=m}else if(r===fz.r){a="fzm";v=m}else if(r){a="fzr";v=r}}
+   else if(lv===2){if((pur&&r===fz.r)||(fz.m&&m===fz.m)){f=fillA(mScore(m,ms));if(fz.m&&fz.m!==m)c="dm";a="fzm";v=m}else if(r===fz.r){a="fzm";v=m}else if(r){a="fzr";v=r}}
    else{if(pur&&m===fz.m){f=fillA(mScore(m,ms));if(hd){if(fz.h&&fz.h!==hd)c="dm";a="fzh";v=hd}else{a="fzm";v=m}}
     else if(pur){f=fillA(mScore(m,ms));c="dm";a="fzm";v=m}else if(r===fz.r){a="fzm";v=m}else if(r){a="fzr";v=r}}
    if(lab){p.setAttribute("class",!f?"x":c);const dt=p.querySelector("circle");if(dt)dt.style.fill=f;if(f){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}return}
-   if(c&&f)f=`color-mix(in srgb,${f} 36%,var(--abody))`;p.style.fill=f;p.setAttribute("class",(a?"tap ":"")+c);if(a){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}})});
+   if(c&&f)f=`color-mix(in srgb,${f} 36%,var(--abody))`;p.style.fill=f;p.setAttribute("class",(a?"tap ":"")+c);if(a){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}});
+  // Level 2 with a muscle picked that has no close-up: frame that muscle, on the side that was tapped.
+  if(lv===2&&fz.m){let ps=[...g.querySelectorAll(`path[data-t]:not([data-hit])`)].filter(p=>tMus(p.dataset.t)===fz.m);const sd=ps.filter(p=>p.dataset.s===fz.s);if(sd.length)ps=sd;
+   if(ps.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ps.forEach(p=>{const b=aBox(p);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])});
+    const F=ART[g.dataset.set].f,S=Math.min(Math.max(F[2],F[3]),Math.max(520,(x1-x0)*2.6,(y1-y0)*1.8));aFoc=[(x0+x1)/2-S/2,(y0+y1)/2-S/2,S,S]}}});
  if(fz.r)el.dataset.a="fzout";else delete el.dataset.a;
- el.classList.toggle("zm",!!fz.r);
+ el.classList.toggle("zm",!!fz.r);el.classList.toggle("foc",!!aFoc);
  camGo(el,camTarget(),anim)}
 function figMount(){const slot=document.getElementById("figslot");if(!slot)return;
  if(!figEl){figEl=figBuild();slot.appendChild(figEl);figSync(figMs,false);return}
  slot.appendChild(figEl);figEl.getBoundingClientRect();figSync(figMs,true)}
-// Press feedback on every path that shares the target, and which view and side a tap landed on.
-document.addEventListener("pointerdown",e=>{const t=e.target.closest&&e.target.closest(".fig3 path.tap");if(!t)return;
- const set=t.closest("g.ast").dataset.set;figTap={v:ART[set].v,s:t.dataset.s||"l",t:Date.now()};
- const els=[...t.closest("g.ast").querySelectorAll(`path.tap[data-a="${t.dataset.a}"][data-v="${t.dataset.v}"]`)];
- els.forEach(x=>x.classList.add("pr"));const up=()=>{setTimeout(()=>els.forEach(x=>x.classList.remove("pr")),90);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true)};
+// Press feedback (a darker fill, not see-through) on every shape that shares the target, and which view and side a
+// tap landed on (flipped when the close-up is mirrored).
+// A press on a big shape right beside a tiny one (teres minor, rhomboid) goes to the tiny one.
+function aNear(t,x,y){if(t.tagName!=="path"||t.dataset.tn)return t;
+ for(const r of [6,11])for(let i=0;i<8;i++){const a=i*Math.PI/4,el=document.elementFromPoint(x+r*Math.cos(a),y+r*Math.sin(a));
+  if(el&&el.dataset&&el.dataset.tn&&el.classList.contains("tap")&&el.closest("g.ast")===t.closest("g.ast"))return el}
+ return t}
+let figRe=null;
+document.addEventListener("click",e=>{const r=figRe;figRe=null;if(!r||Date.now()-r.t>900||!e.target.closest||!e.target.closest(".fig3"))return;
+ e.stopPropagation();e.preventDefault();if(A[r.el.dataset.a])A[r.el.dataset.a](r.el.dataset)},true);
+document.addEventListener("pointerdown",e=>{let t=e.target.closest&&e.target.closest(".fig3 path.tap,.fig3 .alb>g[data-a]");figRe=null;if(!t)return;
+ const n=aNear(t,e.clientX,e.clientY);if(n!==t){t=n;figRe={el:n,t:Date.now()}}
+ const g=t.closest("g.ast"),set=g.dataset.set;let sd=t.dataset.s||"r";if(g.dataset.mir==="true")sd=sd==="l"?"r":"l";figTap={v:ART[set].v,s:sd,t:Date.now()};
+ const els=[...g.querySelectorAll(`path.tap[data-a="${t.dataset.a}"][data-v="${t.dataset.v}"]:not([data-hit])`)];
+ els.forEach(x=>{x._f=x.style.fill;x.style.fill=`color-mix(in srgb,${x._f||getComputedStyle(x).fill} 70%,var(--ab))`});
+ const up=()=>{setTimeout(()=>els.forEach(x=>{if(x._f!==undefined){x.style.fill=x._f;delete x._f}}),90);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true)};
  addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)},{passive:true});
 const figTapNow=()=>figTap&&Date.now()-figTap.t<900?figTap:null;
 function figScroll(){const w=document.querySelector(".fwrap,.figs");if(!w)return;const r=w.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)w.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
@@ -1914,7 +1956,7 @@ function figPanel(ms){
  // Labels sit in the figure's corners, so the back button moves beside the side switch (v78).
  let h=`<div class="fwrap"><div id="figslot"></div></div>`;
  if(!fz.r)h+=`<div class="figl"><span>Anterior</span><span>Posterior</span></div>`;
- else{const ok=v=>fz.m?inView(v,"m",fz.m):inView(v,"r",fz.r);
+ else{const ok=v=>fz.m?canShow(v,fz.m):inView(v,"r",fz.r);
   h+=`<div class="fzrow">${bb}<div class="seg fzv" role="group" aria-label="Side shown">${[["front","Anterior"],["back","Posterior"]].map(([v,n])=>`<button class="${fz.v===v?"s":""}" data-a="fzv" data-v="${v}"${ok(v)?"":" disabled"}>${n}</button>`).join("")}</div></div>`;
    const L3=fz.m&&AL3[fz.m]&&AL3[fz.m][fz.v];if(L3&&L3.length>1){const li=Math.min(fz.l||0,L3.length-1);h+=`<div class="seg fzv" role="group" aria-label="Layer shown">${L3.map((x,i)=>`<button class="${i===li?"s":""}" data-a="fzl" data-v="${i}">${ACAP(x)}</button>`).join("")}</div>`}}
  return h+`<div class="fzi">${figInfo(ms)}</div>`}
@@ -1938,13 +1980,17 @@ function figInfo(ms){
 function vRanks(){
  const ms=muscleScores(),ov=overall(),w=S.body.w,lw=w.length?w[w.length-1]:null,ids=loggedIds();
  let h=`<div class="hd"><div><div class="date">Strength for your bodyweight</div><h1>Ranks</h1></div></div>`;
- const ovb=`<div class="exh"><div><div class="lbl">Overall rank</div><div class="big" style="color:${ov==null?"var(--ink)":tierOf(ov).c}">${ov==null?"Unranked":tierOf(ov).name}</div></div>${meter(ov)}</div>`,
+ const leg=S.figv!=="legacy",ovb=`<div class="exh"><div><div class="lbl">Overall rank${leg?tipB("rkey","Colour key"):""}</div><div class="big" style="color:${ov==null?"var(--ink)":tierOf(ov).c}">${ov==null?"Unranked":tierOf(ov).name}</div></div>${meter(ov)}</div>`,
   lg=`<div class="legend"><span><i style="background:${S.figv==="legacy"?"var(--line)":"var(--anone)"}"></i>None</span>${TN.map((t,j)=>`<span><i style="background:${TC[j]}"></i>${t}</span>`).join("")}</div>`;
  // Current figure: the figure and what you tapped come first, the overall rank and colour key below (v47).
- h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard">${figPanel(ms)}</div><div class="box">${ovb}${lg}</div>`;
+ h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
  if(S.figv==="legacy")h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${esc(REG[r][2])}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
  if(ids.length){const ranked=ids.map(id=>[id,bestScore(id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
-  h+=`<h2>Exercises</h2><div class="box">`+ranked.map(([id,sc])=>{const ti=tierOf(sc);return `<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(sc)} / 100${ti.next?", "+Math.round(ti.pct*100)+"% to "+ti.next:""}</small></span>${rk(sc)}</button>`}).join("")+`</div>`}
+  const row=([id,sc])=>{const ti=tierOf(sc);return `<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(sc)} / 100${ti.next?", "+Math.round(ti.pct*100)+"% to "+ti.next:""}</small></span>${rk(sc)}</button>`};
+  // Compound and isolation lifts apart, as in Stats (v83).
+  const cp=ranked.filter(([id])=>isComp(xOf(exById(id)).p)),io=ranked.filter(x=>!cp.includes(x));
+  if(cp.length)h+=`<h2>Compound exercises</h2><div class="box">${cp.map(row).join("")}</div>`;
+  if(io.length)h+=`<h2>Isolation exercises</h2><div class="box">${io.map(row).join("")}</div>`}
  h+=`<h2>Measurements</h2><div class="sum"><button class="box" style="text-align:left" data-a="height"><div class="big">${S.body.h?S.body.h+"<span class='lbl'> cm</span>":"–"}</div><div class="lbl">Height</div></button><button class="box" style="text-align:left" data-a="weight"><div class="big">${lw?toDisp(lw.kg)+"<span class='lbl'> "+U()+"</span>":"–"}</div><div class="lbl">Weight${lw?", "+pd(lw.d).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</div></button></div>`;
  if(!lw)h+=`<p class="lbl" style="padding:0 4px">Add your weight so ranks compare your lifts to your bodyweight. Until then ranks assume 75 kg.</p>`;
  return h}
@@ -2441,7 +2487,7 @@ const A={
  meton(d){S.met.on=d.v==="on";save();render()},metlead(d){S.met.lead=+d.v;save();render()},metdef(d){S.met.def=d.v.split("-").map(Number);save();render()},repset(d){S.rep=d.v;save();render()},
  fzr(d){const t=figTapNow();fz={r:d.v,m:null,h:null,v:t&&inView(t.v,"r",d.v)?t.v:viewFor("r",d.v,DEFV[d.v]),s:"l"};render();if(!t)figScroll()},
  fzm(d){if(fz.m===d.v){fz={...fz,m:null,h:null};render();return}const t=figTapNow();
-  fz={r:regOf(d.v),m:d.v,h:null,v:t&&inView(t.v,"m",d.v)?t.v:viewFor("m",d.v,fz.r===regOf(d.v)?fz.v:null),s:t?t.s:"l"};const L3=AL3[d.v]&&AL3[d.v][fz.v];fz.l=L3?Math.max(0,L3.findIndex(x=>aDraws(x).has(d.v))):0;render()},
+  fz={r:regOf(d.v),m:d.v,h:null,v:t&&canShow(t.v,d.v)?t.v:viewFor("m",d.v,fz.r===regOf(d.v)?fz.v:null),s:t?t.s:"r"};const L3=AL3[d.v]&&AL3[d.v][fz.v];fz.l=L3?Math.max(0,L3.findIndex(x=>aDraws(x).has(d.v))):0;render()},
  fzh(d){if(fz.h===d.v){fz.h=null;render();return}const m=headMus(d.v);if(m!==fz.m)fz={...fz,r:regOf(m),m,l:0};if(!inView(fz.v,"h",d.v))fz.v=viewFor("h",d.v);const L3=AL3[m]&&AL3[m][fz.v];if(L3&&!aDraws(L3[Math.min(fz.l||0,L3.length-1)]).has("h:"+d.v))fz.l=Math.max(0,L3.findIndex(x=>aDraws(x).has("h:"+d.v)));fz.h=d.v;render()},
  fzl(d){fz.l=+d.v;const L3=AL3[fz.m][fz.v],st=L3[fz.l];if(!aDraws(st).has(fz.m)){const m2=[...aDraws(st)].find(m=>!m.startsWith("h:")&&AL3[m]&&AL3[m][fz.v]&&AL3[m][fz.v].includes(st));if(m2){fz.m=m2;fz.h=null;fz.l=AL3[m2][fz.v].indexOf(st)}}if(fz.h){const L3=AL3[fz.m][fz.v];if(!aDraws(L3[fz.l]).has("h:"+fz.h))fz.h=null}render()},
  fzback(){fz=fz.m?{...fz,m:null,h:null}:{...fz,r:null,m:null,h:null};render()},
