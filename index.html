@@ -508,6 +508,20 @@ html{touch-action:manipulation}
 .cx{display:flex;align-items:center;gap:4px;margin:6px auto 0}
 .chv.up{transform:rotate(180deg)}
 .mc.pw .mw{color:var(--ink)}
+/* routine page calendar: tap a day to pick its workout; a cycle is shaded */
+.rtc .mg{gap:2px 0}
+.rtc .mc.pst{opacity:.55}
+.rtc .mc.cy{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:0}
+.rtc .mc.cy0,.rtc .mg .mc.cy:nth-child(7n+1){border-top-left-radius:10px;border-bottom-left-radius:10px}
+.rtc .mc.cy1,.rtc .mg .mc.cy:nth-child(7n){border-top-right-radius:10px;border-bottom-right-radius:10px}
+.rtc .mc.d1::before{content:"";position:absolute;left:50%;top:1px;width:12px;height:2px;margin-left:-6px;border-radius:1px;background:var(--mut)}
+.rtc .mc.sel{background:var(--bg);box-shadow:inset 0 0 0 2px var(--ink);border-radius:10px}
+.mkey i.cyk{width:14px;height:9px;border-radius:3px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.mkey i.d1k{width:12px;height:2px;border-radius:1px;background:var(--mut);vertical-align:3px}
+.rch{text-align:center;margin:6px 0 2px;font-size:13px}
+.rcp{background:var(--bg);border-radius:14px;padding:10px 12px 12px;margin:8px 2px 2px}
+.rcph{display:flex;align-items:center;justify-content:space-between;gap:8px}.rcph b{font-size:15px}
+.rcp .lbl{margin:2px 0 8px;font-size:13px}.rcp .wrap{display:flex;flex-wrap:wrap;gap:6px}.rcp .chip{background:var(--sf)}.rcp .chip.s{background:var(--ink);color:var(--bg)}
 .sheet .calb{background:var(--sf)}
 /* v36: calendars open on tap, tables */
 .calb{position:relative}
@@ -805,6 +819,7 @@ html.uil .cur-only{display:none!important}
 html:not(.uil) .calb button.cx{position:relative;background:none;border:0;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;width:auto}
 html:not(.uil) .calb button.cx::after{content:"";position:absolute;inset:-10px -28px}
 html:not(.uil) .chv.up{transform:rotate(180deg)}
+html:not(.uil) .calb.cfull{box-shadow:inset 0 0 0 2px var(--ink)}
 </style>
 </head>
 <body>
@@ -1766,7 +1781,7 @@ function vStats(){
  if(SHOW_MS)h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
  const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))];
  const iso=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));
- // v87: one table at a time, picked with the Compound/Isolation switch (no sideways swipe, no scroll box inside it).
+ // v91: one table at a time, picked with the Compound/Isolation switch (no sideways swipe, no scroll box inside it).
  if(!iso.length)prog.lc=0;
  h+=`<div class="sech"><h2>Lifts</h2><span class="h2t">${tipB("lt","What compound, isolation, Change and Sets mean")}${iso.length?`<div class="seg sm" id="lseg">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.lc||0)===i?"s":""}" data-a="lcar" data-v="${i}">${t}</button>`).join("")}</div>`:""}</span></div>`;
  h+=tipT("lt",`<p><b>Compound</b> ${nbu("lifts move two or more joints and work several muscles together, like squats, presses, rows and pull-ups.")}</p><p><b>Isolation</b> ${nbu("lifts move one joint to focus on one muscle, like curls, lateral raises and leg extensions.")}</p><p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 12 weeks before that. A dash means not done in the last 4 weeks. New means not done in the 12 weeks before.")}</p><p><b>Sets</b> ${nbu("are the sets done this week, Monday to Sunday.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
@@ -1799,7 +1814,7 @@ function idxSeries(fn){const by={};
   const b=Math.max(...segs(it.sets).map(x=>setStr(ex,x,ss.date)));if(!(b>0))return;const k=ss.date;(by[k]=by[k]||{})[it.ex]=Math.max(by[k][it.ex]||0,b)}));
  const base={};let I=1;return Object.keys(by).sort().map(k=>{const v=by[k],r=[];for(const id in v){if(!base[id])base[id]=v[id]/I;r.push(v[id]/base[id])}
   I=r.reduce((a,b)=>a+b,0)/r.length;return {x:pd(k).getTime(),y:I*100,n:Object.keys(v)}})}
-// Best of the last 4 weeks against the best of the 12 weeks before that (v87, was 9). undefined = not done in the last 4 weeks; null = nothing before to compare.
+// Best of the last 4 weeks against the best of the 12 weeks before that (v91, was 9). undefined = not done in the last 4 weeks; null = nothing before to compare.
 function idxChange(sr){const now=Date.now(),d=864e5,a=sr.filter(p=>p.x>now-28*d),b=sr.filter(p=>p.x<=now-28*d&&p.x>now-112*d);
  if(!a.length)return undefined;if(!b.length)return null;const x=Math.max(...a.map(p=>p.y)),y=Math.max(...b.map(p=>p.y));return y?(x-y)/y:null}
 // Hard sets per muscle: the main muscle counts the whole set, helper muscles half.
@@ -1854,7 +1869,7 @@ function vStatsPat(p){const exIds=loggedIds().filter(id=>xOf(exById(id)).p===p);
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
  ${sel.length===1?`<button class="lnk" data-a="pex" data-v="${sel[0]}">Exercise details${GO()}</button>`:""}</div>`;
  // History: every workout with one of the picked exercises, newest first.
- // History: the last 5 workouts with the picked exercise (averages). Tap it to open the History page with every set (v87).
+ // History: the last 5 workouts with the picked exercise (averages). Tap it to open the History page with every set (v91).
  const rec=S.sessions.filter(ss=>ss.items.some(it=>sel.includes(it.ex))).sort((a,b)=>b.start-a.start),fdt=d=>pd(d).toLocaleDateString(undefined,{day:"numeric",month:"short"});
  h+=`<button class="sech hxo" data-a="phist" data-v="${sel[0]}"><h2>History</h2><span class="lbl">${plural(rec.length,"workout")}${GO()}</span></button><div class="box hxb" data-a="phist" data-v="${sel[0]}" role="button" tabindex="0" aria-label="Open History: every set"><table class="tb"><thead><tr><th>Date</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${rec.slice(0,5).map(ss=>ss.items.filter(it=>sel.includes(it.ex)).map(it=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);
   return `<tr><td>${fdt(ss.date)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${ex.t==="r"?bwCell(a.bw):wCell(a.w)}</td></tr>`}).join("")).join("")}</tbody></table><span class="lnk" style="margin-top:10px;justify-content:center">Every set${GO()}</span></div>`;
@@ -1885,7 +1900,7 @@ function vStatsEx(ex){
  h+=advSection(ex);
  return h}
 
-// History page (v87): every set of one exercise, newest workout first, 10 workouts at a time. A set with advanced metrics
+// History page (v91): every set of one exercise, newest workout first, 10 workouts at a time. A set with advanced metrics
 // recorded (reps left, range, seconds down/up) has a chevron; tap it to open those underneath.
 function vStatsHist(ex){const rp=ex.t==="r",has=v=>v!=null&&v!=="",adv=x=>has(x.rir)||Array.isArray(x.rg)||Array.isArray(x.tm);
  const all=S.sessions.filter(ss=>ss.items.some(i=>i.ex===ex.id)).sort((a,b)=>b.start-a.start),hn=prog.hn||10,recent=all.slice(0,hn);
@@ -2167,6 +2182,28 @@ function metroLoop(){if(!metro)return;const m=metro,el=(Date.now()-m.t0)/1000,le
  m.last=sec;const c=document.getElementById("mt");if(c)c.innerHTML=`<div class="metro" role="status"><div><b>${big}</b><span>${txt} · ${tempoTxt(m.t)}</span></div><button data-a="metroOff">Stop</button></div>`;
  metroT=setTimeout(metroLoop,50)}
 /* ---------- sheets ---------- */
+const rChips=(d,k)=>[["","Rest"]].concat(S.workouts.map(w=>[w.id,esc(w.name)])).map(o=>`<button class="chip ${(d.days[k]||"")===o[0]?"s":""}" data-a="rday" data-v="${k}" data-id="${o[0]}">${o[1]}</button>`).join("");
+// The routine page's calendar. Tap a day (d.sel) to choose its workout below the grid. Cycles shade one whole cycle:
+// the one holding the chosen day, else today. A cycle's first day gets a small mark.
+function rtCal(d,t){const cyc=d.mode==="cycle",m=new Date(t.getFullYear(),t.getMonth()+(d.pm||0),1),sel=d.sel||"";
+ let c0=null,c1=null;if(cyc){const ref=sel?pd(sel):t,i=slotOf(d,ref);c0=kf(ad(ref,-i));c1=kf(ad(ref,d.len-1-i))}
+ const cell=(x,out)=>{const k=kf(x),w=wOf(d.days[slotOf(d,x)]),inC=cyc&&k>=c0&&k<=c1,cls=[out?"out":k<todayK?"pst":"",k===todayK?"tdy":"",w?"pw":"",k===sel?"sel":"",inC?"cy":"",inC&&k===c0?"cy0":"",inC&&k===c1?"cy1":"",cyc&&slotOf(d,x)===0?"d1":""].join(" ");
+  const lab=x.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+", "+(w?esc(w.name):"rest")+(cyc?", day "+(slotOf(d,x)+1):"");
+  return out?`<div class="mc ${cls}"><span class="mn">${x.getDate()}</span><span class="mw">&nbsp;</span></div>`:`<button class="mc ${cls}" data-a="rcd" data-v="${k}" aria-label="${lab}" aria-pressed="${k===sel}"><span class="mn">${x.getDate()}</span><span class="mw">${w?esc(w.name):"&nbsp;"}</span></button>`};
+ let h=`<span class="fl">Calendar</span><div class="calb rtc">${mHead(m,"rpm")}${mGrid(m,cell)}`;
+ if(cyc){const f=v=>pd(v).toLocaleDateString(undefined,{day:"numeric",month:"short"});h+=`<div class="mkey"><span><i class="cyk"></i>One cycle: ${plural(d.len,"day")}, ${f(c0)} to ${f(c1)}</span><span><i class="d1k"></i>Day 1</span></div>`}
+ if(sel){const x=pd(sel),k=slotOf(d,x),sl=slots(d).find(z=>z.k===k);
+  const ev=cyc?`every Day ${k+1} of the cycle`:d.len===14?`every ${x.toLocaleDateString(undefined,{weekday:"long"})} in week ${k>=7?"B":"A"}`:`every ${x.toLocaleDateString(undefined,{weekday:"long"})}`;
+  h+=`<div class="rcp"><div class="rcph"><b>${x.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b><button class="x" data-a="rcd" data-v="${sel}" aria-label="Close">${svg("close",16)}</button></div><p class="lbl">${sl?sl.l+(sl.g?", "+sl.g:"")+". ":""}Changes ${ev}.</p><div class="wrap">${rChips(d,k)}</div></div>`}
+ else h+=`<p class="lbl rch">Tap a day to choose its workout.</p>`;
+ return h+`</div>`}
+// Routine page draft, like the workout page's.
+const RTD="lifts-rt-draft";let rtT;
+function rtSnap(d){return JSON.stringify({n:d.name.trim(),days:d.days,len:d.len,mode:d.mode,start:d.start})}
+function rtDirty(){return !!(sheet&&sheet.kind==="rt"&&sheet.d0!==rtSnap(sheet.d))}
+function rtDraft(){clearTimeout(rtT);rtT=setTimeout(()=>{if(!sheet||sheet.kind!=="rt")return;try{if(rtDirty())localStorage.setItem(RTD,JSON.stringify({id:sheet.d.id||"",d:{name:sheet.d.name,days:sheet.d.days,len:sheet.d.len,mode:sheet.d.mode,start:sheet.d.start}}));else localStorage.removeItem(RTD)}catch(e){}},250)}
+function rtDrop(){clearTimeout(rtT);try{localStorage.removeItem(RTD)}catch(e){}}
+function rtGet(id){try{const v=JSON.parse(localStorage.getItem(RTD));return v&&v.id===(id||"")&&v.d&&v.d.days?v.d:null}catch(e){return null}}
 function vSheet(){const s=sheet;let b="";
  const head=t=>`<div class="grab"></div><div class="sh"><h3>${t}</h3><button class="x" data-a="close" aria-label="Close">${svg("close",16)}</button></div>`;
  if(s.kind==="wk"){const d=s.d;
@@ -2177,21 +2214,25 @@ function vSheet(){const s=sheet;let b="";
   <span class="fl">Exercises</span><div class="box" style="padding:12px 14px">${d.ex.length?d.ex.map((id,i)=>{const rv=d.rest[id],op=d.ropen===i,t=d.tg[id],mo=d.mopen===i;return `<div class="li wrow" data-i="${i}" style="padding:8px 0"><span class="grip" aria-hidden="true">${svg("grip",20)}</span><span class="t"><b>${esc(exById(id).name)}</b><small>${exById(id).m.map(m=>MUS[m]).join(", ")}</small><span class="pills"><button class="rpill ${t?"set":""}" data-a="wtg" data-v="${i}" aria-expanded="${d.topen===i}">Reps</button><button class="rpill ${t&&(t.rg||t.tm)?"set":""}" data-a="wmet" data-v="${i}" aria-expanded="${mo}">Range &amp; tempo</button><button class="rpill ${rv!=null?"set":""}" data-a="wrest" data-v="${i}" aria-expanded="${op}">Rest ${rv==null?(S.restLen?clock(S.restLen*1000):"off"):rv?clock(rv*1000):"off"}</button></span></span><button class="mini" data-a="wrm" data-v="${i}" aria-label="Remove">${svg("close",16)}</button></div>${op?`<div class="rlen sm">${[[null,"Default ("+(S.restLen?clock(S.restLen*1000):"off")+")"],[0,"Off"],[30],[60],[90],[120],[180],[240],[300]].map(o=>`<button class="${(rv==null?null:rv)===o[0]?"s":""}" data-a="wrv" data-i="${i}" data-v="${o[0]==null?"":o[0]}">${o[1]||clock(o[0]*1000)}</button>`).join("")}</div>`:""}${d.topen===i&&t?tgPanel(id,i,t,false):""}${mo&&t?metPanel(id,i,t):""}`}).join(""):`<p style="margin:0">No exercises yet.</p>`}</div>
   <button class="sec" data-a="pick" data-v="wk">${svg("plus",18)}Add exercise</button>
   ${d.id?`${d.sure?(u=>u.length?`<p class="note">Used in ${andList(u.map(r=>esc(r.name)))}. Those days become rest days.</p>`:"")(S.routines.filter(r=>Object.values(r.days).includes(d.id))):""}<div class="acts"><button class="sec danger" style="width:auto" data-a="delWk">${d.sure?"Confirm":"Delete workout"}</button></div>`:""}`}
+ // Routine page: full page like the workout page (Back, Save, discard prompt, draft kept). The calendar sits under Repeats;
+ // tap a day to pick its workout (every day in that slot changes). In a cycle the cycle around the chosen day (or today) is shaded.
  if(s.kind==="rt"){const d=s.d,cyc=d.mode==="cycle",wk=d.len===7||d.len===14,t=new Date();
-  const chips=k=>[["","Rest"]].concat(S.workouts.map(w=>[w.id,esc(w.name)])).map(o=>`<button class="chip ${(d.days[k]||"")===o[0]?"s":""}" data-a="rday" data-v="${k}" data-id="${o[0]}">${o[1]}</button>`).join("");
+  const chips=k=>rChips(d,k);
   let rows="",g="";slots(d).forEach(x=>{if(x.g&&x.g!==g){g=x.g;rows+=`<div class="wkh">${x.g.toUpperCase()}</div>`}
    const op=d.open===x.k;rows+=`<div class="drow ${op?"open":""}"><span class="dlb">${x.l}</span><div class="${op?"wrap":"sc"}" data-slot="${x.k}">${chips(x.k)}</div><button class="ex" data-a="rexp" data-v="${x.k}" aria-label="${op?"Show fewer workouts":"Show all workouts"}" aria-expanded="${op}">${svg("down",18)}</button></div>`});
   const ab=!cyc&&d.len===14?(slotOf(d,t)>=7?"B":"A"):"";
-  b=head(d.id?"Edit routine":"New routine")+`<label class="fl" for="rn">Name</label><input class="txt" id="rn" value="${esc(d.name)}" placeholder="e.g. Push pull legs" maxlength="30" autocomplete="off">
+  b=`<div class="pgbar"><button class="pgb" data-a="rtBack">${svg("back",22)}Back</button><h3>${d.id?"Edit routine":"New routine"}</h3><button class="pgs" data-a="saveRt">Save</button></div>`+
+  (d.disc?`<div class="disc" role="alert"><p>Discard your changes?</p><div class="btns"><button class="sec" data-a="rtDisc">Discard</button><button class="pri" data-a="rtKeep">Keep editing</button></div></div>`:"")+
+  (d.restored?`<div class="drf"><span>Carried on from where you left off.</span><button class="see" data-a="rtFresh">Start over</button></div>`:"")+
+  `<label class="fl" for="rn">Name</label><input class="txt" id="rn" value="${esc(d.name)}" placeholder="e.g. Push pull legs" maxlength="30" autocomplete="off">
   <span class="fl">Length</span><div class="stp"><b>${plural(d.len,"day")}</b><div class="bt"><button class="ib" data-a="rlen" data-v="-1" ${d.len<=1?"disabled":""} aria-label="One day shorter">${svg("minus",18)}</button><button class="ib" data-a="rlen" data-v="1" ${d.len>=28?"disabled":""} aria-label="One day longer">${svg("plus",18)}</button></div></div>
   <span class="fl">Repeats</span><div class="seg on-bg"><button class="${cyc?"":"s"}" data-a="rmode" data-v="week" ${wk?"":"disabled"}>By weekday</button><button class="${cyc?"s":""}" data-a="rmode" data-v="cycle">As a cycle</button></div>
   <div class="note">${cyc?(wk?"Day 1, Day 2 and so on, repeating from the start date.":"By weekday needs 7 or 14 days."):d.len===14?"14 days alternates week A and week B.":"The same workouts every week."}</div>`+
   (cyc?`<label class="fl" for="rs">Day 1 starts</label><input class="txt" type="date" id="rs" value="${d.start}"><div class="note">Today is Day ${slotOf(d,t)+1}.</div>`:"")+
   (ab?`<span class="fl">This week is</span><div class="seg on-bg"><button class="${ab==="A"?"s":""}" data-a="rwk" data-v="A">Week A</button><button class="${ab==="B"?"s":""}" data-a="rwk" data-v="B">Week B</button></div>`:"")+
-  `<span class="fl">Which workout on which day</span>${S.workouts.length?`<div class="box" style="padding:4px 12px 4px 14px">${rows}</div>`:`<p class="lbl">Create a workout first, then pick its days here.</p>`}`+
-  (S.workouts.length?(()=>{const m=new Date(t.getFullYear(),t.getMonth()+(d.pm||0),1);
-   return `<span class="fl">How it repeats</span><div class="calb">${mHead(m,"rpm")}${mGrid(m,(x,out)=>{const w=wOf(d.days[slotOf(d,x)]);return `<div class="mc ${out||kf(x)<todayK?"out":""} ${kf(x)===todayK?"tdy":""} ${w?"pw":""}"><span class="mn">${x.getDate()}</span><span class="mw">${w?esc(w.name):"&nbsp;"}</span></div>`})}</div>`})():"")+`
-  <div class="acts">${d.id&&S.routines.length>1?`<button class="sec danger" style="width:auto" data-a="delRt">${d.sure?"Confirm":"Delete"}</button>`:""}<button class="pri" data-a="saveRt">${d.id?"Save changes":"Create routine"}</button></div>`}
+  (S.workouts.length?rtCal(d,t):"")+
+  `<span class="fl">Or pick by day</span>${S.workouts.length?`<div class="box" style="padding:4px 12px 4px 14px">${rows}</div>`:`<p class="lbl">Create a workout first, then pick its days here.</p>`}`+
+  (d.id&&S.routines.length>1?`<div class="acts"><button class="sec danger" style="width:auto" data-a="delRt">${d.sure?"Confirm":"Delete routine"}</button></div>`:"")}
  if(s.kind==="all"){b=head(s.t==="r"?"All routines":"All workouts")+`<div style="position:relative;margin:8px 0 10px"><span style="position:absolute;left:12px;top:13px;color:var(--mut)">${svg("search",20)}</span><input class="txt" id="aq" placeholder="Search" value="${esc(s.q)}" style="padding-left:42px" autocomplete="off"></div>
   <div class="seg on-bg" style="margin-bottom:12px"><button class="${s.sort==="recent"?"s":""}" data-a="asort" data-v="recent">Recent</button><button class="${s.sort==="az"?"s":""}" data-a="asort" data-v="az">A to Z</button></div><div id="al">${allList()}</div>`}
  if(s.kind==="other"){const n=sched(new Date())[0];
@@ -2235,6 +2276,7 @@ function vSheet(){const s=sheet;let b="";
   b=head("Rest timer")+`<p class="lbl" style="margin:0">Starts when you tick a set and lets you know when it's time for the next one.</p><div class="rlen">${opts.map(o=>`<button class="${S.restLen===o?"s":""}" data-a="restLen" data-v="${o}">${o?clock(o*1000):"Off"}</button>`).join("")}</div>`+
   (run?`<button class="sec" style="margin-top:16px" data-a="restSkip">Skip this rest</button>`:"")}
  if(s.kind==="height"){b=head("Height")+`<label class="fl" for="bh">Height (cm)</label><div class="btns"><input class="txt" id="bh" inputmode="numeric" value="${esc(S.body.h)}" placeholder="e.g. 180"><button class="pri" style="width:auto" data-a="saveH">Save</button></div>`}
+ if(s.kind==="rt")return `<div class="ov full"><div class="sheet page ${s.anim?"up":""}" role="dialog" aria-label="${s.d.id?"Edit routine":"New routine"}">${b}</div></div>`;
  if(s.kind==="wk")return `<div class="ov full"><div class="sheet page ${s.anim?"up":""}" role="dialog" aria-label="${s.d.id?"Edit workout":"New workout"}">${b}</div></div>`;
  return `<div class="ov" data-a="close"><div class="sheet ${s.anim?"up":""}" role="dialog">${b}</div></div>`}
 
@@ -2285,7 +2327,7 @@ function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".she
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
  document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>{if(sl[c.dataset.slot]!=null){c.scrollLeft=sl[c.dataset.slot];return}const x=c.querySelector(".chip.s");if(!x)return;
-  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;if(sheet&&sheet.kind==="wk")wkDraft();lockScroll(!!(sheet||pick));if(sheet&&sheet.kind==="rings"){drawRings();rgMock()}}
+  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;if(sheet&&sheet.kind==="wk")wkDraft();if(sheet&&sheet.kind==="rt")rtDraft();lockScroll(!!(sheet||pick));if(sheet&&sheet.kind==="rings"){drawRings();rgMock()}}
 function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick))}
 // While a sheet is open the page behind can't move. overflow:hidden alone doesn't stop iPhone Safari, so the body is pinned in place.
 function lockScroll(on){const b=document.body,st=b.style;
@@ -2362,8 +2404,13 @@ const A={
  wkKeep(){sheet.d.disc=false;renderSheet()},
  wkFresh(){const id=sheet.d.id;wkDrop();if(id)A.editWk({id});else A.newWk()},
  wmet(d){const x=sheet.d,i=+d.v,id=x.ex[i];if(!x.tg[id]){const p=lastSets(id);x.tg[id]={s:p?p.length:3,r0:8,r1:12}}x.mopen=x.mopen===i?-1:i;x.topen=x.ropen=-1;renderSheet()},
- newRt(){menu=false;sheet={kind:"rt",anim:true,d:{name:"",days:{},len:7,mode:"week",start:todayK,open:-1}};render()},
- editRt(d){const r=S.routines.find(x=>x.id===d.id);sheet={kind:"rt",anim:true,d:{...r,days:{...r.days},open:-1}};renderSheet()},
+ newRt(){menu=false;const base={name:"",days:{},len:7,mode:"week",start:todayK,open:-1},dr=rtGet("");sheet={kind:"rt",anim:true,d:dr?{...base,...dr,days:{...dr.days},restored:true}:base,d0:rtSnap(base)};render()},
+ editRt(d){const r=S.routines.find(x=>x.id===d.id),base={...r,days:{...r.days},open:-1},dr=rtGet(r.id);sheet={kind:"rt",anim:true,d:dr?{...base,...dr,days:{...dr.days},restored:true}:base,d0:rtSnap(base)};renderSheet()},
+ rtBack(){if(rtDirty()){sheet.d.disc=true;renderSheet();const p=document.querySelector("#sh .sheet");if(p)p.scrollTop=0}else{rtDrop();sheet=null;render()}},
+ rtDisc(){rtDrop();sheet=null;render()},
+ rtKeep(){sheet.d.disc=false;renderSheet()},
+ rtFresh(){const id=sheet.d.id;rtDrop();if(id)A.editRt({id});else A.newRt()},
+ rcd(d){sheet.d.sel=sheet.d.sel===d.v?"":d.v;renderSheet()},
  rday(d){if(d.id)sheet.d.days[d.v]=d.id;else delete sheet.d.days[d.v];sheet.d.open=-1;renderSheet()},
  rexp(d){const k=+d.v;sheet.d.open=sheet.d.open===k?-1:k;renderSheet()},
  rlen(d){const x=sheet.d,n=Math.max(1,Math.min(28,x.len+ +d.v));if(n===x.len)return;
@@ -2376,8 +2423,8 @@ const A={
   const v={name:n,days,len:d.len,mode:d.mode,start:d.start||todayK};
   if(d.id){const r=S.routines.find(r=>r.id===d.id);Object.assign(r,v);if(r.id===S.activeRoutine)wsel="ar"}
   else{const r={...mkRoutine(n),...v};S.routines.push(r);if(!curR()){S.activeRoutine=r.id;wsel="ar"}else{S.ui.sr=true;wsel="sr:"+r.id}}
-  syncDays();save();sheet=null;render()},
- delRt(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}S.routines=S.routines.filter(r=>r.id!==sheet.d.id);if(!curR())S.activeRoutine=S.routines[0].id;syncDays();save();sheet=null;render()},
+  syncDays();save();rtDrop();sheet=null;render()},
+ delRt(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}S.routines=S.routines.filter(r=>r.id!==sheet.d.id);if(!curR())S.activeRoutine=S.routines[0].id;syncDays();save();rtDrop();sheet=null;render()},
  // Making a routine active starts a cycle at Day 1 today.
  useRt(d){const r=S.routines.find(x=>x.id===d.id);if(!r)return;if(r.mode==="cycle")r.start=todayK;r.used=Date.now();S.activeRoutine=r.id;wsel="ar";syncDays();save();sheet=null;render();scrollTo(0,0)},
  other(){sheet={kind:"other",anim:true};renderSheet()},
@@ -2666,7 +2713,7 @@ document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.datas
 document.addEventListener("input",e=>{const el=e.target;
  if(el.id==="rgd"&&sheet&&sheet.kind==="rings"){sheet.days=+el.value;const{days,list}=rgData("sample",sheet.days),{k,mult}=rgRings(list),w=list.length;document.getElementById("rgdl").textContent=days;document.getElementById("rgcap").textContent=`${days}-day streak · ${w} workouts`+(k>1?`. Past ${RG_CAP} rings, each ring holds ${k} workouts and is drawn up to ${mult.toFixed(1)}× thicker.`:".");drawRingsSoon()}
  else if(el.id==="wn"&&sheet){sheet.d.name=el.value;wkDraft()}
- else if(el.id==="rn"&&sheet)sheet.d.name=el.value;
+ else if(el.id==="rn"&&sheet){sheet.d.name=el.value;rtDraft()}
  else if(el.id==="nick"){S.nick=el.value.trim();saveSoon()}
  else if(el.dataset&&el.dataset.tgld!=null&&sheet){const i=+el.dataset.tgld,t=tgAt(i);if(t&&t.ld){t.ld.v=+el.value;const o=document.getElementById("ldo-"+i);if(o)o.innerHTML=ldHtml(idAt(i),i,t);tgSaved()}}
  else if(el.dataset&&el.dataset.tgi!=null&&sheet&&(sheet.kind==="wk"||sheet.kind==="ltg")){const t=tgAt(+el.dataset.tgi),v=parseInt(el.value,10);if(t&&v>0)t[el.dataset.f]=Math.min(el.dataset.f==="s"?10:50,v)}
@@ -2687,7 +2734,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
  renderSheet()});
 document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop;
  if(c.dataset&&c.dataset.car==="lift"&&c.children[1]){const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0;if(i!==(prog.lc||0)){prog.lc=i;document.querySelectorAll("#lseg button").forEach((b,j)=>b.classList.toggle("s",j===i))}}},true);
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null||e.target.dataset.tgmx!=null)){e.target.blur();return}if(e.key==="Escape"){if(pick){pick=null;renderPick()}else if(sheet){if(sheet.kind==="wk")A.wkBack();else{sheet=null;render()}}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null||e.target.dataset.tgmx!=null)){e.target.blur();return}if(e.key==="Escape"){if(pick){pick=null;renderPick()}else if(sheet){if(sheet.kind==="wk")A.wkBack();else if(sheet.kind==="rt")A.rtBack();else{sheet=null;render()}}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
 document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0])return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||!Array.isArray(v.sessions))throw 0;localStorage.setItem(K,JSON.stringify(v));S=load();ldMigAll();applyTheme();note="Backup restored: "+S.sessions.length+" workouts.";}catch(x){note="That file isn't a Lifts backup."}render()};r.readAsText(e.target.files[0])});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){save();wkDraft(true)}const n=kf(new Date());if(n!==todayK){todayK=n;render()}if(!document.hidden)autoFinish()});
