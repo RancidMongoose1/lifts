@@ -674,6 +674,7 @@ h1.greet{font-size:28px}
 .cbh{display:flex;align-items:baseline;gap:10px;padding:6px 48px 10px 8px;min-height:40px;box-sizing:border-box}.cbh b{font-size:17px;flex:1}.cbh .lbl{font-size:13px}
 .calb .streak{padding:6px 48px 10px 8px}
 .calb.cwkv .cbh,.calb.cwkv .streak{padding-right:8px}
+.calb .streak{height:64px;box-sizing:border-box} /* same height on Today, Routine and Stats */
 .streak.plan .big small{font-size:24px;color:var(--mut);font-weight:700}
 .itp{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:#0b72d6;color:#fff;font:italic 700 12px/1 Georgia,"Times New Roman",serif;vertical-align:middle;cursor:pointer;flex:none}
 .itp::after{content:"";position:absolute;inset:-11px}.itp.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #0b72d6}
@@ -1664,8 +1665,7 @@ function vToday(){
  h+=calBox("t","Your streak","",stkCell(si.from),`<span><i class="r"></i>This streak</span><span><i></i>Earlier</span><span><i class="pl"></i>Planned</span>`,
   `<div class="streak"><span class="num"><span class="big">${si.cur}</span>${flame(30)}</span><div class="sub"><b>Workout streak</b><span class="lbl">Best ${si.best}</span></div></div>`);
  if(!S.workouts.length){return h+`<div class="empty"><div class="ib">${svg("dumb",26)}</div><b>No workouts yet</b><p>Create a workout, then choose its days in your routine.</p><div class="row2"><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button><button class="sec inl" data-a="sample">Load sample data</button></div></div>`}
- // A workout in progress sits right under the streak, where today's workout card would be (Current; Legacy keeps only the bar at the bottom).
- if(S.live&&S.uiv!=="legacy")h+=liveCard();
+ 
  if(doneToday.length)h+=`<h2>Done today</h2>`+doneToday.map(s=>`<button class="box li" style="border:0;padding:16px" data-a="sess" data-id="${s.id}"><span class="ib">${svg("check")}</span><span class="t"><b>${esc(s.name)}</b><small>${dur(s.end-s.start)}, ${plural(s.items.length,"exercise")}, ${fmtV(sessVol(s))} lifted</small></span></button>`).join("");
  const left=todayW.filter(w=>!doneToday.some(s=>s.wid===w.id));
  if(S.live){}
@@ -1746,8 +1746,10 @@ function calCell(d,out,q){const k=kf(d),sel=wsel&&wsel.startsWith("cal:")?wsel.s
 // The three calendars (Today: streak, Routine: plan, Stats: history) share one box: a caption saying what it's for,
 // a Monday-first week you can step through, and a month view. Only the cells and the key differ.
 const CALK={t:"calt",r:"cal",s:"cals"};let calTop={};
-// Leaving a menu closes its calendar, any day you had picked, the open Workouts card and the + menu.
-function calCollapse(){let c=false;for(const k in CALK)if(S.ui[CALK[k]]){S.ui[CALK[k]]=false;c=true}hsel=null;wsel=null;menu=false;calTop={};if(c)save()}
+// Leaving a menu closes its calendar, any day you had picked, the open Workouts card, the saved routines/workouts lists and the + menu.
+function calCollapse(){let c=false;for(const k of [...Object.values(CALK),"sr","sw"])if(S.ui[k]){S.ui[k]=false;c=true}hsel=null;wsel=null;menu=false;calTop={};
+ // Every page opens compact: Stats back on its overview with folds shut, Ranks on the whole figure.
+ prog.view="ov";prog.hx={};if(typeof fz!=="undefined")fz={r:null,m:null,h:null,v:"front",s:"l"};if(c)save()}
 // Day number, or the month's short name on the 1st (as in the scrolling calendar).
 const dnum=d=>d.getDate()===1?`<span class="mo">${d.toLocaleDateString(undefined,{month:"short"})}</span>`:d.getDate();
 // Closed: this week; tap anywhere on it to open. Open: every week back to the start (Routine also runs 8 weeks ahead),
@@ -2424,7 +2426,7 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  if(live&&S.live){a.innerHTML=vLive()}
  else{const T=[["today","Today","cal"],["routine","Routine","rpt"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"]];
   a.innerHTML={today:vToday,routine:vRoutine,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
-  (S.live&&!(tab==="today"&&S.uiv!=="legacy")?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
+  (S.live?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;document.querySelectorAll(".cal2").forEach(c=>{const k=c.id.slice(2),t=c.querySelector(".tdy");c.scrollTop=calTop[k]!=null?calTop[k]:k==="r"&&t?t.offsetTop-6:c.scrollHeight});
