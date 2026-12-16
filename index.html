@@ -362,6 +362,10 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .toast span{flex:1}.toast button{color:var(--bg);font-weight:700;padding:4px 2px}
 .livebar{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:6;max-width:456px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .livebar span{flex:1}
+.lvc{display:flex;align-items:center;gap:12px;width:100%;background:var(--ink);color:var(--bg);border-radius:20px;padding:16px;text-align:left;margin-bottom:12px}
+.lvc .t{flex:1;min-width:0}.lvc b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvc small{display:block;font-size:13px;opacity:.72;margin-top:2px}
+.lvc .tm{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.lvc .go{display:flex;align-items:center;gap:2px;background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 10px 8px 14px;font-weight:600;font-size:14px}
 /* tab bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs button{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10.5px;font-weight:500;color:var(--mut)}
@@ -803,7 +807,7 @@ chart:'<path d="M4 20h16"/><path d="M5 15l4-4 3 3 7-8"/>',
 body:'<circle cx="12" cy="4.5" r="2.2"/><path d="M5 9h14M12 9v6M8.5 21l3.5-6 3.5 6"/>',
 settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
 flame:'<path d="M12 21c4 0 7-2.7 7-6.6 0-3.6-2.6-5.7-4-8.4-1 2.5-2.3 3.4-3.4 3.6.3-2.3-.4-4.9-2.6-6.6 0 3.6-4 6.3-4 10.6C5 18 8 21 12 21z"/>',
-plus:'<path d="M12 5v14M5 12h14"/>',dart:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M15.68 8.32L18.36 5.64M8.32 8.32L5.64 5.64M8.32 15.68L5.64 18.36M15.68 15.68L18.36 18.36"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.4 2.6L3.5 8.2"/><path d="M3.5 3.5v4.7h4.7"/><path d="M12 7.5V12l3.5 2"/>',target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',metro:'<path d="M9 3h6l4 18H5L9 3z"/><path d="M12 15l5-9"/><path d="M7.5 15h9"/>',minus:'<path d="M5 12h14"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',dart:'<circle cx="12" cy="12" r="8.85" stroke-width="2.3"/><circle cx="12" cy="12" r="4.15" stroke-width="2.3"/><circle cx="12" cy="12" r="1.45" fill="currentColor" stroke="none"/>',hist:'<path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.4 2.6L3.5 8.2"/><path d="M3.5 3.5v4.7h4.7"/><path d="M12 7.5V12l3.5 2"/>',target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',metro:'<path d="M9 3h6l4 18H5L9 3z"/><path d="M12 15l5-9"/><path d="M7.5 15h9"/>',minus:'<path d="M5 12h14"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 up:'<path d="M6 15l6-6 6 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',down:'<path d="M6 9l6 6 6-6"/>',play:'<path d="M8 5l11 7-11 7z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10a4 4 0 0 1 6 0l-2 2"/>'
 };
 const svg=(n,s)=>`<svg class="i" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1527,6 +1531,8 @@ function vToday(){
  h+=calBox("t","Your streak","",stkCell(si.from),`<span><i class="r"></i>This streak</span><span><i></i>Earlier</span><span><i class="pl"></i>Planned</span>`,
   `<div class="streak"><span class="num"><span class="big">${si.cur}</span>${flame(30)}</span><div class="sub"><b>Workout streak</b><span class="lbl">Best ${si.best}</span></div></div>`);
  if(!S.workouts.length){return h+`<div class="empty"><div class="ib">${svg("dumb",26)}</div><b>No workouts yet</b><p>Create a workout, then choose its days in your routine.</p><div class="row2"><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button><button class="sec inl" data-a="sample">Load sample data</button></div></div>`}
+ // A workout in progress sits right under the streak, where today's workout card would be (Current; Legacy keeps only the bar at the bottom).
+ if(S.live&&S.uiv!=="legacy")h+=liveCard();
  if(doneToday.length)h+=`<h2>Done today</h2>`+doneToday.map(s=>`<button class="box li" style="border:0;padding:16px" data-a="sess" data-id="${s.id}"><span class="ib">${svg("check")}</span><span class="t"><b>${esc(s.name)}</b><small>${dur(s.end-s.start)}, ${plural(s.items.length,"exercise")}, ${fmtV(sessVol(s))} lifted</small></span></button>`).join("");
  const left=todayW.filter(w=>!doneToday.some(s=>s.wid===w.id));
  if(S.live){}
@@ -1535,6 +1541,8 @@ function vToday(){
   h+=`<div class="box"><b style="display:block;font-size:17px">Rest day</b><p style="margin:4px 0 14px;color:var(--mut)">${dayLabel(curR(),t)?dayLabel(curR(),t)+". ":""}${n?`Next up: ${esc(n.w.name)} ${n.d}.`:`Your routine has no workout days yet. Set them on the Routine page.`}</p><button class="sec" data-a="other">Start a workout anyway</button></div>`}
  else h+=`<button class="sec" data-a="other">Start a workout anyway</button>`;
  return h}
+function liveCard(){const L=S.live,n=L.items.length,d=L.items.filter(it=>it.sets.length&&it.sets.every(x=>x.done)).length;
+ return `<h2>Workout in progress</h2><button class="lvc" data-a="resume"><span class="t"><b>${esc(L.name)}</b><small>${n?d+" of "+plural(n,"exercise")+" done":"No exercises yet"}</small></span><span class="tm" data-start="${L.start}">${clock(Date.now()-L.start)}</span><span class="go">Resume${svg("back",16).replace('<svg','<svg style="transform:scaleX(-1)"')}</span></button>`}
 // Morning 5:00 to 11:59, afternoon to 16:59, evening to 21:59, night otherwise.
 function greet(){const h=new Date().getHours(),p=h>=5&&h<12?"morning":h<17&&h>=12?"afternoon":h>=17&&h<22?"evening":"night";return "Good "+p+(S.nick?", "+esc(S.nick):"")}
 function card(w,other){const n=w.ex.length,dl=dayLabel(curR(),new Date());return `<div class="box wk"><h3>${esc(w.name)}</h3><span class="lbl">${dl?dl+", ":""}${n?n+(n===1?" exercise":" exercises"):"No exercises yet"}</span><button class="pri" style="margin-top:14px" data-a="start" data-id="${w.id}">${svg("play",16)}Start workout</button>${other?`<button class="sec" style="margin-top:10px" data-a="other">Start a different workout</button>`:""}</div>`}
@@ -1554,21 +1562,28 @@ const lastUse=w=>{let t=0;S.sessions.forEach(s=>{if(s.wid===w.id&&s.start>t)t=s.
 function savedWks(){const a=activeWks();return S.workouts.map((w,i)=>[w,i]).filter(x=>!a.includes(x[0])).sort((x,y)=>lastUse(y[0])-lastUse(x[0])||y[1]-x[1]).map(x=>x[0])}
 function savedRts(){return S.routines.map((r,i)=>[r,i]).filter(x=>x[0].id!==S.activeRoutine).sort((x,y)=>(y[0].used||0)-(x[0].used||0)||y[1]-x[1]).map(x=>x[0])}
 function wkDet(w,act){const u=usedOn(w,curR());
- return `<div class="det fl2"><div class="dh">${act?andList(u)+" in this routine":"Not in your active routine"}</div>${w.ex.length?w.ex.map(id=>{const p=lastSets(id);return `<div class="li"><span class="t"><small>${esc(exById(id).name)}</small></span><span class="lbl">${w.tg&&w.tg[id]?tgTxt(w.tg[id])+(tgX(w.tg[id]).length?" +"+tgX(w.tg[id]).length:""):plural(p?p.length:3,"set")}</span></div>`}).join(""):`<p class="lbl" style="margin:10px 0 0">No exercises yet.</p>`}
+ return `<div class="det${act?"":" fl2"}"><div class="dh">${act?andList(u)+" in this routine":"Not in your active routine"}</div>${w.ex.length?w.ex.map(id=>{const p=lastSets(id);return `<div class="li"><span class="t"><small>${esc(exById(id).name)}</small></span><span class="lbl">${w.tg&&w.tg[id]?tgTxt(w.tg[id])+(tgX(w.tg[id]).length?" +"+tgX(w.tg[id]).length:""):plural(p?p.length:3,"set")}</span></div>`}).join(""):`<p class="lbl" style="margin:10px 0 0">No exercises yet.</p>`}
  <div class="btns"><button class="sec" data-a="editWk" data-id="${w.id}">${svg("settings",18)}Edit</button></div></div>`}
-const wCard=(w,k)=>`<button class="wc ${wsel===k?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${wsel===k}"><b>${esc(w.name)}</b><small>${plural(w.ex.length,"exercise")}</small></button>`;
-const rCard=(r,k)=>`<button class="rc ${wsel===k?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${wsel===k}"><b>${esc(r.name)}</b><small>${rSum(r)}</small>${strip(r)}</button>`;
+// Routine and Workouts pages share one card (George, 16 Dec: make the two pages alike). What's active is a full-width card
+// with a chevron and its details attached below; saved ones are smaller cards in a carousel with details floating below.
+// The day strip on a routine marks its workout days; on an active workout it marks the days that workout is on.
+const iCard=(k,name,sub,st,wide)=>{const o=wsel===k;return `<button class="${wide?"acard":"rc"} ${o?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${o}">${wide?`<div class="top2"><b>${esc(name)}</b><span class="chv">${svg("down",18)}</span></div>`:`<b>${esc(name)}</b>`}<small>${sub}</small>${st||""}</button>`};
+const wStrip=(w,r)=>`<div class="strip" aria-hidden="true">${slots(r).map(x=>`<i class="${r.days[x.k]===w.id?"on":""}"></i>`).join("")}</div>`;
+const wCard=(w,k,act)=>iCard(k,w.name,plural(w.ex.length,"exercise"),act&&curR()?wStrip(w,curR()):"",act);
+const rCard=(r,k,act)=>iCard(k,r.name,rSum(r),strip(r),act);
+// Nothing saved yet: the same box on both pages.
+const noSaved=(t,p,a,l)=>`<div class="sech"><h2>${t}</h2><span>0</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">${p}</p><button class="sec" data-a="${a}">${svg("plus",18)}${l}</button></div>`;
 const secH=(k,t,n)=>`<button class="sech cl ${S.ui[k]?"op":""}" data-a="sec" data-v="${k}" aria-expanded="${S.ui[k]}"><h2>${t}</h2><span>${n}<span class="chv">${svg("down",16)}</span></span></button>`;
 // Routine page: the active routine, this week / month calendar, then saved routines.
 function vRoutine(){
  let h=`<div class="hd"><div><div class="date">Plan your training</div><h1>Routine</h1></div><button class="add" data-a="newRt" aria-label="New routine">${svg("plus")}</button></div>`;
  if(!S.workouts.length)return h+`<div class="empty"><b>Create a workout first</b><p>A routine says which workout you do on which day, so it needs at least one workout.</p><button class="pri inl" data-a="goNewWk">${svg("plus",18)}Create workout</button></div>`;
  const r=curR(),sr=savedRts();
- h+=vPlan()+`<div class="sech"><h2>Active routine</h2></div>`;
- if(r){const o=wsel==="ar";h+=`<button class="acard ${o?"sel":""}" data-a="csel" data-v="ar" aria-expanded="${o}"><div class="top2"><b>${esc(r.name)}</b><span class="chv">${svg("down",18)}</span></div><small>${rSum(r)}</small>${strip(r)}</button>`;
-  if(o)h+=`<div class="det">${rRows(r,true)}<div class="btns"><button class="sec" data-a="editRt" data-id="${r.id}">${svg("settings",18)}Edit routine</button></div></div>`}
- else h+=`<div class="box"><p>No active routine yet.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
- if(!sr.length)h+=`<div class="sech"><h2>Saved routines</h2><span>0</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">Routines you aren’t using right now are kept here. Make one to switch between plans, like a deload week.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
+ h+=vPlan()+`<div class="sech"><h2>Active routine</h2><span>In use now</span></div>`;
+ if(r){h+=rCard(r,"ar",true);
+  if(wsel==="ar")h+=`<div class="det">${rRows(r,true)}<div class="btns"><button class="sec" data-a="editRt" data-id="${r.id}">${svg("settings",18)}Edit routine</button></div></div>`}
+ else h+=`<div class="box"><p class="lbl" style="margin:0 0 12px">No active routine yet. A routine says which workout you do on which day.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
+ if(!sr.length)h+=noSaved("Saved routines","Routines you aren’t using right now are kept here. Make one to switch between plans, like a deload week.","newRt","New routine");
  if(sr.length){h+=secH("sr","Saved routines",sr.length);if(S.ui.sr){h+=`<div class="car" data-car="sr">${sr.slice(0,CAR).map(x=>rCard(x,"sr:"+x.id)).join("")}</div>`;const x=sr.find(y=>wsel==="sr:"+y.id);
   if(x)h+=`<div class="det fl2">${rRows(x,false)}<div class="btns"><button class="sec" data-a="editRt" data-id="${x.id}">${svg("settings",18)}Edit</button><button class="pri" data-a="useRt" data-id="${x.id}">Make active</button></div></div>`;
   if(sr.length>1)h+=`<button class="see" data-a="all" data-v="r">See all ${sr.length} routines</button>`}}
@@ -1579,8 +1594,9 @@ function vWorkouts(){
  if(!S.workouts.length)return h+`<div class="empty"><b>No workouts yet</b><p>A workout is a list of exercises, like “Push”. Your routine says which day you do it.</p><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button></div>`;
  const aw=activeWks(),sw=savedWks();
  h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
- if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true)}
- else h+=`<div class="box"><p style="margin:0">Your routine has no workout days yet. Pick some on the Routine page.</p></div>`;
+ if(aw.length)aw.forEach(w=>{h+=wCard(w,"aw:"+w.id,true);if(wsel==="aw:"+w.id)h+=wkDet(w,true)});
+ else h+=`<div class="box"><p class="lbl" style="margin:0 0 12px">Your routine has no workout days yet. Pick them on the Routine page.</p><button class="sec" data-a="tab" data-v="routine">${svg("rpt",18)}Open Routine</button></div>`;
+ if(!sw.length)h+=noSaved("Saved workouts","Workouts your routine doesn’t use are kept here, ready to swap in.","newWk","New workout");
  if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
   if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
  return h}
@@ -1630,9 +1646,9 @@ const wCell=w=>w==null?"BW":r1(toDisp(w)).toLocaleString();
 // Workout summary: a table of exercise, sets, average reps and average weight. Tap the heading for the full workout.
 function sessBlock(s,showDate){const d=pd(s.date);return `<div class="hs"><button class="hsh" data-a="sess" data-id="${s.id}"><b>${esc(s.name)}</b><span class="lbl">${showDate?d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+", ":""}${dur(s.end-s.start)}, ${fmtV(sessVol(s))}</span>${svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</button>
  <table class="tb"><thead><tr><th>Exercise</th><th>Sets</th><th>Avg reps</th><th>Avg ${U()}</th></tr></thead><tbody>${s.items.map(it=>{const ex=exById(it.ex),a=avgSets(ex,it.sets);return `<tr><td class="nm">${esc(ex.name)}</td><td>${a.n}</td><td>${r1(a.r)}</td><td>${wCell(a.w)}</td></tr>`}).join("")}</tbody></table></div>`}
-// Stats header in the same shape as Today's streak and Routine's plan: workouts in the last 4 weeks.
-function histTop(){const from=kf(ad(new Date(),-27)),n=S.sessions.filter(x=>x.date>=from&&x.date<=todayK).length;
- return `<div class="streak"><span class="num"><span class="big">${n}</span><span style="display:flex">${svg("hist",30)}</span></span><div class="sub"><b>Your history</b><span class="lbl">Last 4 weeks</span></div></div>`}
+// Stats header in the same shape as Today's streak and Routine's plan. No count (George, 16 Dec): it told you nothing new.
+function histTop(){
+ return `<div class="streak"><span class="num"><span style="display:flex">${svg("hist",30)}</span></span><div class="sub"><b>Your history</b><span class="lbl">Last 4 weeks</span></div></div>`}
 function histBelow(){if(S.ui.cals)return hsel?"":`<p class="lbl" style="padding:0 4px 8px">Tap a day to see what you lifted.</p>`;
  const m=monday(new Date()),a=kf(m),b=kf(ad(m,6)),ss=S.sessions.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>x.start-y.start);
  if(!ss.length)return `<p class="lbl" style="padding:0 4px 8px">No workouts this week yet.</p>`;
@@ -1672,12 +1688,13 @@ function hdEnd(){if(!hd)return;const x=hd;hd=null;if(!x.on)return;noClick=Date.n
   else{p.style.height="";p.style.transform="translateY(110%)";hp.full=false;setTimeout(()=>{hsel=null;render()},180);return}}
  p.style.height="";p.classList.toggle("full",hp.full);const g=p.querySelector(".hpg");if(g)g.setAttribute("aria-label",hp.full?"Show less":"Show more")}
 document.addEventListener("touchend",hdEnd);document.addEventListener("touchcancel",hdEnd);
-// Top of the plan calendar, like the streak on Today: workouts done this week out of those planned, and what's next.
+// Top of the plan calendar, like the streak on Today: what's next. Legacy also shows workouts done this week out of those planned;
+// Current dropped that count (George, 16 Dec).
 function planTop(){const m=monday(new Date());let pl=0,dn=0,nx=null;
  for(let i=0;i<7;i++){const d=ad(m,i),k=kf(d),w=sched(d)[0],did=S.sessions.some(s=>s.date===k);if(w){pl++;if(did)dn++}else if(did)dn++;
   if(!nx&&w&&k>=todayK&&!(k===todayK&&did))nx={d,w}}
  const nt=nx?(kf(nx.d)===todayK?"Today: ":nx.d.toLocaleDateString(undefined,{weekday:"long"})+": ")+esc(nx.w.name):pl?"Week done":"Nothing planned";
- return `<div class="streak plan"><span class="num"><span class="big">${dn}<small>/${pl}</small></span><span style="display:flex">${svg(S.uiv==="legacy"?"target":"dart",30)}</span></span><div class="sub"><b>Your plan this week</b><span class="lbl">${nt}</span></div></div>`}
+ return `<div class="streak plan"><span class="num">${S.uiv==="legacy"?`<span class="big">${dn}<small>/${pl}</small></span>`:""}<span style="display:flex">${svg(S.uiv==="legacy"?"target":"dart",30)}</span></span><div class="sub"><b>Your plan this week</b><span class="lbl">${nt}</span></div></div>`}
 function vPlan(){const m=monday(new Date());
  const key=S.ui.cal?`<span><i></i>Done</span><span style="text-decoration:line-through">Missed</span><span><i class="c"></i>Changed</span>`:Object.keys(S.over).some(k=>k>=kf(m)&&k<=kf(ad(m,6)))?`<span><i class="c"></i>Changed for that day only</span>`:"";
  let h=calBox("r","Your plan","",calCell,key,planTop());
@@ -2203,7 +2220,7 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  if(live&&S.live){a.innerHTML=vLive()}
  else{const T=[["today","Today","cal"],["routine","Routine","rpt"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"]];
   a.innerHTML={today:vToday,routine:vRoutine,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
-  (S.live?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
+  (S.live&&!(tab==="today"&&S.uiv!=="legacy")?`<button class="livebar" data-a="resume">${svg("dumb",20)}<span>${esc(S.live.name)}</span><span class="tm" data-start="${S.live.start}" style="flex:none">${clock(Date.now()-S.live.start)}</span></button>`:"")+
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;document.querySelectorAll(".cal2").forEach(c=>{const k=c.id.slice(2),t=c.querySelector(".tdy");c.scrollTop=calTop[k]!=null?calTop[k]:k==="r"&&t?t.offsetTop-6:c.scrollHeight});
