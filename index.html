@@ -256,7 +256,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .metl{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:2px 4px;text-align:left;font-size:13px;color:var(--mut);background:none}
 .metl b{flex:none;color:var(--ink);font-size:12px}.metl span{flex:1;min-width:0}.metl svg{flex:none;transition:transform .2s ease}.metl.op svg{transform:rotate(180deg)}.metl.op span{color:var(--ink)}
 .metb{background:var(--bg);border-radius:12px;padding:10px 12px 4px;margin:2px 0 6px}.metb .rl{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 4px}.metb .rq{margin-bottom:12px}.metb .ds{padding:0 12px}
-.sgw.nx>.sww .n{color:var(--ink)}.sgw.nx{outline:1.5px solid var(--line);outline-offset:-1px}
+.sgw.nx>.sww .n{color:var(--ink)}/* v102: the next-set outline sits above the row (an outline on .sgw was painted under the z-indexed row and showed only at its corners). */.sgw.nx{position:relative}.sgw.nx::after{content:"";position:absolute;inset:0;border:1.5px solid var(--line);border-radius:14px;pointer-events:none;z-index:2}
 .wur .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;align-items:center}.metb .ds{margin-bottom:14px}
 .exc.fx .met{padding-left:38px}
 .exrc{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;gap:2px;margin:-4px 0}
@@ -1724,11 +1724,10 @@ function wkDet(w,act,fl){const u=usedOn(w,curR());
  <div class="btns"><button class="sec" data-a="editWk" data-id="${w.id}">${svg("edit",18)}Edit</button></div></div>`}
 // Routine and Workouts pages share one card (George, 16 Dec: make the two pages alike). What's active is a full-width card
 // with a chevron and its details attached below; saved ones are smaller cards in a carousel with details floating below.
-// The day strip on a routine marks its workout days; on an active workout it marks the days that workout is on.
+// The day strip on a routine marks its workout days. Workout cards have none.
 const iCard=(k,name,sub,st,wide)=>{const o=wsel===k;return `<button class="${wide?"acard":"rc"} ${o?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${o}">${wide?`<div class="top2"><b>${esc(name)}</b><span class="chv">${svg("down",18)}</span></div>`:`<b>${esc(name)}</b>`}<small>${sub}</small>${st||""}</button>`};
-const wStrip=(w,r)=>`<div class="strip" aria-hidden="true">${slots(r).map(x=>`<i class="${r.days[x.k]===w.id?"on":""}"></i>`).join("")}</div>`;
-// v101 (George, 17 Dec): active workouts are a carousel again, like saved ones, each with its day strip.
-const wCard=(w,k,act)=>iCard(k,w.name,plural(w.ex.length,"exercise"),act&&curR()?wStrip(w,curR()):"",false);
+// v102 (George, 17 Dec): active workouts are a carousel like saved ones, with no day strip.
+const wCard=(w,k)=>iCard(k,w.name,plural(w.ex.length,"exercise"),"",false);
 const rCard=(r,k,act)=>iCard(k,r.name,rSum(r),strip(r),act);
 // Nothing saved yet: the same box on both pages.
 const noSaved=(t,p,a,l)=>`<div class="sech"><h2>${t}</h2><span>0</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">${p}</p><button class="sec" data-a="${a}">${svg("plus",18)}${l}</button></div>`;
@@ -1759,7 +1758,7 @@ function vWorkouts(){
  if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
   if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
  // Exercise bank (v101): every exercise, searchable and filterable; tap one for its guide (muscles worked, setup, tips).
- h+=`<div class="sech"><h2>Exercise bank</h2><span>${allEx().length}</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">Every exercise in Lifts with the muscles it works, how to set up, how to shift the focus and tips.</p><button class="sec" data-a="bank">${svg("search",18)}Browse exercises</button></div>`;
+ h+=`<div class="sech"><h2>Exercise bank</h2><span>${allEx().length}</span></div><div class="box"><button class="sec" data-a="bank">${svg("search",18)}Browse exercises</button></div>`;
  return h}
 // Planning calendar: a month grid. Past days show what was done (filled circle, crossed-out name if a planned workout was missed);
 // today and future show the plan. Tap a day for details; from today on, a day can be changed just for that date (S.over).
@@ -1904,9 +1903,9 @@ function vStats(){
  if(SHOW_MS)h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
  const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))];
  const iso=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));
- // v101: the notched carousel is back (George, 17 Dec): swipe between Compound and Isolation, or tap the switch. No scroll box inside a card.
+ // v102 (George, 17 Dec): notched carousel, swipe between Compound and Isolation (no switch buttons). No scroll box inside a card.
  if(!iso.length)prog.lc=0;
- h+=`<div class="sech"><h2>Lifts</h2><span class="h2t">${tipB("lt","What compound, isolation, Change and Sets mean")}${iso.length?`<div class="seg sm" id="lseg">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.lc||0)===i?"s":""}" data-a="lcar" data-v="${i}">${t}</button>`).join("")}</div>`:""}</span></div>`;
+ h+=`<div class="sech"><h2>Lifts</h2><span class="h2t">${tipB("lt","What compound, isolation, Change and Sets mean")}</span></div>`;
  h+=tipT("lt",`<p><b>Compound</b> ${nbu("lifts move two or more joints and work several muscles together, like squats, presses, rows and pull-ups.")}</p><p><b>Isolation</b> ${nbu("lifts move one joint to focus on one muscle, like curls, lateral raises and leg extensions.")}</p><p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 12 weeks before that. A dash means not done in the last 4 weeks. New means not done in the 12 weeks before.")}</p><p><b>Sets</b> ${nbu("are the sets done this week, Monday to Sunday.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
  h+=`<div class="car lcar" data-car="lift"><div class="lc"><h3>Compound</h3>${liftTable(Object.keys(PAT).filter(isComp),pats)}</div>${iso.length?`<div class="lc"><h3>Isolation</h3>${liftTable(iso,pats)}</div>`:""}</div>`;
  return h+hPanel()}
@@ -2115,9 +2114,9 @@ function vRanks(){
  if(S.figv==="legacy")h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${esc(REG[r][2])}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
  if(ids.length){const ranked=ids.map(id=>[id,bestScore(id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
   const row=([id,sc])=>{const ti=tierOf(sc);return `<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(sc)} / 100${ti.next?", "+Math.round(ti.pct*100)+"% to "+ti.next:""}</small></span>${rk(sc)}</button>`};
-  // Compound and isolation in a notched carousel with a switch, as on Stats (v101).
+  // Compound and isolation in a notched carousel you swipe, as on Stats (v102).
   const cp=ranked.filter(([id])=>isComp(xOf(exById(id)).p)),io=ranked.filter(x=>!cp.includes(x)),two=cp.length&&io.length;if(!two)prog.rc=0;
-  if(cp.length||io.length){h+=`<div class="sech"><h2>Exercises</h2>${two?`<div class="seg sm">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.rc||0)===i?"s":""}" data-a="lcar" data-id="rank" data-v="${i}">${t}</button>`).join("")}</div>`:""}</div>`;
+  if(cp.length||io.length){h+=`<div class="sech"><h2>Exercises</h2></div>`;
    h+=`<div class="car lcar" data-car="rank">${[["Compound",cp],["Isolation",io]].filter(x=>x[1].length).map(([t,l])=>`<div class="lc rkc"><h3>${t}</h3>${l.map(row).join("")}</div>`).join("")}</div>`}}
  h+=`<h2>Measurements</h2><div class="sum"><button class="box" style="text-align:left" data-a="height"><div class="big">${S.body.h?S.body.h+"<span class='lbl'> cm</span>":"–"}</div><div class="lbl">Height</div></button><button class="box" style="text-align:left" data-a="weight"><div class="big">${lw?toDisp(lw.kg)+"<span class='lbl'> "+U()+"</span>":"–"}</div><div class="lbl">Weight${lw?", "+pd(lw.d).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</div></button></div>`;
  if(!lw)h+=`<p class="lbl" style="padding:0 4px">Add your weight so ranks compare your lifts to your bodyweight. Until then ranks assume 75 kg.</p>`;
