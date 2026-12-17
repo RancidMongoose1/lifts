@@ -33,7 +33,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 /* Today's flow-field background: a fixed canvas behind the page; boxes turn see-through with a blur so the streams show softly behind them. */
 #fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:none}
 html.fx #fx{display:block}html.fx #app{position:relative;z-index:1}
-html.fx #app .box,html.fx #app .calb,html.fx #app .lvc,html.fx #app>.sec{background:color-mix(in srgb,var(--sf) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+html.fx #app .box,html.fx #app .calb,html.fx #app .lvc,html.fx #app>.sec,html.fx #app .thint{background:color-mix(in srgb,var(--sf) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 html.fx #app .hd .greet,html.fx #app .hd .date{text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
 
 .box p{margin:0 0 12px;color:var(--mut);font-size:14px}
@@ -745,6 +745,32 @@ button.sech.hxo{background:none;border:0;padding:0;font:inherit;color:inherit;cu
 .crt{display:flex;flex-direction:column;flex:1;min-width:0}.crt b{font-size:13px}.crt span{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
 .crd{font-size:20px;font-variant-numeric:tabular-nums}
 .cro .x{width:28px;height:28px;background:var(--sf)}
+
+/* Welcome and tour (v114): full-screen pages above everything. */
+#ob .obw{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;overscroll-behavior:contain}#ob .obw.oba{animation:obin .25s ease}#ob .obb.oba{animation:obfd .2s ease}
+@keyframes obfd{from{opacity:0}to{opacity:1}}
+@keyframes obin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#ob .obw.oba,#ob .obb.oba{animation:none}}
+.obi{width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.obt{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.obt .x{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);margin-right:-10px}
+.obt .skp{min-height:44px;padding:0 4px;font-weight:600;color:var(--mut);font-size:15px}
+.obdots{display:flex;gap:6px}.obdots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s}.obdots i.on{width:20px;background:var(--ink)}
+.obb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+.obb .ib{width:72px;height:72px;border-radius:22px;color:var(--ink);margin-bottom:22px}
+.obb h1{font-size:30px;margin:0 0 10px}
+.obb .lead{font-size:17px;line-height:1.45;color:var(--mut);margin:0 0 6px}
+.obb ul{margin:14px 0 0;padding:0;list-style:none}.obb li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15px;line-height:1.4;border-top:1px solid var(--line)}.obb li:first-child{border-top:0}.obb li svg{flex:none;color:var(--mut);margin-top:1px}
+.obb .fl{margin-top:22px}.obb .cap{font-size:13px;color:var(--mut);margin:8px 2px 0;line-height:1.4}
+.obb .seg{background:var(--sf)}
+.obb .two{display:flex;gap:10px}.obb .two>div{flex:1;min-width:0}.obb .two .fl{margin-top:22px}
+.obf{display:flex;flex-direction:column;gap:10px}.obf .row{display:flex;gap:10px}.obf .row>*{flex:1}
+.obgo{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.obgo button{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;background:var(--sf);text-align:left;color:var(--ink)}.obgo button .t{flex:1}.obgo button b{display:block;font-size:16px}.obgo button small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.35}.obgo button>svg{color:var(--mut)}
+.obgo .ib{width:40px;height:40px;border-radius:12px;background:var(--bg);margin:0}
+.thint{background:var(--sf);border-radius:16px;padding:12px 14px;margin:0 0 12px;display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4;color:var(--ink)}
+.thint span{flex:1}.thint button{font-weight:600;font-size:14px;color:var(--ink);flex:none;padding:0 2px}
+html:not(.uil) .thint button{position:relative}html:not(.uil) .thint button::after{content:"";position:absolute;inset:-13px -10px}
 </style>
 <style id="ui2">
 /* Interface (v68). Settings > Interface: Current applies everything below; Legacy (html.uil) keeps the v67 look.
@@ -887,6 +913,7 @@ html[data-theme=dark]:not(.uil) .sheet{box-shadow:0 -1px 0 rgba(255,255,255,.18)
 <div id="sh"></div>
 <div id="pk"></div>
 <div id="gd"></div>
+<div id="ob"></div>
 <div id="ut" aria-live="polite"></div>
 <div id="rd"></div><div id="mt"></div>
 <script>
@@ -1032,7 +1059,7 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctlv>=1&&v.ctl&&["btn","swipe","hold"].includes(v.ctl.del)?v.ctl.del:"hold"},ctlv:1,fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",figv:v.figv==="current"?"current":"legacy",uiv:v.uiv==="legacy"?"legacy":"current",fx:v.fx==="off"?"off":"on",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},notips:!!v.notips,ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal),calt:!!(v.ui&&v.ui.calt),cals:!!(v.ui&&v.ui.cals)},over:v.over&&typeof v.over==="object"?v.over:{},nick:typeof v.nick==="string"?v.nick:"",
+ const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctlv>=1&&v.ctl&&["btn","swipe","hold"].includes(v.ctl.del)?v.ctl.del:"hold"},ctlv:1,fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",figv:v.figv==="current"?"current":"legacy",uiv:v.uiv==="legacy"?"legacy":"current",fx:v.fx==="off"?"off":"on",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},notips:!!v.notips,ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal),calt:!!(v.ui&&v.ui.calt),cals:!!(v.ui&&v.ui.cals)},over:v.over&&typeof v.over==="object"?v.over:{},nick:typeof v.nick==="string"?v.nick:"",welcomed:!!v.welcomed,
   met:{on:!v.met||v.met.on!==false,lead:v.met&&[0,3,5].includes(v.met.lead)?v.met.lead:3,def:v.met&&Array.isArray(v.met.def)&&v.met.def.length===4?v.met.def:[3,0,1,0]},
   rep:["off","tg","all"].includes(v.rep)?v.rep:"tg",rirIn:v.rirIn==="p"?"p":"n",exo:v.exo&&typeof v.exo==="object"?v.exo:{},mtg:v.mtg&&typeof v.mtg==="object"?v.mtg:{}};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
@@ -2127,7 +2154,8 @@ function vSettings(){
   ["wk","Workouts",`${S.ctl.add==="swipe"?"Swipe":"Buttons"} to add, ${{hold:"hold",swipe:"swipe",btn:"buttons"}[S.ctl.del]} to delete, tips ${on(!S.notips)}`+(TEMPO?`, metronome ${on(S.met.on)}`:"")],
   ["acc","Accessibility",`${TH[S.theme]||"System"} theme, ${S.uiv==="legacy"?"Legacy":"Current"} text and tap areas`],
   ["ver","Versions and previews",`${S.figv==="current"?"Current":"Legacy"} muscle figure, Today background, streak tiles`],
-  ["data","Backup and data","Save, restore or erase"]];
+  ["data","Backup and data","Save, restore or erase"],
+  ["help","Help","Tour of the app, welcome"]];
  const cur=M.find(m=>m[0]===sset);
  if(!cur)return `<button class="bk" data-a="tab" data-v="today">${svg("back",18)}Today</button><div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
  <div class="box">${M.map(m=>`<button class="li" data-a="sset" data-v="${m[0]}"><span class="t"><b>${m[1]}</b><small>${esc(m[2])}</small></span>${svg("right",18)}</button>`).join("")}</div>`;
@@ -2146,6 +2174,9 @@ function vSettings(){
   ver:()=>`<h2>Muscle figure</h2><div class="box">${seg("figv",S.figv,[["legacy","Legacy"],["current","Current"]])}<p class="cap" style="margin:8px 0 0">Current is the new anatomy artwork: tap a group, then a muscle, to zoom in. Legacy is the earlier figure with every muscle shown at once.</p></div>
  <h2>Today background</h2><div class="box"><p>Streams drift behind Today. More workouts in the last four weeks means more streams and more red.</p>${seg("fxset",S.fx,[["on","Flow field"],["off","Plain"]])}</div>
  <h2>Streak tiles</h2><div class="box"><p>A preview of art behind the page: one tile per day, red for your streak. Not on Today yet.</p><button class="sec" data-a="tiles" style="background:var(--bg)">Open preview</button></div>`,
+  help:()=>`<h2>Tour</h2><div class="box"><p>A quick look at each part of the app.</p><button class="pri" data-a="help" data-v="t">${svg("play",16)}Take the tour</button></div>
+ <h2>Welcome</h2><div class="box"><p>Go through the first-open steps again: your name, units, height and weight.</p><button class="sec" data-a="help" data-v="w">Show welcome</button></div>
+ <h2>Page hints</h2><div class="box"><p>The short note at the top of each page the first time you open it.</p><button class="sec" data-a="hintreset">${Object.keys(S.tips).some(k=>k.startsWith("tab-"))?"Show them again":"Showing"}</button></div>`,
   data:()=>`<h2>Backup</h2><div class="box"><p>Your workouts never leave this device. Save a backup now and then (choose Save to Files).</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
  <h2>Data</h2><div class="box"><div class="btns"><button class="sec" data-a="sample">Load sample data</button><button class="sec danger" data-a="wipe">${S._wipe?"Tap again to erase":"Erase everything"}</button></div></div>`};
  return `<button class="bk" data-a="sset" data-v="">${svg("back",18)}Settings</button><div class="hd"><div><h1>${cur[1]}</h1></div></div>
@@ -2499,7 +2530,7 @@ function vGuide(){const ex=exById(guide.id),V=vaultOf(ex),x=xOf(ex);
  if(V.c&&V.c.length)w+=sec("Cues",`<ul>${V.c.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);
  if(w)b+=`<div class="box vcard vhow">${w}</div>`;
  return b}
-function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide))}
+function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide||ob))}
 
 /* ---------- render ---------- */
 // Scripted scrolls jump instead of gliding when the phone asks for reduced motion.
@@ -2525,13 +2556,72 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  [["lift","lc"],["rank","rc"]].forEach(([k,f])=>{const lc=a.querySelector(`.car[data-car="${k}"]`);if(lc&&csl[k]==null&&prog[f]&&lc.children[1])lc.scrollLeft=lc.children[1].offsetLeft-20});
  document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
- a11y(a);renderSheet();renderPick();renderGuide();figMount();fxSync()}
+ tabHint(a);a11y(a);renderSheet();renderPick();renderGuide();renderOb();figMount();fxSync()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
  document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>{if(sl[c.dataset.slot]!=null){c.scrollLeft=sl[c.dataset.slot];return}const x=c.querySelector(".chip.s");if(!x)return;
   const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;if(sheet&&sheet.kind==="wk")wkDraft();if(sheet&&sheet.kind==="rt")rtDraft();lockScroll(!!(sheet||pick));if(sheet&&sheet.kind==="tiles")drawTiles()}
-function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick||guide))}
+
+// Welcome (first open) and tour (v114). ob = {k:"w"|"t", i:page}. Settings > Help replays both.
+let ob=null;
+const TOUR=[
+ ["dumb","Workouts","A workout is a list of exercises, like “Push” or “Legs”.",["Tap + on Workouts to make one and pick its exercises.","Give each exercise a target: sets, a rep range, and if you like % of max or reps in reserve.","The exercise bank has a guide for every exercise: muscles worked, setup and tips."],"workouts"],
+ ["rpt","Routine","Your routine says which workout you do on which day.",["Repeat it every week, or as a cycle of 1 to 28 days.","Keep other routines saved and swap them in, like a deload week.","Change a single day on the plan without touching the rest."],"routine"],
+ ["cal","Today and your streak","Today shows the workout your routine has planned.",["Tap Start workout to begin, or start a different one.","Your streak counts training days in a row. Only missing a planned workout breaks it; rest days never do.","Tap the streak to see the calendar."],"today"],
+ ["check","During a workout","Log each set as you go.",["Type the weight and reps, then tick the set. The rest timer starts by itself.","Tap an exercise’s name for its page: last time, targets and tips.","Shrink the workout to use the rest of the app, then tap Finish to save it."],"today"],
+ ["chart","Stats","Every finished workout lands here.",["Your lifts are grouped by movement, like Horizontal press. Tap one for its graph.","Tap an exercise for its history, best sets and how you lifted.","The history calendar shows every training day; tap a day to see it."],"stats"],
+ ["body","Ranks","Ranks compare your best lifts with strength standards for your bodyweight.",["Each muscle on the figure is coloured by its rank. Tap it to look closer.","The tables below rank each movement and exercise.","Keep your weight up to date so ranks stay fair."],"ranks"],
+ ["settings","Settings and backup","The gear on Today opens Settings.",["Change units, theme, how you add and delete sets, and tips.","Your data is stored only on this phone. Save a backup now and then from Backup and data.","Take this tour again any time from Settings › Help."],"settings"]];
+const THINT={today:"This is your day at a glance: today’s planned workout, and your streak. Tap the streak for the calendar, and the gear for Settings.",
+ routine:"Your routine says which workout falls on which day. Tap a day on the plan to change just that day.",
+ workouts:"Your workouts live here. Tap + to make one, then tap a workout to edit it or start it.",
+ stats:"Finished workouts land here. Tap a movement for its graph, then an exercise for its history.",
+ ranks:"Ranks compare your best lifts with your bodyweight. Tap the figure to look at a muscle."};
+function obNeeded(){return !S.welcomed&&!S.workouts.length&&!S.sessions.length&&!S.live}
+function vOb(){const seg=(a,cur,opts)=>`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?"s":""}" data-a="${a}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;const o=ob,w=o.k==="w",n=w?4:TOUR.length,dots=`<div class="obdots" aria-hidden="true">${Array.from({length:n},(_,j)=>`<i class="${j===o.i?"on":""}"></i>`).join("")}</div>`;
+ const top=`<div class="obt">${dots}${w&&o.i===0?`<button class="skp" data-a="obskip">Skip</button>`:`<button class="x" data-a="obclose" aria-label="Close">${svg("close",22)}</button>`}</div>`;
+ let b="",f="";const back=o.i>0?`<button class="sec" data-a="obstep" data-v="-1">Back</button>`:"";
+ if(!w){const t=TOUR[o.i],last=o.i===n-1;
+  b=`<div class="ib">${svg(t[0],34)}</div><div class="date">${o.i+1} of ${n}</div><h1 id="obh">${t[1]}</h1><p class="lead">${t[2]}</p><ul>${t[3].map(x=>`<li>${svg("right",18)}<span>${x}</span></li>`).join("")}</ul>`;
+  f=`<button class="sec" data-a="obshow" data-v="${t[4]}" style="background:none;color:var(--mut);padding:8px">Show me</button><div class="row">${back}<button class="pri" data-a="${last?"obclose":"obstep"}" data-v="1">${last?"Done":"Next"}</button></div>`}
+ else if(o.i===0){b=`<div class="ib">${svg("dumb",34)}</div><h1 id="obh">Welcome to Lifts</h1><p class="lead">Plan your workouts, log every set, and watch your strength grow. Everything stays on this phone.</p>`;
+  f=`<button class="pri" data-a="obstep" data-v="1">Get started</button>`}
+ else if(o.i===1){b=`<h1 id="obh">About you</h1><p class="lead">A few details to set things up. You can change them later in Settings.</p>
+  <label class="fl" for="obnick">What should we call you?</label><input class="txt" id="obnick" value="${esc(S.nick)}" placeholder="Nickname (optional)" maxlength="24" autocomplete="off">
+  <span class="fl">Units</span>${seg("units",S.units,[["kg","Kilograms"],["lb","Pounds"]])}
+  <span class="fl">Rank standards</span>${seg("std",S.std,[["m","Men"],["f","Women"]])}<p class="cap">Ranks compare your lifts with strength standards for men or women.</p>`;
+  f=`<div class="row">${back}<button class="pri" data-a="obstep" data-v="1">Next</button></div>`}
+ else if(o.i===2){const lw=S.body.w.length?S.body.w[S.body.w.length-1]:null;
+  b=`<h1 id="obh">Your body</h1><p class="lead">Ranks and bodyweight exercises like pull-ups need your bodyweight. Height is kept with it.</p>
+  <div class="two"><div><label class="fl" for="obw">Weight (${U()})</label><input class="txt" id="obw" inputmode="decimal" value="${lw?toDisp(lw.kg):""}" placeholder="${S.units==="lb"?"e.g. 170":"e.g. 75"}"></div>
+  <div><label class="fl" for="obht">Height (cm)</label><input class="txt" id="obht" inputmode="numeric" value="${esc(S.body.h)}" placeholder="e.g. 180"></div></div>
+  <p class="cap" id="obbe">${o.err?esc(o.err):"You can leave these blank and add them later on the Ranks page."}</p>`;
+  f=`<div class="row">${back}<button class="pri" data-a="obbody">Next</button></div>`}
+ else{const has=S.workouts.length>0,it=(a,ic,t,s)=>`<button data-a="${a}"><span class="ib">${svg(ic,20)}</span><span class="t"><b>${t}</b><small>${s}</small></span>${svg("right",18)}</button>`;
+  b=`<h1 id="obh">${S.nick?"You’re set, "+esc(S.nick):"You’re all set"}</h1><p class="lead">How would you like to start?</p><div class="obgo">`+
+  (has?"":it("obnew","plus","Create my first workout","Pick exercises, then choose its days in your routine."))+
+  it("obtour","play","Take the tour","A quick look at each part of the app.")+
+  (has?"":it("obsample","chart","Explore with sample data","Fill the app with 12 weeks of example workouts. Erase it later in Settings."))+`</div>`;
+  f=`<button class="sec" data-a="obdone" style="background:none;color:var(--mut)">${has?"Done":"I’ll look around myself"}</button>`}
+ const fresh=!document.querySelector("#ob .obw");return `<div class="obw${fresh?" oba":""}" role="dialog" aria-modal="true" aria-labelledby="obh" tabindex="-1"><div class="obi">${top}<div class="obb${!fresh&&o.anim?" oba":""}">${b}</div><div class="obf">${f}</div></div></div>`}
+function renderOb(){const c=document.getElementById("ob");if(!c)return;const k=ob?ob.k+ob.i:"";if(c.dataset.k===k&&!ob)return;
+ const ae=document.activeElement,fid=ae&&c.contains(ae)?ae.id:"";c.innerHTML=ob?vOb():"";c.dataset.k=k;a11y(c);
+ if(ob){const f=fid&&document.getElementById(fid);if(f)f.focus();else if(ob.anim){const d=c.querySelector(".obw");d&&d.focus({preventScroll:true})}ob.anim=false}lockScroll(!!(sheet||pick||guide||ob))}
+// Swipe left or right to move through the tour.
+let obsw=null;document.addEventListener("touchstart",e=>{obsw=ob&&ob.k==="t"&&e.target.closest&&e.target.closest("#ob")&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+document.addEventListener("touchend",e=>{const g=obsw;obsw=null;if(!g||!ob)return;const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-g.t>700)return;const i=ob.i+(dx<0?1:-1);if(i<0||i>=TOUR.length)return;ob.i=i;ob.anim=true;renderOb()},{passive:true});
+function obSaveBody(){const wv=(document.getElementById("obw")||{}).value,hv=(document.getElementById("obht")||{}).value;
+ const w=wv&&wv.trim()?num(wv):null,h=hv&&hv.trim()?num(hv):null;
+ if(w!=null&&!(w>20&&w<700))return "That weight doesn’t look right.";if(h!=null&&!(h>80&&h<260))return "Height is in centimetres, between 80 and 260.";
+ if(w!=null){const l=S.body.w.length?S.body.w[S.body.w.length-1]:null;if(!l||Math.abs(toDisp(l.kg)-w)>.01){const a=S.body.w.filter(x=>x.d!==todayK);a.push({d:todayK,kg:toKg(w)});a.sort((x,y)=>x.d<y.d?-1:1);S.body.w=a}}
+ if(h!=null)S.body.h=String(Math.round(h));save();return ""}
+function obEnd(){if(ob&&ob.k==="w")S.welcomed=true;ob=null;save();render()}
+// A one-line hint the first time each tab is opened (shares S.tips and the Tips setting with the workout hints).
+function tabHint(a){if(ob||S.notips||!THINT[tab]||S.tips["tab-"+tab]||live)return;if(tab==="ranks"&&fz&&fz.r)return;const hd=a.querySelector(".hd");if(!hd)return;
+ hd.insertAdjacentHTML("afterend",`<div class="thint" role="note"><span>${THINT[tab]}</span><button data-a="tipok" data-v="tab-${tab}">Got it</button></div>`)}
+function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick||guide||ob))}
 // While a sheet is open the page behind can't move. overflow:hidden alone doesn't stop iPhone Safari, so the body is pinned in place.
 function lockScroll(on){const b=document.body,st=b.style;
  if(on&&!("lk" in b.dataset)){const y=scrollY;b.dataset.lk=y;st.position="fixed";st.top=-y+"px";st.left="0";st.right="0";st.overflow="hidden"}
@@ -2580,6 +2670,17 @@ function startLive(w){const items=(w?w.ex:[]).map((id,n)=>{const p=lastSets(id),
  S.live={wid:w?w.id:"",name:w?w.name:"Workout",start:Date.now(),items};save();live=true;scrollTo(0,0);render()}
 function num(v){const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:NaN}
 const A={
+
+ obstep(d){if(ob.k==="w"&&ob.i===1)save();ob.i=Math.max(0,ob.i+(+d.v||1));ob.err="";ob.anim=true;renderOb()},
+ obbody(){const e=obSaveBody();if(e){ob.err=e;renderOb();return}ob.err="";ob.i=3;ob.anim=true;renderOb()},
+ obskip(){obEnd()},obclose(){obEnd()},obdone(){obEnd()},
+ obtour(){if(ob&&ob.k==="w")S.welcomed=true;save();ob={k:"t",i:0,anim:true};render()},
+ obshow(d){obEnd();A.tab({v:d.v})},
+ obnew(){obEnd();A.newWk()},
+ obsample(){const keep={nick:S.nick,units:S.units,std:S.std,body:JSON.parse(JSON.stringify(S.body))};S.welcomed=true;ob=null;save();A.sample();
+  S.nick=keep.nick;S.units=keep.units;S.std=keep.std;if(keep.body.w.length)S.body.w=keep.body.w.concat(S.body.w.filter(x=>x.d<keep.body.w[0].d));if(keep.body.h)S.body.h=keep.body.h;S.welcomed=true;save();render()},
+ hintreset(){Object.keys(S.tips).forEach(k=>{if(k.startsWith("tab-"))delete S.tips[k]});S.notips=false;save();render()},
+ help(d){ob={k:d.v,i:0,anim:true};renderOb()},
  tip(d){tipOn=tipOn===d.v?"":d.v;render()},
  tab(d){if(d.v!==tab)calCollapse();tab=d.v;sset="";cmk=[];tipOn="";menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
  newWk(){menu=false;const base={name:"",days:[],ex:[],rest:{},tg:{},ropen:-1,topen:-1,mopen:-1},dr=wkGet("");sheet={kind:"wk",anim:true,d:dr?{...dr,ropen:-1,topen:-1,mopen:-1,disc:false,sure:false,restored:true}:base,d0:wkSnap(base)};render()},
@@ -2943,7 +3044,8 @@ document.addEventListener("input",e=>{const el=e.target;
  if(el.id==="tld"&&sheet&&sheet.kind==="tiles"){sheet.days=+el.value;document.getElementById("tldl").textContent=sheet.days;const b=document.querySelector(".tlbx:last-child b");if(b)b.textContent=sheet.days+(sheet.today?1:0);drawTilesSoon()}
  else if(el.id==="wn"&&sheet){sheet.d.name=el.value;wkDraft()}
  else if(el.id==="rn"&&sheet){sheet.d.name=el.value;rtDraft()}
- else if(el.id==="nick"){S.nick=el.value.trim();saveSoon()}
+ else if((el.id==="obw"||el.id==="obht")&&ob&&ob.err){ob.err="";const c=document.getElementById("obbe");if(c)c.textContent="You can leave these blank and add them later on the Ranks page."}
+ else if(el.id==="nick"||el.id==="obnick"){S.nick=el.value.trim();saveSoon()}
  else if(el.dataset&&el.dataset.tgld!=null&&sheet){const i=+el.dataset.tgld,t=tgAt(i);if(t&&t.ld){t.ld.v=+el.value;const o=document.getElementById("ldo-"+i);if(o)o.innerHTML=ldHtml(idAt(i),i,t);tgSaved()}}
  else if(el.dataset&&el.dataset.tgi!=null&&sheet&&(sheet.kind==="wk"||sheet.kind==="ltg")){const t=tgAt(+el.dataset.tgi),v=parseInt(el.value,10);if(t&&v>0)t[el.dataset.f]=Math.min(el.dataset.f==="s"?10:50,v)}
  else if(el.id==="aq"&&sheet){sheet.q=el.value;document.getElementById("al").innerHTML=allList()}
@@ -2963,14 +3065,14 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
  renderSheet()});
 document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop;
  const ck=c.dataset&&c.dataset.car;if((ck==="lift"||ck==="rank")&&c.children[1]){const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0,f=ck==="lift"?"lc":"rc";if(i!==(prog[f]||0)){prog[f]=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===ck)b.classList.toggle("s",+b.dataset.v===i)})}}},true);
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null||e.target.dataset.tgmx!=null)){e.target.blur();return}if(e.key==="Escape"){if(pick){pick=null;renderPick()}else if(sheet){if(sheet.kind==="wk")A.wkBack();else if(sheet.kind==="rt")A.rtBack();else{sheet=null;render()}}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null||e.target.dataset.tgmx!=null)){e.target.blur();return}if(e.key==="Escape"){if(ob){if(!(ob.k==="w"&&ob.i===0))obEnd()}else if(pick){pick=null;renderPick()}else if(sheet){if(sheet.kind==="wk")A.wkBack();else if(sheet.kind==="rt")A.rtBack();else{sheet=null;render()}}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
 document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0])return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||!Array.isArray(v.sessions))throw 0;localStorage.setItem(K,JSON.stringify(v));S=load();ldMigAll();applyTheme();note="Backup restored: "+S.sessions.length+" workouts.";}catch(x){note="That file isn't a Lifts backup."}render()};r.readAsText(e.target.files[0])});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){save();wkDraft(true)}const n=kf(new Date());if(n!==todayK){todayK=n;render()}if(!document.hidden)autoFinish()});
 // Swipe left or right on the page to move to the next or previous menu (no wrap-around). Ignored on anything
 // that scrolls sideways or has its own gesture, near the screen edges, during a workout and with a sheet open.
 const TABS=["today","routine","workouts","stats","ranks"];let tsw=null;
-document.addEventListener("touchstart",e=>{tsw=null;if(live||sheet||pick||e.touches.length>1||!TABS.includes(tab))return;const t=e.touches[0],el=e.target;
+document.addEventListener("touchstart",e=>{tsw=null;if(ob||live||sheet||pick||e.touches.length>1||!TABS.includes(tab))return;const t=e.touches[0],el=e.target;
  if(!el.closest||el.closest("#sh,#pk,#ut,.tabs,.livebar,input,textarea,select,svg.chart,.ds,.cal2,.calb.cfull,#hpan,[data-sw],.fig2,.rgs"))return;
  if(t.clientX<24||t.clientX>innerWidth-24)return;
  for(let n=el;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowX;if((o==="auto"||o==="scroll")&&n.scrollWidth>n.clientWidth+1)return}
@@ -2979,7 +3081,7 @@ document.addEventListener("touchend",e=>{const g=tsw;tsw=null;if(!g||live||sheet
  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-g.t>700)return;const i=TABS.indexOf(tab)+(dx<0?1:-1);if(i<0||i>=TABS.length)return;
  A.tab({v:TABS[i]})},{passive:true});
 window.addEventListener("pagehide",()=>{save();wkDraft(true)});
-if(ldMigAll())save();render();autoFinish();
+if(ldMigAll())save();if(obNeeded())ob={k:"w",i:0,anim:true};render();autoFinish();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
  // When an update takes over, reload once so it shows straight away (not on the next open).
  const had=!!navigator.serviceWorker.controller;let rl=false;
