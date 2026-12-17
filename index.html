@@ -1906,7 +1906,19 @@ function typeChange(ids){const c=ids.map(id=>exChange(exById(id))).filter(v=>v!=
 function weekSets(type,ago){const [a,b]=wkR(ago);let n=0;S.sessions.forEach(ss=>{if(ss.date>=a&&ss.date<=b)ss.items.forEach(it=>{if(!type||mtOf(exById(it.ex))===type)n+=it.sets.length})});return n}
 const pct=v=>v==null?"Not enough data yet":(v>=0?"+":"−")+Math.abs(Math.round(v*100))+"% strength, last 4 weeks";
 const back=t=>`<button class="bk" data-a="pback">${svg("back",18)}${t}</button>`;
+// Example data (v104, Settings > Versions and previews): Bench press with advanced metrics, made up and never saved.
+// While it shows, S.sessions is swapped for the made-up workouts during the render only.
+let demo=null;
+function mkDemo(){const out=[],now=new Date(),tg={s:3,r0:6,r1:10,ld:{m:"rm",v:75},rg:[0,10],tm:[3,1]};let n=0;
+ for(let d=84;d>=1;d-=3.5){const day=new Date(now.getTime()-d*864e5);day.setHours(18,0,0,0);const f=1-d/84;
+  const w=Math.round((60+f*12.5+(n%3===2?-2.5:0))/2.5)*2.5,rg0=Math.max(0,Math.round((1-f)*3)*10-(n%2?10:0)),dn=Math.min(3.5,Math.round((1.5+f*1.5+(n%3===1?-.5:0))*2)/2);
+  const sets=[0,1,2].map(j=>({w,r:8-j+(n%2),rir:Math.max(0,3-j-(n%3===0?1:0)),rg:[Math.max(0,rg0-j*10+10),10],tm:[dn,1]}));
+  out.push({id:"demo"+n,date:kf(day),wid:"",name:"Push",start:day.getTime(),end:day.getTime()+36e5,items:[{ex:"bench",sets,tg}]});n++}
+ return out}
+function vDemo(){const real=S.sessions;S.sessions=demo;let h;try{h=vStatsEx(exById("bench"))}finally{S.sessions=real}
+ return `<div class="box" style="margin-bottom:12px"><p style="margin:0"><b>Example data.</b> ${nbu("Made up to show the charts. Not saved and not mixed with your workouts.")}</p><button class="lnk" data-a="demox">Close example</button></div>`+h}
 function vStats(){
+ if(demo&&prog.view==="ex"&&prog.ex==="bench")return vDemo();demo=null;
  const ids=loggedIds();
  let h=`<div class="hd"><div><div class="date">Your training data</div><h1>Stats</h1></div></div>`;
  if(!ids.length)return h+`<div class="empty"><b>No lifts logged yet</b><p>Finish a workout and your stats appear here.</p></div>`;
@@ -2147,7 +2159,7 @@ function vSettings(){
  const M=[["you","Profile",[S.nick||"No nickname",S.units==="lb"?"Pounds":"Kilograms",(S.std==="f"?"Women's":"Men's")+" standards"].join(", ")],
   ["wk","Workouts",`${S.ctl.add==="swipe"?"Swipe":"Buttons"} to add, ${{hold:"hold",swipe:"swipe",btn:"buttons"}[S.ctl.del]} to delete, tips ${on(!S.notips)}`+(TEMPO?`, metronome ${on(S.met.on)}`:"")],
   ["acc","Accessibility",`${TH[S.theme]||"System"} theme, ${S.uiv==="legacy"?"Legacy":"Current"} text and tap areas`],
-  ["ver","Versions and previews",`${S.figv==="current"?"Current":"Legacy"} muscle figure, streak rings`],
+  ["ver","Versions and previews",`${S.figv==="current"?"Current":"Legacy"} muscle figure, streak rings, examples`],
   ["data","Backup and data","Save, restore or erase"]];
  const cur=M.find(m=>m[0]===sset);
  if(!cur)return `<button class="bk" data-a="tab" data-v="today">${svg("back",18)}Today</button><div class="hd"><div><div class="date">Stored only on this device</div><h1>Settings</h1></div></div>
@@ -2165,6 +2177,7 @@ function vSettings(){
   acc:()=>`<h2>Text and tap areas</h2><div class="box">${seg("uiv",S.uiv,[["current","Current"],["legacy","Legacy"]])}<p class="cap" style="margin:8px 0 0">Current has clearer grey and red text and larger tap areas. Legacy is the look from before (v67).</p></div>
  <h2>Theme</h2><div class="box"><p>Light, dark, or follow your phone.</p>${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>`,
   ver:()=>`<h2>Muscle figure</h2><div class="box">${seg("figv",S.figv,[["legacy","Legacy"],["current","Current"]])}<p class="cap" style="margin:8px 0 0">Current is the new anatomy artwork: tap a group, then a muscle, to zoom in. Legacy is the earlier figure with every muscle shown at once.</p></div>
+ <h2>Advanced metrics</h2><div class="box"><p>An example Bench press page with 12 weeks of made-up reps in reserve, range and eccentric/concentric times, so you can see the chart under Heaviest/Volume.</p><button class="sec" data-a="advdemo" style="background:var(--bg)">Open example</button></div>
  <h2>Streak rings</h2><div class="box"><p>A preview of art that grows with your streak: one red ring per workout. Not on Today yet.</p><button class="sec" data-a="rings" style="background:var(--bg)">Open preview</button></div>`,
   data:()=>`<h2>Backup</h2><div class="box"><p>Your workouts never leave this device. Save a backup now and then (choose Save to Files).</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
  <h2>Data</h2><div class="box"><div class="btns"><button class="sec" data-a="sample">Load sample data</button><button class="sec danger" data-a="wipe">${S._wipe?"Tap again to erase":"Erase everything"}</button></div></div>`};
@@ -2756,6 +2769,7 @@ const A={
  noop(){},
  undo(){if(!undo)return;S.live=JSON.parse(undo.snap);undo=null;save();render();toast()},
  restOff(){S.live.rest=null;save();render()},
+ advdemo(){demo=mkDemo();prog.view="ex";prog.ex="bench";prog.pat=null;prog.range="3m";tab="stats";sheet=null;render();scrollTo(0,0)},demox(){demo=null;prog.view="ov";render();scrollTo(0,0)},
  rings(){sheet={kind:"rings",anim:true,src:"you",days:75};renderSheet()},
  rgSrc(d){sheet.src=d.v;renderSheet()},
  rgAdd(){sheet.extra=(sheet.extra||0)+1;renderSheet();rgBreath()},
