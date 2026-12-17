@@ -633,6 +633,7 @@ input.stp::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:
 .mbr .mv{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.mbr .tg2{text-align:right;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 .tb.lt th{vertical-align:bottom;line-height:1.2}.tb.lt td{vertical-align:middle}.tb tr.off td{opacity:.45}
 .tb tr.top td{border-top:1px solid var(--line)}
+.rkt .go svg{transition:transform .2s ease}.rkt tr.op .go svg{transform:rotate(180deg)}.rkt tr.op td{border-bottom:0}.rkt tr.rks td.nm{padding-left:12px}.rkt tr.rks td:last-child{padding-right:6px}.rkt td .rk{display:inline-flex}.rkt th:nth-child(2){padding-right:0}
 .sech .seg.sm{flex:none}
 .ov.full{background:var(--bg);align-items:stretch}
 .sheet.page{height:100%;max-height:none;border-radius:0;padding:0 20px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -2035,12 +2036,20 @@ function vRanks(){
  // Current figure: the figure and what you tapped come first, the overall rank and colour key below (v47).
  h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard${fz.r?" fzfull":""}">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
  if(S.figv==="legacy")h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${esc(REG[r][2])}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
- if(ids.length){const ranked=ids.map(id=>[id,bestScore(id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
-  const row=([id,sc])=>{const ti=tierOf(sc);return `<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(sc)} / 100${ti.next?", "+Math.round(ti.pct*100)+"% to "+ti.next:""}</small></span>${rk(sc)}</button>`};
-  // Compound and isolation in a notched carousel you swipe, as on Stats (v102).
-  const cp=ranked.filter(([id])=>isComp(xOf(exById(id)).p)),io=ranked.filter(x=>!cp.includes(x)),two=cp.length&&io.length;if(!two)prog.rc=0;
-  if(cp.length||io.length){h+=`<div class="sech"><h2>Exercises</h2></div>`;
-   h+=`<div class="car lcar" data-car="rank">${[["Compound",cp],["Isolation",io]].filter(x=>x[1].length).map(([t,l])=>`<div class="lc rkc"><h3>${t}</h3>${l.map(row).join("")}</div>`).join("")}</div>`}}
+ // v105 (George, 17 Dec): exercises line up with Stats. Same movement table, order and Compound/Isolation carousel;
+ // a movement's rank is its best exercise, and tapping it opens the ranks of each exercise in it.
+ if(ids.length){const sc={};ids.forEach(id=>sc[id]=bestScore(id));
+  const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))],cp=Object.keys(PAT).filter(isComp),
+   io=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));if(!io.length)prog.rc=0;
+  const sub=s=>Math.round(s)+" / 100";
+  const tbl=ps=>`<table class="tb lt rkt"><thead><tr><th>Movement</th><th>Rank</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{
+   const ex=ids.filter(id=>xOf(exById(id)).p===p).sort((x,y)=>(sc[y]??-1)-(sc[x]??-1)),on=ex.length>0,op=on&&!!(prog.rkx||{})[p],best=on?sc[ex[0]]:null;
+   if(!on)return `<tr class="off"><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>–</td><td class="go"></td></tr>`;
+   return `<tr class="hsa${op?" op":""}" data-a="rkx" data-v="${p}" role="button" tabindex="0" aria-expanded="${op}"><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${rk(best)}</td><td class="go">${svg("down",16)}</td></tr>`+
+    (op?ex.map(id=>`<tr class="rks" data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(exById(id).name)}</b><small>${sc[id]==null?"Assisted lifts aren't ranked":sub(sc[id])}</small></td><td>${rk(sc[id])}</td><td class="go">${GO()}</td></tr>`).join(""):"")}).join("")}</tbody></table>`;
+  h+=`<div class="sech"><h2>Exercises</h2><span class="h2t">${tipB("rkt","How exercise ranks work")}</span></div>`;
+  h+=tipT("rkt",`<p>${nbu("Grouped by movement, as on Stats. A movement's rank is the rank of its best exercise. Tap a movement to see each exercise in it, then tap an exercise for its details.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
+  h+=`<div class="car lcar" data-car="rank"><div class="lc"><h3>Compound</h3>${tbl(cp)}</div>${io.length?`<div class="lc"><h3>Isolation</h3>${tbl(io)}</div>`:""}</div>`}
  h+=`<h2>Measurements</h2><div class="sum"><button class="box" style="text-align:left" data-a="height"><div class="big">${S.body.h?S.body.h+"<span class='lbl'> cm</span>":"–"}</div><div class="lbl">Height</div></button><button class="box" style="text-align:left" data-a="weight"><div class="big">${lw?toDisp(lw.kg)+"<span class='lbl'> "+U()+"</span>":"–"}</div><div class="lbl">Weight${lw?", "+pd(lw.d).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</div></button></div>`;
  if(!lw)h+=`<p class="lbl" style="padding:0 4px">Add your weight so ranks compare your lifts to your bodyweight. Until then ranks assume 75 kg.</p>`;
  return h}
@@ -2519,6 +2528,7 @@ const A={
  hpt(){hp.full=!hp.full;render()},
  chclr(){cmk=[];document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw)},
  lcar(d){const k=d.id||"lift",c=document.querySelector(`.car[data-car="${k}"]`),i=+d.v;if(!c)return;if(k==="lift")prog.lc=i;else prog.rc=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===k)b.classList.toggle("s",+b.dataset.v===i)});c.scrollTo({left:i?c.children[1].offsetLeft-20:0,behavior:smooth()})},
+ rkx(d){prog.rkx=prog.rkx||{};prog.rkx[d.v]=!prog.rkx[d.v];render()},
  hx(d){prog.hx=prog.hx||{};prog.hx[d.v]=!prog.hx[d.v];render()},hxm(){prog.hn=(prog.hn||10)+10;render()},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
  // Picking what the routine already plans removes the change instead of storing a copy.
