@@ -2058,7 +2058,7 @@ function vRanks(){
  // Current figure: the figure and what you tapped come first, the overall rank and colour key below (v47).
  h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard${fz.r?" fzfull":""}">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
  if(S.figv==="legacy")h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${esc(REG[r][2])}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
- // v105 (George, 17 Dec): exercises line up with Stats. Same movement table, order and Compound/Isolation carousel;
+ // v106 (George, 17 Dec): exercises line up with Stats. Same movement table, order and Compound/Isolation carousel;
  // a movement's rank is its best exercise, and tapping it opens the ranks of each exercise in it.
  if(ids.length){const sc={};ids.forEach(id=>sc[id]=bestScore(id));
   const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))],cp=Object.keys(PAT).filter(isComp),
