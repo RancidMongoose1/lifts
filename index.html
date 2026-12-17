@@ -1760,8 +1760,8 @@ function histBelow(){if(S.ui.cals)return hsel?"":`<p class="lbl" style="padding:
  const m=monday(new Date()),a=kf(m),b=kf(ad(m,6)),ss=S.sessions.filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>x.start-y.start);
  if(!ss.length)return `<p class="lbl" style="padding:0 4px 8px">No workouts this week yet.</p>`;
  const sets=ss.reduce((n,x)=>n+x.items.reduce((a,it)=>a+it.sets.length,0),0);
- return `<div class="wsum"><span><b>${ss.length}</b>${ss.length===1?"workout":"workouts"}</span><span><b>${sets}</b>sets</span><span><b>${fmtV(ss.reduce((v,x)=>v+sessVol(x),0))}</b>lifted</span></div>`+`<div class="box wkl">${ss.map(s=>`<button class="li" data-a="sess" data-id="${s.id}"><span class="t"><b>${esc(s.name)}</b><small>${pd(s.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}, ${plural(s.items.length,"exercise")}, ${fmtV(sessVol(s))}</small></span>${svg("right",18)}</button>`).join("")}</div>`}
-// v106 (George, 17 Dec): this week's workouts are one line each, so the Lifts carousel stays near the top. Tap for the workout.
+ return `<div class="wsum"><span><b>${ss.length}</b>${ss.length===1?"workout":"workouts"}</span><span><b>${sets}</b>sets</span><span><b>${fmtV(ss.reduce((v,x)=>v+sessVol(x),0))}</b>lifted</span></div>`}
+// v106 (George, 17 Dec): no list of this week's workouts here; the calendar and History already show them.
 // Open history calendar: the chosen day's workouts sit in a panel above the tab bar, so the calendar stays in view.
 // It opens part way (the space under the calendar); swipe or tap the handle up for all of it, down to shrink, down again to close.
 let hp={full:false,k:null};
