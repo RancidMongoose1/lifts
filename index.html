@@ -1926,7 +1926,8 @@ function bestOf(ex){let b={m:0,w:null,r:0};S.sessions.forEach(ss=>ss.items.forEa
 function vStatsEx(ex){
  const days=RDAYS[prog.range]??91,from=days?Date.now()-days*864e5:0,all=exPoints(ex),rp=ex.t==="r";
  if(prog.metric!=="vol")prog.metric="heavy";
- let hv=0,tv=0;all.forEach(p=>{if(p.heavy>hv)hv=p.heavy;tv+=p.vol});
+ // Heaviest, Volume and Sessions under the chart count only the time picked (1M to All), like the bars (v104).
+ let hv=0,tv=0,ns=0;all.forEach(p=>{if(p.t<from-864e5)return;ns++;if(p.heavy>hv)hv=p.heavy;tv+=p.vol});
  const kg=v=>r1(toDisp(v)).toLocaleString()+" "+U();
  // New best: beat every earlier workout (counted over all time, not just the range shown).
  let bst=-Infinity;const prs=all.map((p,i)=>{const v=prog.metric==="vol"?p.vol:p.heavy,y=i>0&&v>bst;bst=Math.max(bst,v);return y});
@@ -1940,10 +1941,10 @@ function vStatsEx(ex){
  h+=`<div class="box"><div class="ctl"><div class="seg">${ms.map(m=>`<button class="${prog.metric===m[0]?"s":""}" data-a="pmet" data-v="${m[0]}">${m[1]}</button>`).join("")}</div></div>
  ${bchart(pts,fmt,rp?"reps":prog.metric==="vol"?"vol":"kg")}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
- <div class="st"><span><b>${rp?hv:fmtW(hv)}</b>${rp?"Most reps":"Heaviest"}</span><span><b>${rp?tv:fmtV(tv)}</b>${rp?"Total reps":"Volume"}</span><span><b>${all.length}</b>Sessions</span></div></div>`;
+ <div class="st"><span><b>${rp?hv:fmtW(hv)}</b>${rp?"Most reps":"Heaviest"}</span><span><b>${rp?tv:fmtV(tv)}</b>${rp?"Total reps":"Volume"}</span><span><b>${ns}</b>Sessions</span></div></div>`;
  if(S.exo[ex.id]&&S.exo[ex.id].note)h+=`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`;
  h+=advSection(ex);
- if(vaultOf(ex))h+=`<div class="box"><button class="li" style="border:0" data-a="guide" data-v="${ex.id}"><span class="t"><b>Exercise guide</b><small>Muscles worked, setup, range of motion and cues</small></span>${svg("right",18)}</button></div>`;
+ // No Exercise guide link here (George, 17 Dec): guides live in the exercise bank.
  return h}
 
 // History page (v91): every set of one exercise, newest workout first, 10 workouts at a time. A set with advanced metrics
@@ -2771,9 +2772,10 @@ function autoFinish(){const L=S.live;if(!L)return;const last=L.lt||L.start;if(Da
  alertSheet(`“${esc(ss.name)}” was left open, so it was saved for you with ${plural(n,"set")}, ending at your last ticked set (${t.toLocaleDateString(undefined,{weekday:"long"})} ${t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}).`,"Workout saved")}
 function alertSheet(msg,title){sheet={kind:"height",anim:true};const c=document.getElementById("sh");c.innerHTML=`<div class="ov" data-a="close"><div class="sheet up" role="dialog"><div class="grab"></div><div class="sh"><h3>${title||"Nothing to save yet"}</h3><button class="x" data-a="close" aria-label="Close">${svg("close",16)}</button></div><p class="lbl" style="margin:4px 0 20px">${msg}</p><button class="pri" data-a="close">OK</button></div></div>`}
 
+const BTG={s:3,r0:6,r1:10,ld:{m:"rm",v:75},rg:[0,10],tm:[3,1]};
 function sampleData(){
  S.workouts=[{id:"wpush",name:"Push",days:[2],ex:["bench","incline","ohp","pecdeck","dbfly","lateral","pushdown","skull"]},{id:"wpull",name:"Pull",days:[3],ex:["deadlift","latpull","cablerow","row","pullup","shrug","facepull","dbcurl"]},{id:"wlegs",name:"Legs",days:[4],ex:["squat","legpress","rdl","hipthrust","legext","legcurl","calf","backext"]},{id:"wup",name:"Upper",days:[5],ex:["dbbench","fly","cablelat","machlat","ohext","hammer","wrist","dbpress"]}];
- S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",...logOf(S.routines[0])}];
+ S.workouts[0].tg={bench:{...BTG,v2:1}};S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",...logOf(S.routines[0])}];
  // Starting weights chosen so the muscle groups spread from untrained (abs) to Expert (chest) on the Ranks figure (v47).
  const start={pecdeck:50,dbfly:18,fly:27.5,bench:51,incline:22.5,dbbench:20,lateral:13.5,cablelat:8,machlat:19,facepull:26,ohp:30,dbpress:14.5,pushdown:24,skull:20,ohext:18.5,shrug:77,cablerow:40.5,row:30,deadlift:49,latpull:25,dbcurl:6.5,hammer:6,wrist:3.5,hipthrust:120,squat:60.5,legpress:112,legext:30.5,rdl:30.5,legcurl:14.5,calf:16.5,pullup:4,backext:31};
  const t=new Date();S.created=kf(ad(t,-84));S.body={h:"180",w:[]};let rnd=1;const R=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
@@ -2781,7 +2783,11 @@ function sampleData(){
   const w=S.workouts.find(x=>x.days.includes(d.getDay()));if(!w||(R()<.12&&i>20))continue;
   const prog=(84-i)/84,st=new Date(d);st.setHours(18,0,0,0);
   const items=w.ex.map(id=>{const ex=exById(id),b=start[id];
-   return {ex:id,sets:[0,1,2].map(j=>ex.t==="r"?{w:0,r:Math.max(1,Math.round(b+prog*5)-j)}:{w:Math.round((b*(1+prog*.28))/2.5)*2.5,r:Math.max(5,8+Math.round(R()*2)-j)})}});
+   const it={ex:id,sets:[0,1,2].map(j=>ex.t==="r"?{w:0,r:Math.max(1,Math.round(b+prog*5)-j)}:{w:Math.round((b*(1+prog*.28))/2.5)*2.5,r:Math.max(5,8+Math.round(R()*2)-j)})};
+   // Bench press also has reps in reserve, range and eccentric/concentric seconds, with a plan (v104), to show the Stats chart.
+   if(id==="bench"){const rg0=Math.max(0,Math.round((1-prog)*3)*10-(R()<.4?10:0)),dn=Math.min(3.5,Math.round((1.5+prog*1.5+(R()<.3?-.5:0))*2)/2);
+    it.sets.forEach((x,j)=>{x.rir=Math.max(0,3-j-(R()<.3?1:0));x.rg=[Math.max(0,rg0-j*10+10),10];x.tm=[dn,1]});it.tg={...BTG}}
+   return it});
   S.sessions.push({id:"s"+i,date:k,wid:w.id,name:w.name,start:st.getTime(),end:st.getTime()+(48+R()*20)*6e4,items})}}
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||t.disabled||!A[t.dataset.a])return;if(t.classList.contains("ov")&&e.target!==t)return;A[t.dataset.a](t.dataset)});
