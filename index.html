@@ -256,7 +256,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .metl{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:2px 4px;text-align:left;font-size:13px;color:var(--mut);background:none}
 .metl b{flex:none;color:var(--ink);font-size:12px}.metl span{flex:1;min-width:0}.metl svg{flex:none;transition:transform .2s ease}.metl.op svg{transform:rotate(180deg)}.metl.op span{color:var(--ink)}
 .metb{background:var(--bg);border-radius:12px;padding:10px 12px 4px;margin:2px 0 6px}.metb .rl{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 4px}.metb .rq{margin-bottom:12px}.metb .ds{padding:0 12px}
-.sgw.nx>.sww .n{color:var(--ink)}.sgw.nx{outline:1.5px solid var(--line);outline-offset:-1px}
+.sgw.nx>.sww .n{color:var(--ink)}/* v102: the next-set outline sits above the row (an outline on .sgw was painted under the z-indexed row and showed only at its corners). */.sgw.nx{position:relative}.sgw.nx::after{content:"";position:absolute;inset:0;border:1.5px solid var(--line);border-radius:14px;pointer-events:none;z-index:2}
 .wur .pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;align-items:center}.metb .ds{margin-bottom:14px}
 .exc.fx .met{padding-left:38px}
 .exrc{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;gap:2px;margin:-4px 0}
@@ -1758,7 +1758,7 @@ function vWorkouts(){
  if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
   if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
  // Exercise bank (v101): every exercise, searchable and filterable; tap one for its guide (muscles worked, setup, tips).
- h+=`<div class="sech"><h2>Exercise bank</h2><span>${allEx().length}</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">Every exercise in Lifts with the muscles it works, how to set up, how to shift the focus and tips.</p><button class="sec" data-a="bank">${svg("search",18)}Browse exercises</button></div>`;
+ h+=`<div class="sech"><h2>Exercise bank</h2><span>${allEx().length}</span></div><div class="box"><button class="sec" data-a="bank">${svg("search",18)}Browse exercises</button></div>`;
  return h}
 // Planning calendar: a month grid. Past days show what was done (filled circle, crossed-out name if a planned workout was missed);
 // today and future show the plan. Tap a day for details; from today on, a day can be changed just for that date (S.over).
