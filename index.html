@@ -684,7 +684,11 @@ input.stp::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:
 .gear{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 h1.greet{font-size:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.lcar{align-items:flex-start;margin-bottom:12px}
+.lcar{align-items:flex-start;margin-bottom:12px;overflow-y:hidden}.lcar.hfit{transition:height .28s cubic-bezier(.2,.8,.2,1)}@media (prefers-reduced-motion:reduce){.lcar.hfit{transition:none}}
+/* v110 (George, 17 Dec): while the figure is in use it fills the screen and nothing behind it scrolls. Only the notes under it scroll, inside the panel. */
+.box.fcard.fzlock{position:fixed;inset:0;z-index:8;margin:0 auto!important;max-width:480px;border-radius:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;overscroll-behavior:none}
+.fcard.fzlock .fwrap{flex:none;width:min(100%,52dvh);margin:0 auto}.fcard.fzlock .fig3{touch-action:none}.fcard.fzlock .fzrow,.fcard.fzlock>.fzv{flex:none}
+.fcard.fzlock .fzi{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px calc(16px + env(safe-area-inset-bottom,0px))}
 .lc{flex:0 0 88%;scroll-snap-align:start;background:var(--sf);border-radius:20px;padding:14px 16px 10px}
 .lc h3{margin:0 0 4px;font-size:15px}.fcard.fzfull{margin:calc(-16px - env(safe-area-inset-top,0px)) -20px 12px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 14px;border-radius:0 0 24px 24px}.fcard.fzfull .fig3{border-radius:16px}.rkc .li:last-child{border-bottom:0}.lcar>.lc:only-child{flex-basis:100%}
 .hpan{position:fixed;left:0;right:0;max-width:480px;margin:0 auto;z-index:4;height:var(--pk,300px);background:var(--sf);border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line),0 -10px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;transition:height .24s cubic-bezier(.2,.8,.2,1),transform .18s ease}
@@ -2070,7 +2074,7 @@ function vRanks(){
  const leg=S.figv!=="legacy",ovb=`<div class="exh"><div><div class="lbl">Overall rank${leg?tipB("rkey","Colour key"):""}</div><div class="big" style="color:${ov==null?"var(--ink)":tierOf(ov).c}">${ov==null?"Unranked":tierOf(ov).name}</div></div>${meter(ov)}</div>`,
   lg=`<div class="legend"><span><i style="background:${S.figv==="legacy"?"var(--line)":"var(--anone)"}"></i>None</span>${TN.map((t,j)=>`<span><i style="background:${TC[j]}"></i>${t}</span>`).join("")}</div>`;
  // Current figure: the figure and what you tapped come first, the overall rank and colour key below (v47).
- h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard${fz.r?" fzfull":""}">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
+ h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard${fz.r?" fzfull fzlock":""}" role="dialog" aria-label="Muscle figure">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
  if(S.figv==="legacy")h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${esc(REG[r][2])}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
  // v106 (George, 17 Dec): exercises line up with Stats. Same movement table, order and Compound/Isolation carousel;
  // a movement's rank is its best exercise, and tapping it opens the ranks of each exercise in it.
@@ -2470,7 +2474,7 @@ function vGuide(){const ex=exById(guide.id),V=vaultOf(ex),x=xOf(ex);
  if(V.c&&V.c.length)w+=sec("Cues",`<ul>${V.c.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);
  if(w)b+=`<div class="box vcard vhow">${w}</div>`;
  return b}
-function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide))}
+function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide||figFull()))}
 
 /* ---------- render ---------- */
 // Scripted scrolls jump instead of gliding when the phone asks for reduced motion.
@@ -2485,7 +2489,8 @@ function a11y(root){if(!root)return;
  root.querySelectorAll('.sheet[role="dialog"]').forEach((d,i)=>{d.setAttribute("aria-modal","true");d.tabIndex=-1;const h=d.querySelector(".sh h3");if(h&&!d.hasAttribute("aria-labelledby")){h.id=h.id||root.id+"-h"+i;d.setAttribute("aria-labelledby",h.id)}});
  root.querySelectorAll("[data-a]:not(button):not(a):not(input):not(label):not(.ov)").forEach(e=>{if(e.tagName!=="TR"&&!e.hasAttribute("role"))e.setAttribute("role","button");if(!e.hasAttribute("tabindex"))e.setAttribute("tabindex","0")})}
 document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[data-a][role="button"]:not(button),tr[data-a]')){e.preventDefault();t.click()}});
-function render(){const a=document.getElementById("app"),csl={},hc=document.getElementById("hpc"),hcs=hc?hc.scrollTop:0;a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
+let rY=null,lkY=null;
+function render(){rY=scrollY;const a=document.getElementById("app"),csh={};a.querySelectorAll(".lcar[data-car]").forEach(c=>csh[c.dataset.car]=c.offsetHeight);const csl={},hc=document.getElementById("hpc"),hcs=hc?hc.scrollTop:0;a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
  if(live&&S.live){a.innerHTML=vLive()}
  else{const T=[["today","Today","cal"],["routine","Routine","rpt"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"]];
   a.innerHTML={today:vToday,routine:vRoutine,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
@@ -2496,17 +2501,25 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  [["lift","lc"],["rank","rc"]].forEach(([k,f])=>{const lc=a.querySelector(`.car[data-car="${k}"]`);if(lc&&csl[k]==null&&prog[f]&&lc.children[1])lc.scrollLeft=lc.children[1].offsetLeft-20});
  document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
- a11y(a);renderSheet();renderPick();renderGuide();figMount()}
+ a.querySelectorAll(".lcar[data-car]").forEach(c=>carFit(c,csh[c.dataset.car]));
+ a11y(a);renderSheet();renderPick();renderGuide();figMount();rY=null;if(lkY!=null&&!("lk" in document.body.dataset))scrollTo(0,lkY);lkY=null}
+// v110 (George, 17 Dec): a Compound/Isolation carousel is as tall as the card on screen, so a short card leaves no gap and
+// opening a list drops the carousel down. While swiping, the height moves between the two cards' heights.
+function carFit(c,from){const k=[...c.children];if(!k.length)return;const pd=c.offsetHeight-c.clientHeight+2;
+ let h;if(k.length<2)h=k[0].offsetHeight;else{const x=Math.max(0,Math.min(1,c.scrollLeft/Math.max(1,Math.min(k[1].offsetLeft-20,c.scrollWidth-c.clientWidth))));h=k[0].offsetHeight+(k[1].offsetHeight-k[0].offsetHeight)*x}
+ h=Math.round(h+pd);if(from!=null&&from!==h){c.classList.remove("hfit");c.style.height=from+"px";void c.offsetHeight;c.classList.add("hfit")}else c.classList.remove("hfit");c.style.height=h+"px"}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
  document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>{if(sl[c.dataset.slot]!=null){c.scrollLeft=sl[c.dataset.slot];return}const x=c.querySelector(".chip.s");if(!x)return;
-  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;if(sheet&&sheet.kind==="wk")wkDraft();if(sheet&&sheet.kind==="rt")rtDraft();lockScroll(!!(sheet||pick));if(sheet&&sheet.kind==="tiles")drawTiles()}
-function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick||guide))}
+  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;if(sheet&&sheet.kind==="wk")wkDraft();if(sheet&&sheet.kind==="rt")rtDraft();lockScroll(!!(sheet||pick||figFull()));if(sheet&&sheet.kind==="tiles")drawTiles()}
+function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick||guide||figFull()))}
 // While a sheet is open the page behind can't move. overflow:hidden alone doesn't stop iPhone Safari, so the body is pinned in place.
+// v110: the Ranks figure is full screen (zoomed in, Current figure) and the page behind is pinned.
+function figFull(){return !live&&tab==="ranks"&&S.figv!=="legacy"&&!!fz.r}
 function lockScroll(on){const b=document.body,st=b.style;
- if(on&&!("lk" in b.dataset)){const y=scrollY;b.dataset.lk=y;st.position="fixed";st.top=-y+"px";st.left="0";st.right="0";st.overflow="hidden"}
- else if(!on&&"lk" in b.dataset){const y=+b.dataset.lk;delete b.dataset.lk;st.position=st.top=st.left=st.right=st.overflow="";scrollTo(0,y)}}
+ if(on&&!("lk" in b.dataset)){const y=rY!=null?rY:scrollY;b.dataset.lk=y;st.position="fixed";st.top=-y+"px";st.left="0";st.right="0";st.overflow="hidden"}
+ else if(!on&&"lk" in b.dataset){const y=+b.dataset.lk;delete b.dataset.lk;st.position=st.top=st.left=st.right=st.overflow="";scrollTo(0,y);lkY=y}}
 // Swipe a sheet down to close it: from the handle or title at any time, or from the content when it's scrolled to the top.
 let sd=null;
 document.addEventListener("touchstart",e=>{sd=null;const sh=e.target.closest&&e.target.closest(".sheet");if(!sh||e.touches.length>1||sh.classList.contains("page"))return;
@@ -2932,7 +2945,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
  if(el.dataset.tgx==="tempo"&&isFinite(v))t.tempo[+el.dataset.j]=Math.max(0,Math.min(10,Math.round(v)));
  renderSheet()});
 document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop;
- const ck=c.dataset&&c.dataset.car;if((ck==="lift"||ck==="rank")&&c.children[1]){const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0,f=ck==="lift"?"lc":"rc";if(i!==(prog[f]||0)){prog[f]=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===ck)b.classList.toggle("s",+b.dataset.v===i)})}}},true);
+ const ck=c.dataset&&c.dataset.car;if((ck==="lift"||ck==="rank")&&c.children[1]){carFit(c);const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0,f=ck==="lift"?"lc":"rc";if(i!==(prog[f]||0)){prog[f]=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===ck)b.classList.toggle("s",+b.dataset.v===i)})}}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null||e.target.dataset.tgmx!=null)){e.target.blur();return}if(e.key==="Escape"){if(pick){pick=null;renderPick()}else if(sheet){if(sheet.kind==="wk")A.wkBack();else if(sheet.kind==="rt")A.rtBack();else{sheet=null;render()}}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
 document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0])return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||!Array.isArray(v.sessions))throw 0;localStorage.setItem(K,JSON.stringify(v));S=load();ldMigAll();applyTheme();note="Backup restored: "+S.sessions.length+" workouts.";}catch(x){note="That file isn't a Lifts backup."}render()};r.readAsText(e.target.files[0])});
@@ -2941,7 +2954,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){save();wkD
 // that scrolls sideways or has its own gesture, near the screen edges, during a workout and with a sheet open.
 const TABS=["today","routine","workouts","stats","ranks"];let tsw=null;
 document.addEventListener("touchstart",e=>{tsw=null;if(live||sheet||pick||e.touches.length>1||!TABS.includes(tab))return;const t=e.touches[0],el=e.target;
- if(!el.closest||el.closest("#sh,#pk,#ut,.tabs,.livebar,input,textarea,select,svg.chart,.ds,.cal2,.calb.cfull,#hpan,[data-sw],.fig2,.rgs"))return;
+ if(!el.closest||el.closest("#sh,#pk,#ut,.tabs,.livebar,input,textarea,select,svg.chart,.ds,.cal2,.calb.cfull,#hpan,[data-sw],.fig2,.rgs,.fzlock"))return;
  if(t.clientX<24||t.clientX>innerWidth-24)return;
  for(let n=el;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowX;if((o==="auto"||o==="scroll")&&n.scrollWidth>n.clientWidth+1)return}
  tsw={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
