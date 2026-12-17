@@ -1130,12 +1130,18 @@ function planOf(d){const k=kf(d);let r=curR()||{days:{}};
 function syncDays(){const r=curR();S.workouts.forEach(w=>w.days=r&&r.mode==="week"?ORDER.filter(d=>r.days[d]===w.id):[]);
  S.routineLog=S.routineLog.filter(x=>x.from!==todayK);S.routineLog.push({from:todayK,...(r?logOf(r):{days:{}})})}
 const didOn=k=>S.sessions.some(s=>s.date===k);
+// Does skipping day k break the streak? Only a workout the routine in use that day planned counts. Workouts added for
+// one day (S.over) don't, nor does a day turned into rest; a day the routine was changed is let off, as are days
+// before the first routine was logged, so changing your routine never costs the streak (George, 17 Dec).
+function mustDo(k){if(k>=todayK||!S.routineLog.length)return false;if(k in S.over&&!S.over[k])return false;
+ const L=S.routineLog;if(k<L[0].from)return false;let e=L[0];for(const x of L){if(x.from===k&&x.from!=="0000-00-00")return false;if(x.from<=k)e=x}
+ return !!wOf(e.days[slotOf(e,pd(k))])}
 function streakInfo(){let cur=0,best=0,run=0;const start=S.sessions.length?S.sessions.map(s=>s.date).sort()[0]:todayK;
  let d=pd(start<S.created?start:S.created);let g=0,broken=false;const days=[];
  while(kf(d)<=todayK&&g++<2000){days.push(kf(d));d=ad(d,1)}
- let from=null;days.forEach(k=>{const dd=pd(k),sc=sched(dd).length,did=didOn(k);
+ let from=null;days.forEach(k=>{const did=didOn(k);
   if(did){if(!run)from=k;run++;if(run>best)best=run}
-  else if(sc&&k!==todayK){run=0;from=null}});
+  else if(mustDo(k)){run=0;from=null}});
  cur=run;return {cur,best,from:run?from:null}}
 
 /* ---------- streak tiles (preview, Settings > Streak tiles) ---------- */
@@ -1712,8 +1718,8 @@ function mGrid(m,cell,id){const first=ad(m,-((m.getDay()+6)%7));let g="";for(let
  return `<div class="mg"${id?` id="${id}"`:""}>${MDH}${g}</div>`}
 const mHead=(m,act,k)=>`<div class="mh"><button class="mini" data-a="${act}"${k?` data-id="${k}"`:""} data-v="-1" aria-label="Previous month">${svg("back",18)}</button><b>${m.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button class="mini" data-a="${act}"${k?` data-id="${k}"`:""} data-v="1" aria-label="Next month" style="transform:scaleX(-1)">${svg("back",18)}</button></div>`;
 function calCell(d,out,q){const k=kf(d),sel=wsel&&wsel.startsWith("cal:")?wsel.slice(4):"",ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],past=k<todayK;
- const lab=ss.length?ss[0].name:pl?pl.name:"",cls=[out?"out":"",k===todayK?"tdy":"",ss.length?"did":"",past&&!ss.length&&pl?"miss":"",k in S.over?"chg":"",k===sel?"sel":""].join(" ");
- return `<${q?"div":"button"} class="mc ${cls}"${q?"":` data-a="cday" data-v="${k}"`} aria-label="${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}${lab?", "+esc(lab):""}"><span class="mn">${dnum(d)}</span><span class="mw">${esc(lab)||"&nbsp;"}</span></${q?"div":"button"}>`}
+ const lab=ss.length?ss[0].name:pl?pl.name:"",cls=[out?"out":"",k===todayK?"tdy":"",ss.length?"did":"",past&&!ss.length&&mustDo(k)?"miss":"",k in S.over?"chg":"",k===sel?"sel":""].join(" ");
+ return `<${q||past?"div":"button"} class="mc ${cls}"${q||past?"":` data-a="cday" data-v="${k}"`} aria-label="${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}${lab?", "+esc(lab):""}"><span class="mn">${dnum(d)}</span><span class="mw">${esc(lab)||"&nbsp;"}</span></${q||past?"div":"button"}>`}
 // The three calendars (Today: streak, Routine: plan, Stats: history) share one box: a caption saying what it's for,
 // a Monday-first week you can step through, and a month view. Only the cells and the key differ.
 const CALK={t:"calt",r:"cal",s:"cals"};let calTop={};
@@ -1804,7 +1810,7 @@ function planTop(){const m=monday(new Date());let pl=0,dn=0,nx=null;
 function vPlan(){const m=monday(new Date());
  const key=S.ui.cal?`<span><i></i>Done</span><span style="text-decoration:line-through">Missed</span><span><i class="c"></i>Changed</span>`:Object.keys(S.over).some(k=>k>=kf(m)&&k<=kf(ad(m,6)))?`<span><i class="c"></i>Changed for that day only</span>`:"";
  let h=calBox("r","Your plan","",calCell,key,planTop());
- const sel=S.ui.cal&&wsel&&wsel.startsWith("cal:")?wsel.slice(4):"";if(sel)h+=dayDet(sel);return h}
+ const sel=S.ui.cal&&wsel&&wsel.startsWith("cal:")?wsel.slice(4):"";if(sel&&sel>=todayK)h+=dayDet(sel);return h}
 function dayDet(k){const d=pd(k),ss=S.sessions.filter(s=>s.date===k),pl=sched(d)[0],base=planOf(d)[0],ov=k in S.over,fut=k>=todayK;
  let h=`<div class="det fl2"><div class="dt"><b>${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</b>${k===todayK?`<span class="tdy2">Today</span>`:""}</div>`;
  const dl=dayLabel(curR(),d);
