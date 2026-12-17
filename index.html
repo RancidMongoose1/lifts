@@ -669,7 +669,7 @@ h1.greet{font-size:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lcar{align-items:flex-start;margin-bottom:12px}
 .lc{flex:0 0 88%;scroll-snap-align:start;background:var(--sf);border-radius:20px;padding:14px 16px 10px}
-.lc h3{margin:0 0 4px;font-size:15px}
+.lc h3{margin:0 0 4px;font-size:15px}.fcard.fzfull{margin:calc(-16px - env(safe-area-inset-top,0px)) -20px 12px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 14px;border-radius:0 0 24px 24px}.fcard.fzfull .fig3{border-radius:16px}.rkc .li:last-child{border-bottom:0}.lcar>.lc:only-child{flex-basis:100%}
 .hpan{position:fixed;left:0;right:0;max-width:480px;margin:0 auto;z-index:4;height:var(--pk,300px);background:var(--sf);border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line),0 -10px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;transition:height .24s cubic-bezier(.2,.8,.2,1),transform .18s ease}
 .hpan.full{height:var(--fl,80vh)}
 .hpan.up{animation:up .24s cubic-bezier(.2,.8,.2,1)}
@@ -1719,15 +1719,16 @@ function activeWks(){const r=curR(),a=[];if(r)slots(r).forEach(x=>{const w=wOf(r
 const lastUse=w=>{let t=0;S.sessions.forEach(s=>{if(s.wid===w.id&&s.start>t)t=s.start});return t};
 function savedWks(){const a=activeWks();return S.workouts.map((w,i)=>[w,i]).filter(x=>!a.includes(x[0])).sort((x,y)=>lastUse(y[0])-lastUse(x[0])||y[1]-x[1]).map(x=>x[0])}
 function savedRts(){return S.routines.map((r,i)=>[r,i]).filter(x=>x[0].id!==S.activeRoutine).sort((x,y)=>(y[0].used||0)-(x[0].used||0)||y[1]-x[1]).map(x=>x[0])}
-function wkDet(w,act){const u=usedOn(w,curR());
- return `<div class="det${act?"":" fl2"}"><div class="dh">${act?andList(u)+" in this routine":"Not in your active routine"}</div>${w.ex.length?w.ex.map(id=>{const p=lastSets(id);return `<div class="li"><span class="t"><small>${esc(exById(id).name)}</small></span><span class="lbl">${w.tg&&w.tg[id]?tgTxt(w.tg[id])+(tgX(w.tg[id]).length?" +"+tgX(w.tg[id]).length:""):plural(p?p.length:3,"set")}</span></div>`}).join(""):`<p class="lbl" style="margin:10px 0 0">No exercises yet.</p>`}
+function wkDet(w,act,fl){const u=usedOn(w,curR());
+ return `<div class="det${act&&!fl?"":" fl2"}"><div class="dh">${act?andList(u)+" in this routine":"Not in your active routine"}</div>${w.ex.length?w.ex.map(id=>{const p=lastSets(id);return `<div class="li"><span class="t"><small>${esc(exById(id).name)}</small></span><span class="lbl">${w.tg&&w.tg[id]?tgTxt(w.tg[id])+(tgX(w.tg[id]).length?" +"+tgX(w.tg[id]).length:""):plural(p?p.length:3,"set")}</span></div>`}).join(""):`<p class="lbl" style="margin:10px 0 0">No exercises yet.</p>`}
  <div class="btns"><button class="sec" data-a="editWk" data-id="${w.id}">${svg("edit",18)}Edit</button></div></div>`}
 // Routine and Workouts pages share one card (George, 16 Dec: make the two pages alike). What's active is a full-width card
 // with a chevron and its details attached below; saved ones are smaller cards in a carousel with details floating below.
-// The day strip on a routine marks its workout days. Workout cards have none.
+// The day strip on a routine marks its workout days; on an active workout it marks the days that workout is on.
 const iCard=(k,name,sub,st,wide)=>{const o=wsel===k;return `<button class="${wide?"acard":"rc"} ${o?"sel":""}" data-a="csel" data-v="${k}" aria-expanded="${o}">${wide?`<div class="top2"><b>${esc(name)}</b><span class="chv">${svg("down",18)}</span></div>`:`<b>${esc(name)}</b>`}<small>${sub}</small>${st||""}</button>`};
-// Workout cards show no day strip (George, 16 Dec: the 7-day strips under each active workout were unnecessary).
-const wCard=(w,k,act)=>iCard(k,w.name,plural(w.ex.length,"exercise"),"",act);
+const wStrip=(w,r)=>`<div class="strip" aria-hidden="true">${slots(r).map(x=>`<i class="${r.days[x.k]===w.id?"on":""}"></i>`).join("")}</div>`;
+// v101 (George, 17 Dec): active workouts are a carousel again, like saved ones, each with its day strip.
+const wCard=(w,k,act)=>iCard(k,w.name,plural(w.ex.length,"exercise"),act&&curR()?wStrip(w,curR()):"",false);
 const rCard=(r,k,act)=>iCard(k,r.name,rSum(r),strip(r),act);
 // Nothing saved yet: the same box on both pages.
 const noSaved=(t,p,a,l)=>`<div class="sech"><h2>${t}</h2><span>0</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">${p}</p><button class="sec" data-a="${a}">${svg("plus",18)}${l}</button></div>`;
@@ -1752,11 +1753,13 @@ function vWorkouts(){
  if(!S.workouts.length)return h+`<div class="empty"><b>No workouts yet</b><p>A workout is a list of exercises, like “Push”. Your routine says which day you do it.</p><button class="pri inl" data-a="newWk">${svg("plus",18)}Create workout</button></div>`;
  const aw=activeWks(),sw=savedWks();
  h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
- if(aw.length)aw.forEach(w=>{h+=wCard(w,"aw:"+w.id,true);if(wsel==="aw:"+w.id)h+=wkDet(w,true)});
+ if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id,true)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true,true)}
  else h+=`<div class="box"><p class="lbl" style="margin:0 0 12px">Your routine has no workout days yet. Pick them on the Routine page.</p><button class="sec" data-a="tab" data-v="routine">${svg("rpt",18)}Open Routine</button></div>`;
  if(!sw.length)h+=noSaved("Saved workouts","Workouts your routine doesn’t use are kept here, ready to swap in.","newWk","New workout");
  if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
   if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
+ // Exercise bank (v101): every exercise, searchable and filterable; tap one for its guide (muscles worked, setup, tips).
+ h+=`<div class="sech"><h2>Exercise bank</h2><span>${allEx().length}</span></div><div class="box"><p class="lbl" style="margin:0 0 12px">Every exercise in Lifts with the muscles it works, how to set up, how to shift the focus and tips.</p><button class="sec" data-a="bank">${svg("search",18)}Browse exercises</button></div>`;
  return h}
 // Planning calendar: a month grid. Past days show what was done (filled circle, crossed-out name if a planned workout was missed);
 // today and future show the plan. Tap a day for details; from today on, a day can be changed just for that date (S.over).
@@ -1901,11 +1904,11 @@ function vStats(){
  if(SHOW_MS)h+=`<div class="sech"><h2>Weekly sets per muscle</h2><div class="seg sm">${[["w","This week"],["a","4-week avg"]].map(o=>`<button class="${prog.mw===o[0]?"s":""}" data-a="pmw" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div><div class="box">${muscleBars(av?scaleObj(muscleSets(28),.25):muscleSets(7))}</div>`;
  const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))];
  const iso=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));
- // v91: one table at a time, picked with the Compound/Isolation switch (no sideways swipe, no scroll box inside it).
+ // v101: the notched carousel is back (George, 17 Dec): swipe between Compound and Isolation, or tap the switch. No scroll box inside a card.
  if(!iso.length)prog.lc=0;
  h+=`<div class="sech"><h2>Lifts</h2><span class="h2t">${tipB("lt","What compound, isolation, Change and Sets mean")}${iso.length?`<div class="seg sm" id="lseg">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.lc||0)===i?"s":""}" data-a="lcar" data-v="${i}">${t}</button>`).join("")}</div>`:""}</span></div>`;
  h+=tipT("lt",`<p><b>Compound</b> ${nbu("lifts move two or more joints and work several muscles together, like squats, presses, rows and pull-ups.")}</p><p><b>Isolation</b> ${nbu("lifts move one joint to focus on one muscle, like curls, lateral raises and leg extensions.")}</p><p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 12 weeks before that. A dash means not done in the last 4 weeks. New means not done in the 12 weeks before.")}</p><p><b>Sets</b> ${nbu("are the sets done this week, Monday to Sunday.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
- h+=`<div class="box lbox">${prog.lc===1&&iso.length?liftTable(iso,pats):liftTable(Object.keys(PAT).filter(isComp),pats)}</div>`;
+ h+=`<div class="car lcar" data-car="lift"><div class="lc"><h3>Compound</h3>${liftTable(Object.keys(PAT).filter(isComp),pats)}</div>${iso.length?`<div class="lc"><h3>Isolation</h3>${liftTable(iso,pats)}</div>`:""}</div>`;
  return h+hPanel()}
 const SHOW_MS=false;
 const scaleObj=(o,k)=>{const r={};for(const x in o)r[x]=o[x]*k;return r};
@@ -2103,18 +2106,19 @@ function figInfo(ms){
  return h}
 function vRanks(){
  const ms=muscleScores(),ov=overall(),w=S.body.w,lw=w.length?w[w.length-1]:null,ids=loggedIds();
- let h=`<div class="hd"><div><div class="date">Strength for your bodyweight</div><h1>Ranks</h1></div></div>`;
+ // v101 (George, 17 Dec): while the figure is zoomed in it takes the screen: no page title, card edge to edge.
+ let h=S.figv!=="legacy"&&fz.r?"":`<div class="hd"><div><div class="date">Strength for your bodyweight</div><h1>Ranks</h1></div></div>`;
  const leg=S.figv!=="legacy",ovb=`<div class="exh"><div><div class="lbl">Overall rank${leg?tipB("rkey","Colour key"):""}</div><div class="big" style="color:${ov==null?"var(--ink)":tierOf(ov).c}">${ov==null?"Unranked":tierOf(ov).name}</div></div>${meter(ov)}</div>`,
   lg=`<div class="legend"><span><i style="background:${S.figv==="legacy"?"var(--line)":"var(--anone)"}"></i>None</span>${TN.map((t,j)=>`<span><i style="background:${TC[j]}"></i>${t}</span>`).join("")}</div>`;
  // Current figure: the figure and what you tapped come first, the overall rank and colour key below (v47).
- h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
+ h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard${fz.r?" fzfull":""}">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
  if(S.figv==="legacy")h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${esc(REG[r][2])}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
  if(ids.length){const ranked=ids.map(id=>[id,bestScore(id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
   const row=([id,sc])=>{const ti=tierOf(sc);return `<button class="li" data-a="pex" data-v="${id}"><span class="t"><b>${esc(exById(id).name)}</b><small>${Math.round(sc)} / 100${ti.next?", "+Math.round(ti.pct*100)+"% to "+ti.next:""}</small></span>${rk(sc)}</button>`};
-  // Compound and isolation lifts apart, as in Stats (v83).
-  const cp=ranked.filter(([id])=>isComp(xOf(exById(id)).p)),io=ranked.filter(x=>!cp.includes(x));
-  if(cp.length)h+=`<h2>Compound exercises</h2><div class="box">${cp.map(row).join("")}</div>`;
-  if(io.length)h+=`<h2>Isolation exercises</h2><div class="box">${io.map(row).join("")}</div>`}
+  // Compound and isolation in a notched carousel with a switch, as on Stats (v101).
+  const cp=ranked.filter(([id])=>isComp(xOf(exById(id)).p)),io=ranked.filter(x=>!cp.includes(x)),two=cp.length&&io.length;if(!two)prog.rc=0;
+  if(cp.length||io.length){h+=`<div class="sech"><h2>Exercises</h2>${two?`<div class="seg sm">${["Compound","Isolation"].map((t,i)=>`<button class="${(prog.rc||0)===i?"s":""}" data-a="lcar" data-id="rank" data-v="${i}">${t}</button>`).join("")}</div>`:""}</div>`;
+   h+=`<div class="car lcar" data-car="rank">${[["Compound",cp],["Isolation",io]].filter(x=>x[1].length).map(([t,l])=>`<div class="lc rkc"><h3>${t}</h3>${l.map(row).join("")}</div>`).join("")}</div>`}}
  h+=`<h2>Measurements</h2><div class="sum"><button class="box" style="text-align:left" data-a="height"><div class="big">${S.body.h?S.body.h+"<span class='lbl'> cm</span>":"–"}</div><div class="lbl">Height</div></button><button class="box" style="text-align:left" data-a="weight"><div class="big">${lw?toDisp(lw.kg)+"<span class='lbl'> "+U()+"</span>":"–"}</div><div class="lbl">Weight${lw?", "+pd(lw.d).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</div></button></div>`;
  if(!lw)h+=`<p class="lbl" style="padding:0 4px">Add your weight so ranks compare your lifts to your bodyweight. Until then ranks assume 75 kg.</p>`;
  return h}
@@ -2424,7 +2428,7 @@ function vSheet(){const s=sheet;let b="";
  return `<div class="ov" data-a="close"><div class="sheet ${s.anim?"up":""}" role="dialog">${b}</div></div>`}
 
 function vPick(){const p=pick;
- const head=`<div class="grab"></div><div class="sh"><h3>${p.custom?"New exercise":"Add exercise"}</h3><button class="x" data-a="pclose" aria-label="Close">${svg("close",16)}</button></div>`;
+ const head=`<div class="grab"></div><div class="sh"><h3>${p.custom?"New exercise":p.target==="bank"?"Exercise bank":"Add exercise"}</h3><button class="x" data-a="pclose" aria-label="Close">${svg("close",16)}</button></div>`;
  if(p.custom){const c=p.custom;return `<div class="ov" data-a="pclose"><div class="sheet" role="dialog">${head}<label class="fl" for="cn">Name</label><input class="txt" id="cn" value="${esc(c.name)}" maxlength="40" placeholder="e.g. Machine chest press">
   <span class="fl">Tracked by</span><div class="seg on-bg">${[["w","Weight and reps"],["r","Reps only"]].map(o=>`<button class="${c.t===o[0]?"s":""}" data-a="ct" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>
   <span class="fl">Type</span><div class="seg on-bg">${Object.keys(MT).map(k=>`<button class="${(c.mt||guessMt(c.m))===k?"s":""}" data-a="cmt" data-v="${k}">${MT[k]}</button>`).join("")}</div>
@@ -2446,6 +2450,7 @@ function pkFilters(){const f=pick.f||{},n=PKF.filter(g=>f[g[0]]).length;
  return h}
 function pickList(){const q=pick.q.trim().toLowerCase(),have=pick.target==="wk"?sheet.d.ex:S.live?S.live.items.map(i=>i.ex):[],f=pick.f||{};
  const list=allEx().filter(e=>(!f.m||e.m.includes(f.m))&&(!f.e||xOf(e).e===f.e)&&(!f.k||(f.k==="c")===isComp(xOf(e).p))).filter(e=>!q||e.name.toLowerCase().includes(q)||sysName(e).toLowerCase().includes(q)||(patName(xOf(e).p)+" "+patSub(xOf(e).p)).toLowerCase().includes(q)||e.m.some(m=>MUS[m].toLowerCase().includes(q)));
+ if(pick.target==="bank"){list.sort((a,b)=>a.name.localeCompare(b.name));return `<p class="pkn">${plural(list.length,"exercise")}</p>`+list.map(e=>`<button class="li" data-a="guide" data-v="${e.id}"><span class="t"><b>${esc(e.name)}</b>${sysSub(e)?`<small class="sysn">${esc(sysSub(e))}</small>`:""}<small>${e.m.map(m=>MUS[m]).join(", ")}</small></span>${svg("right",18)}</button>`).join("")}
  const mk=`<button class="sec" data-a="cnew" style="margin:8px 0">${svg("plus",18)}Create your own exercise</button>`;
  if(!list.length)return `<p class="lbl" style="text-align:center;padding:20px 20px 8px">No match.</p>`+mk;
  list.sort((a,b)=>a.name.localeCompare(b.name));
@@ -2453,7 +2458,7 @@ function pickList(){const q=pick.q.trim().toLowerCase(),have=pick.target==="wk"?
 
 /* ---------- exercise vault (v100) ---------- */
 // The guide for one exercise: muscles worked on George's artwork, other variations, setup, range of motion,
-// eccentric and concentric times, cues and how to shift the work. Opens over anything (live workout, picker, Stats).
+// cues and how to shift the work (eccentric and concentric times left out, George 17 Dec; VQ keeps t for later). Opens over anything (live workout, picker, Stats).
 let guide=null;
 function vaultOf(ex){const x=xOf(ex),b=VQ[x.p+" "+x.q];if(!b&&!VX[ex.id])return null;return {...(b||{}),...(VX[ex.id]||{})}}
 // Level per muscle or head: 2 = main, 1 = helps.
@@ -2481,7 +2486,6 @@ function vFigure(ex,V){const L=muLv(V.mu),cl=vClose(L);
 // Sibling variations: one chip per variation of the same movement, preferring the same equipment.
 function vSibs(ex){const x=xOf(ex);if(!PAT[x.p])return [];const all=allEx().filter(e=>!e.hide&&xOf(e).p===x.p);
  return Object.keys(PAT[x.p][3]).map(q=>{if(q===x.q)return ex;const c=all.filter(e=>xOf(e).q===q);return c.find(e=>xOf(e).e===x.e)||c[0]}).filter(Boolean)}
-const vTempo=t=>!t?"3 s eccentric, 1 s concentric (the default)":t[0]===0?"Explosive, so no set tempo":`${t[0]} s eccentric, ${t[1]} s concentric`;
 function vGuide(){const ex=exById(guide.id),V=vaultOf(ex),x=xOf(ex);
  let b=`<div class="grab"></div><div class="sh"><h3>${esc(ex.name)}</h3><button class="x" data-a="gclose" aria-label="Close">${svg("close",16)}</button></div>`;
  if(PAT[x.p])b+=`<p class="lbl" style="margin:0 0 10px">${esc(sysLine(ex))}</p>`;
@@ -2491,7 +2495,6 @@ function vGuide(){const ex=exById(guide.id),V=vaultOf(ex),x=xOf(ex);
  if(V.b)b+=`<span class="fl">Shifting the focus</span><div class="box"><p class="vtx">${esc(V.b)}</p></div>`;
  if(V.s)b+=`<span class="fl">Setup</span><div class="box"><p class="vtx">${esc(V.s)}</p></div>`;
  if(V.r)b+=`<span class="fl">Range of motion</span><div class="box vrg"><span>Stretched</span><b style="font-weight:500">${esc(V.r[0])}</b><span>Contracted</span><b style="font-weight:500">${esc(V.r[1])}</b></div>`;
- b+=`<span class="fl">Eccentric and concentric</span><div class="box"><p class="vtx">${vTempo(V.t)}</p></div>`;
  if(V.c&&V.c.length)b+=`<span class="fl">Cues</span><div class="box"><ul class="vcues">${V.c.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`;
  return b}
 function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide))}
@@ -2517,7 +2520,7 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
   `<nav class="tabs">${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${svg(t[2],24)}${t[1]}</button>`).join("")}</nav>`}
  a.querySelectorAll(".car[data-car]").forEach(c=>{if(csl[c.dataset.car])c.scrollLeft=csl[c.dataset.car]});
  swOpen=null;document.querySelectorAll(".cal2").forEach(c=>{const k=c.id.slice(2),t=c.querySelector(".tdy");c.scrollTop=calTop[k]!=null?calTop[k]:k==="r"&&t?t.offsetTop-6:c.scrollHeight});
- const lc=a.querySelector('.car[data-car="lift"]');if(lc&&csl.lift==null&&prog.lc)lc.scrollLeft=lc.children[1].offsetLeft-20;
+ [["lift","lc"],["rank","rc"]].forEach(([k,f])=>{const lc=a.querySelector(`.car[data-car="${k}"]`);if(lc&&csl[k]==null&&prog[f]&&lc.children[1])lc.scrollLeft=lc.children[1].offsetLeft-20});
  document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
  a11y(a);renderSheet();renderPick();renderGuide();figMount()}
@@ -2587,7 +2590,7 @@ const A={
  hday(d){if(!hsel)hp.full=false;hsel=hsel===d.v?null:d.v;render()},
  hpt(){hp.full=!hp.full;render()},
  chclr(){cmk=[];document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw)},
- lcar(d){prog.lc=+d.v;render()},
+ lcar(d){const k=d.id||"lift",c=document.querySelector(`.car[data-car="${k}"]`),i=+d.v;if(!c)return;if(k==="lift")prog.lc=i;else prog.rc=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===k)b.classList.toggle("s",+b.dataset.v===i)});c.scrollTo({left:i?c.children[1].offsetLeft-20:0,behavior:smooth()})},
  hx(d){prog.hx=prog.hx||{};prog.hx[d.v]=!prog.hx[d.v];render()},hxm(){prog.hn=(prog.hn||10)+10;render()},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
  // Picking what the routine already plans removes the change instead of storing a copy.
@@ -2667,6 +2670,7 @@ const A={
   const v={name:n,ex:d.ex,rest,tg};if(d.id)Object.assign(S.workouts.find(w=>w.id===d.id),v);else{const w={id:"w"+uid(),days:[],...v};S.workouts.push(w);S.ui.sw=true;wsel="sw:"+w.id;if(!S.routines.length){const r=mkRoutine("My routine");S.routines.push(r);S.activeRoutine=r.id}}save();wkDrop();sheet=null;render()},
  delWk(){if(!sheet.d.sure){sheet.d.sure=true;renderSheet();return}const id=sheet.d.id;S.workouts=S.workouts.filter(w=>w.id!==id);for(const k in S.over)if(S.over[k]===id)delete S.over[k];S.routines.forEach(r=>{for(const k in r.days)if(r.days[k]===id)delete r.days[k]});syncDays();save();wkDrop();sheet=null;render()},
  close(){sheet=null;render()},
+ bank(){pick={target:"bank",q:"",custom:null,anim:true};renderPick()},
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
  pclose(){pick=null;renderPick()},
  guide(d){const sw=!!guide;guide={id:d.v,anim:!sw};renderGuide();const g=document.querySelector("#gd .sheet");if(g&&sw)g.scrollTop=0},gclose(){guide=null;renderGuide()},
@@ -2714,7 +2718,7 @@ const A={
  popSeg(d){const t=S.live.items[d.i].sets[d.j];if(t&&t.d&&t.d.length)A.delSeg({i:d.i,j:d.j,k:t.d.length-1})},
  rmEx(d){const it=S.live.items[d.i];if(!it._rm){it._rm=true;render();setTimeout(()=>{if(it._rm){it._rm=false;render()}},3000);return}it._rm=false;A.delEx(d)},
  meton(d){S.met.on=d.v==="on";save();render()},metlead(d){S.met.lead=+d.v;save();render()},metdef(d){S.met.def=d.v.split("-").map(Number);save();render()},repset(d){S.rep=d.v;save();render()},
- fzr(d){const t=figTapNow();fz={r:d.v,m:null,h:null,v:t&&inView(t.v,"r",d.v)?t.v:viewFor("r",d.v,DEFV[d.v]),s:"l"};render();if(!t)figScroll()},
+ fzr(d){const t=figTapNow();fz={r:d.v,m:null,h:null,v:t&&inView(t.v,"r",d.v)?t.v:viewFor("r",d.v,DEFV[d.v]),s:"l"};render();if(S.figv!=="legacy")scrollTo(0,0);else if(!t)figScroll()},
  fzm(d){if(fz.m===d.v){fz={...fz,m:null,h:null};render();return}const t=figTapNow();
   fz={r:regOf(d.v),m:d.v,h:null,v:t&&canShow(t.v,d.v)?t.v:viewFor("m",d.v,fz.r===regOf(d.v)?fz.v:null),s:t?t.s:"r"};const L3=AL3[d.v]&&AL3[d.v][fz.v];fz.l=L3?Math.max(0,L3.findIndex(x=>aDraws(x).has(d.v))):0;render()},
  fzh(d){if(fz.h===d.v){fz.h=null;render();return}const m=headMus(d.v);if(m!==fz.m)fz={...fz,r:regOf(m),m,l:0};if(!inView(fz.v,"h",d.v))fz.v=viewFor("h",d.v);const L3=AL3[m]&&AL3[m][fz.v];if(L3&&!aDraws(L3[Math.min(fz.l||0,L3.length-1)]).has("h:"+d.v))fz.l=Math.max(0,L3.findIndex(x=>aDraws(x).has("h:"+d.v)));fz.h=d.v;render()},
@@ -2942,7 +2946,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
  if(el.dataset.tgx==="tempo"&&isFinite(v))t.tempo[+el.dataset.j]=Math.max(0,Math.min(10,Math.round(v)));
  renderSheet()});
 document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop;
- if(c.dataset&&c.dataset.car==="lift"&&c.children[1]){const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0;if(i!==(prog.lc||0)){prog.lc=i;document.querySelectorAll("#lseg button").forEach((b,j)=>b.classList.toggle("s",j===i))}}},true);
+ const ck=c.dataset&&c.dataset.car;if((ck==="lift"||ck==="rank")&&c.children[1]){const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0,f=ck==="lift"?"lc":"rc";if(i!==(prog[f]||0)){prog[f]=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===ck)b.classList.toggle("s",+b.dataset.v===i)})}}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null||e.target.dataset.tgmx!=null)){e.target.blur();return}if(e.key==="Escape"){if(pick){pick=null;renderPick()}else if(sheet){if(sheet.kind==="wk")A.wkBack();else if(sheet.kind==="rt")A.rtBack();else{sheet=null;render()}}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
 document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0])return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||!Array.isArray(v.sessions))throw 0;localStorage.setItem(K,JSON.stringify(v));S=load();ldMigAll();applyTheme();note="Backup restored: "+S.sessions.length+" workouts.";}catch(x){note="That file isn't a Lifts backup."}render()};r.readAsText(e.target.files[0])});
