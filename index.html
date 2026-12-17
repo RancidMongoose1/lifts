@@ -1155,7 +1155,7 @@ function tlDays(n){const s=sheet||{},out=[];
  const si=streakInfo();for(let i=n-1;i>=0;i--){const k=kf(ad(new Date(),-i)),did=didOn(k);out.push({k,st:did&&si.from&&k>=si.from?2:did?1:0})}
  return{list:out,streak:si.cur}}
 let tlG=null;
-function drawTiles(){const cv=document.getElementById("tlc");if(!cv||!sheet||sheet.kind!=="tiles")return;
+function drawTiles(){const cv=document.getElementById("tlc");if(!cv||!sheet||sheet.kind!=="tiles")return;if(sheet.sty==="flow"){drawFlow(cv);return}
  const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight,cols=Math.ceil(W/TL_PX),rows=Math.ceil(H/TL_PX),sz=W/cols;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.lineCap="butt";
  const{list}=tlDays(cols*rows),cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),line=cs.getPropertyValue("--line").trim();
@@ -1172,17 +1172,38 @@ function tlFrame(g,t){const{x,sz}=g;x.clearRect(0,0,g.W,g.H);x.lineWidth=sz*.13;
   x.strokeStyle=col;x.beginPath();
   if(d.f){x.arc(X,Y,h,0,Math.PI/2);x.moveTo(X+sz,Y+h);x.arc(X+sz,Y+sz,h,-Math.PI/2,-Math.PI,true)}
   else{x.moveTo(X+h,Y);x.arc(X+sz,Y,h,Math.PI,Math.PI/2,true);x.moveTo(X,Y+h);x.arc(X,Y+sz,h,-Math.PI/2,0)}x.stroke()}))}
+// Flow field: particles drift along a slowly turning noise field and leave fading trails. Red particles = days in the
+// current streak (up to 75), grey ones fill the rest; once today is trained the red ones run brighter and a little
+// faster. 30 fps cap, stops when the sheet closes, a few still trails with Reduce Motion.
+function flNoise(seed){const R=tlRng(seed),g=[],p=new Uint8Array(512);for(let i=0;i<256;i++){p[i]=i;const a=R()*6.2832;g.push([Math.cos(a),Math.sin(a)])}
+ for(let i=255;i>0;i--){const j=(R()*(i+1))|0,t=p[i];p[i]=p[j];p[j]=t}for(let i=0;i<256;i++)p[i+256]=p[i];const f=t=>t*t*(3-2*t);
+ return(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,xi=X&255,yi=Y&255,d=(h,a,b)=>g[h][0]*a+g[h][1]*b;
+  const A=d(p[p[xi]+yi],u,v),B=d(p[p[xi+1]+yi],u-1,v),C=d(p[p[xi]+yi+1],u,v-1),D=d(p[p[xi+1]+yi+1],u-1,v-1),fu=f(u),fv=f(v);
+  return A+(B-A)*fu+(C+(D-C)*fu-A-(B-A)*fu)*fv}}
+function drawFlow(cv){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.lineCap="round";
+ const{list,streak}=tlDays(1),done=list[0].st===2,cs=getComputedStyle(document.documentElement),dark=cs.getPropertyValue("--ink").trim().toLowerCase()!=="#000"&&cs.getPropertyValue("--ink").trim().toLowerCase()!=="#000000";
+ const N=flNoise(tlHash("flow")),R=tlRng(9),nRed=Math.min(75,streak),n=260,ps=Array.from({length:n},(_,i)=>({x:R()*W,y:R()*H,red:i<nRed*2,l:R()*120}));
+ const g={cv};if(tlG)tlG.run=-1;tlG=g;const sc=.0045;
+ const step=t=>{x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.07)";x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";
+  ps.forEach(q=>{const a=N(q.x*sc+t*.03,q.y*sc-t*.02)*7+t*.05,sp=q.red?(done?1.9:1.5):1.1,nx=q.x+Math.cos(a)*sp,ny=q.y+Math.sin(a)*sp;
+   x.beginPath();x.moveTo(q.x,q.y);x.lineTo(nx,ny);x.lineWidth=q.red?1.8:1.1;
+   x.strokeStyle=q.red?`rgba(229,72,77,${done?.95:.6})`:dark?"rgba(255,255,255,.22)":"rgba(0,0,0,.16)";x.stroke();
+   q.x=nx;q.y=ny;if(--q.l<0||nx<-5||ny<-5||nx>W+5||ny>H+5){q.x=R()*W;q.y=R()*H;q.l=60+R()*120}})};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){for(let i=0;i<40;i++)step(i/30);return}
+ const t0=performance.now();let last=0;const loop=now=>{if(tlG!==g||!cv.isConnected||!sheet||sheet.kind!=="tiles")return;requestAnimationFrame(loop);
+  if(document.hidden||now-last<33)return;last=now;step((now-t0)/1000)};requestAnimationFrame(loop)}
 let tlQ=0;function drawTilesSoon(){if(tlQ)return;tlQ=requestAnimationFrame(()=>{tlQ=0;drawTiles()})}
 function vTiles(s){const{streak}=tlDays(1),today=didOn(todayK);
  const seg=`<div class="seg on-bg">${[["you","Your streak"],["sample","Sample"]].map(o=>`<button class="${s.src===o[0]?"s":""}" data-a="tlSrc" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
  const td=s.src==="sample"?s.today:today;
- return `${seg}<div class="tlw"><canvas id="tlc" aria-hidden="true"></canvas><div class="tlin">
+ return `${seg}<div class="seg on-bg" style="margin-top:8px">${[["tiles","Tiles"],["flow","Flow field"]].map(o=>`<button class="${(s.sty||"tiles")===o[0]?"s":""}" data-a="tlSty" data-v="${o[0]}">${o[1]}</button>`).join("")}</div><div class="tlw"><canvas id="tlc" aria-hidden="true"></canvas><div class="tlin">
   <div class="tlhd"><small>Mock-up of Today</small><b>Good morning</b></div>
   <div class="tlbx"><b>Push day</b><small>6 exercises</small><span class="tlst">Start</span></div>
   <div class="tlbx"><b>${streak}</b><small>day streak${td?" · today done":" · today still to do"}</small></div></div></div>
  ${s.src==="sample"?`<label class="fl" for="tld" style="margin-top:0">Sample streak: <span id="tldl">${s.days}</span> days</label><input class="rgs" type="range" id="tld" min="0" max="120" value="${s.days}">
  <button class="sec" data-a="tlToday" style="background:var(--bg);margin-top:4px">${s.today?"Undo today’s workout":"Finish today’s workout"}</button>`:""}
- <p class="cap" style="margin:10px 0 0">One tile per day, newest at the bottom right. Days in your current streak are red, and today turns red once you’ve trained. Older workout days are faint, other days grey. The red paths pulse slowly from today back through the streak; with Reduce Motion on, they stay still. A preview only; it isn’t on Today yet.</p>`}
+ <p class="cap" style="margin:10px 0 0">One tile per day, newest at the bottom right. Days in your current streak are red, and today turns red once you’ve trained. Older workout days are faint, other days grey. The red paths pulse slowly from today back through the streak; with Reduce Motion on, they stay still. Flow field: red streams are your streak days (up to 75); once today is trained they run brighter and faster. A preview only; it isn’t on Today yet.</p>`}
 
 /* ---------- chart ---------- */
 function chart(pts,fmt,u){return lchart([{pts}],fmt,u)}
@@ -2664,6 +2685,7 @@ const A={
  restOff(){S.live.rest=null;save();render()},
  tiles(){sheet={kind:"tiles",anim:true,src:"you",days:21,today:false};renderSheet()},
  tlSrc(d){sheet.src=d.v;renderSheet()},
+ tlSty(d){sheet.sty=d.v;renderSheet()},
  tlToday(){sheet.today=!sheet.today;renderSheet()},
  restMenu(){sheet={kind:"rest",anim:true};renderSheet()},
  restLen(d){S.restLen=+d.v;if(S.live){S.live.restFor=null;if(S.live.rest&&!S.restLen)S.live.rest=null}save();sheet=null;render()},
