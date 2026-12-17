@@ -374,9 +374,26 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 #pk .ov{z-index:30}#gd .ov{z-index:40}
 .vfig{display:block;width:100%;height:auto;background:var(--ab);border-radius:14px}.vfig path[fill="#242426"],.vfig path[fill="#893bcc"]{fill:var(--abody)}.vfig [stroke="#050407"]{stroke:var(--aout)}.vfig .alb{display:none}
 .vfx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.vfx figure{margin:0}.vfx figcaption{font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
-.vkey{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:10px 2px 2px}.vkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
 .vmu b{font-weight:600}.vrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.vrow::-webkit-scrollbar{display:none}.vrow .chip.s{background:var(--ink);color:var(--bg)}
-.box p.vtx,.box p.vmu{margin:0;color:var(--ink);font-size:15px;line-height:1.45}.box p.vmu{margin-top:8px}.vcues{margin:0;padding-left:20px;font-size:15px;line-height:1.5}.vrg{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;line-height:1.4}.vrg span{color:var(--mut)}
+.vrow{margin-bottom:10px}
+.vcard{padding:12px}
+.vone figure,.vfx figure{margin:0}
+.vone figcaption{font-size:13px;color:var(--mut);text-align:center;margin-top:6px}
+.vone .vfig{max-height:300px;object-fit:contain}
+.vall{display:block;width:100%;margin-top:10px;padding:9px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.vfx .vwide{grid-column:1/-1}
+.vmu{margin-top:12px;display:grid;gap:6px}
+.vmu p{margin:0;display:grid;grid-template-columns:10px 56px 1fr;gap:0 8px;align-items:baseline;font-size:15px;line-height:1.4;color:var(--ink)}
+.vmu i{width:10px;height:10px;border-radius:3px;align-self:center}
+.vmu span,.vl{color:var(--mut)}
+.vsec+.vsec{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.vsec h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.02em}
+.vsec p,.vsec li{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+.vsec p+p{margin-top:6px}
+.vl{display:inline-block;min-width:88px}
+.vsec ul{margin:0;padding-left:20px}
+.box p.vmu{margin-top:8px}.vcues{margin:0;padding-left:20px;font-size:15px;line-height:1.5}.vrg{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;line-height:1.4}.vrg span{color:var(--mut)}
 .pkr{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.pkr .li{flex:1;min-width:0;border-bottom:0}.pkr .itp{width:28px;height:28px;font-size:15px}
 .sheet{background:var(--bg);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:8px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;overscroll-behavior:contain}
 .sheet.tall{height:92vh}
@@ -2476,12 +2493,16 @@ const vName=id=>MINFO[id]?MINFO[id][0]:MM[id]?MM[id][0]:(headsOf(headMus(id)||""
 function vClose(L){const out=[],seen=new Set(),l1=new Set([...aDraws("l1f"),...aDraws("l1b")]);
  Object.keys(L).sort((a,b)=>L[b]-L[a]).forEach(id=>{const hd=!MM[id],m=hd?headMus(id):id;if(!m||seen.has(m)||out.length>=3||(!hd&&l1.has(m)))return;
   const k=hd?"h:"+id:m,al2=AL2[regOf(m)]||{},sets=[...(AL3[m]?Object.values(AL3[m]).flat():[]),...Object.values(al2)],set=sets.find(st=>aDraws(st).has(k));if(!set)return;seen.add(m);const o=out.find(x=>x[1]===set);if(o)o[2]+=" and "+MM[m][0].toLowerCase();else out.push([m,set,MM[m][0]])});return out}
+let gAll=false;
 function vFigure(ex,V){const L=muLv(V.mu),cl=vClose(L);
- let h=vArt(["l1f","l1b"],ART.l1f.f,L,"Muscles worked by "+ex.name);
- if(cl.length)h+=`<div class="vfx">${cl.map(([m,set,n])=>`<figure>${vArt([set],ART[set].f,L,n)}<figcaption>${esc(n)}</figcaption></figure>`).join("")}</div>`;
+ const body=()=>vArt(["l1f","l1b"],ART.l1f.f,L,"Muscles worked by "+ex.name),
+  cf=([m,set,n])=>`<figure>${vArt([set],ART[set].f,L,n)}<figcaption>${esc(n)}</figcaption></figure>`;
+ let h=cl.length?`<div class="vone">${cf(cl[0])}</div>`:`<div class="vone vbody">${body()}</div>`;
+ const more=cl.length?[`<figure class="vwide">${body()}<figcaption>Whole body</figcaption></figure>`].concat(cl.slice(1).map(cf)):[];
+ if(more.length){if(gAll)h+=`<div class="vfx">${more.join("")}</div>`;
+  h+=`<button class="vall" data-a="gall" aria-expanded="${gAll}">${gAll?"Fewer views":"All views ("+(more.length+1)+")"}</button>`}
  const ls=n=>Object.keys(L).filter(k=>L[k]===n).map(vName);const mn=ls(2),hp=ls(1);
- h+=`<div class="vkey"><span><i style="background:${VCOL[2]}"></i>Main</span><span><i style="background:${VCOL[1]}"></i>Helps</span></div>`;
- h+=`<p class="vmu"><b>Main:</b> ${esc(mn.join(", "))}${hp.length?`<br><b>Helps:</b> ${esc(hp.join(", "))}`:""}</p>`;return h}
+ h+=`<div class="vmu"><p><i style="background:${VCOL[2]}"></i><span>Main</span>${esc(mn.join(", "))}</p>${hp.length?`<p><i style="background:${VCOL[1]}"></i><span>Helps</span>${esc(hp.join(", "))}</p>`:""}</div>`;return h}
 // Sibling variations: one chip per variation of the same movement, preferring the same equipment.
 function vSibs(ex){const x=xOf(ex);if(!PAT[x.p])return [];const all=allEx().filter(e=>!e.hide&&xOf(e).p===x.p);
  return Object.keys(PAT[x.p][3]).map(q=>{if(q===x.q)return ex;const c=all.filter(e=>xOf(e).q===q);return c.find(e=>xOf(e).e===x.e)||c[0]}).filter(Boolean)}
@@ -2489,12 +2510,14 @@ function vGuide(){const ex=exById(guide.id),V=vaultOf(ex),x=xOf(ex);
  let b=`<div class="grab"></div><div class="sh"><h3>${esc(ex.name)}</h3><button class="x" data-a="gclose" aria-label="Close">${svg("close",16)}</button></div>`;
  if(PAT[x.p])b+=`<p class="lbl" style="margin:0 0 10px">${esc(sysLine(ex))}</p>`;
  if(!V)return b+`<p class="cap">No guide for this exercise yet.</p>`;
- b+=`<div class="box">${vFigure(ex,V)}</div>`;
- const sb=vSibs(ex);if(sb.length>1)b+=`<span class="fl">Variations</span><div class="vrow">${sb.map(e=>`<button class="chip${e.id===ex.id?" s":""}" data-a="guide" data-v="${e.id}">${esc(pathName(xOf(e).p,xOf(e).q)||e.name)}</button>`).join("")}</div>`;
- if(V.b)b+=`<span class="fl">Shifting the focus</span><div class="box"><p class="vtx">${esc(V.b)}</p></div>`;
- if(V.s)b+=`<span class="fl">Setup</span><div class="box"><p class="vtx">${esc(V.s)}</p></div>`;
- if(V.r)b+=`<span class="fl">Range of motion</span><div class="box vrg"><span>Stretched</span><b style="font-weight:500">${esc(V.r[0])}</b><span>Contracted</span><b style="font-weight:500">${esc(V.r[1])}</b></div>`;
- if(V.c&&V.c.length)b+=`<span class="fl">Cues</span><div class="box"><ul class="vcues">${V.c.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`;
+ const sb=vSibs(ex);if(sb.length>1)b+=`<div class="vrow">${sb.map(e=>`<button class="chip${e.id===ex.id?" s":""}" data-a="guide" data-v="${e.id}">${esc(pathName(xOf(e).p,xOf(e).q)||e.name)}</button>`).join("")}</div>`;
+ b+=`<div class="box vcard">${vFigure(ex,V)}</div>`;
+ const sec=(t,h)=>`<div class="vsec"><h4>${t}</h4>${h}</div>`;let w="";
+ if(V.s)w+=sec("Setup",`<p>${esc(V.s)}</p>`);
+ if(V.r)w+=sec("Range of motion",`<p><span class="vl">Stretched</span>${esc(V.r[0])}</p><p><span class="vl">Contracted</span>${esc(V.r[1])}</p>`);
+ if(V.b)w+=sec("Shifting the focus",`<p>${esc(V.b)}</p>`);
+ if(V.c&&V.c.length)w+=sec("Cues",`<ul>${V.c.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);
+ if(w)b+=`<div class="box vcard vhow">${w}</div>`;
  return b}
 function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide))}
 
@@ -2538,12 +2561,12 @@ let sd=null;
 document.addEventListener("touchstart",e=>{sd=null;const sh=e.target.closest&&e.target.closest(".sheet");if(!sh||e.touches.length>1||sh.classList.contains("page"))return;
  if(e.target.closest(".sc,.car,.grip,.ds,input,textarea,select"))return;
  if(!e.target.closest(".grab,.sh")&&sh.scrollTop>0)return;
- sd={sh,y0:e.touches[0].clientY,x0:e.touches[0].clientX,t0:Date.now(),dy:0,on:false,pk:!!sh.closest("#pk")}},{passive:true});
+ sd={sh,y0:e.touches[0].clientY,x0:e.touches[0].clientX,t0:Date.now(),dy:0,on:false,pk:!!sh.closest("#pk"),gd:!!sh.closest("#gd")}},{passive:true});
 document.addEventListener("touchmove",e=>{if(!sd)return;const t=e.touches[0],dy=t.clientY-sd.y0,dx=t.clientX-sd.x0;
  if(!sd.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){sd=null;return}if(dy<-6||(dy>6&&sd.sh.scrollTop>0)){sd=null;return}if(dy<=8)return;sd.on=true;sd.y0=t.clientY;sd.t0=Date.now();sd.sh.style.transition="none"}
  e.preventDefault();sd.dy=Math.max(0,t.clientY-sd.y0);sd.sh.style.transform=`translateY(${sd.dy}px)`},{passive:false});
 function sdEnd(){if(!sd)return;const x=sd;sd=null;if(!x.on)return;const v=x.dy/Math.max(1,Date.now()-x.t0);x.sh.style.transition="transform .18s ease";
- if(x.dy>120||(x.dy>40&&v>.45)){x.sh.style.transform="translateY(110%)";noClick=Date.now();setTimeout(()=>{if(x.pk){pick=null;renderPick()}else{sheet=null;render()}},170)}
+ if(x.dy>120||(x.dy>40&&v>.45)){x.sh.style.transform="translateY(110%)";noClick=Date.now();setTimeout(()=>{if(x.gd){guide=null;gAll=false;renderGuide()}else if(x.pk){pick=null;renderPick()}else{sheet=null;render()}},170)}
  else x.sh.style.transform=""}
 document.addEventListener("touchend",sdEnd);document.addEventListener("touchcancel",sdEnd);
 // Drag the handle to reorder exercises in the workout editor.
@@ -2672,7 +2695,7 @@ const A={
  bank(){pick={target:"bank",q:"",custom:null,anim:true};renderPick()},
  pick(d){pick={target:d.v,q:"",custom:null,anim:true};renderPick();setTimeout(()=>{const q=document.getElementById("pq");q&&q.focus()},250)},
  pclose(){pick=null;renderPick()},
- guide(d){const sw=!!guide;guide={id:d.v,anim:!sw};renderGuide();const g=document.querySelector("#gd .sheet");if(g&&sw)g.scrollTop=0},gclose(){guide=null;renderGuide()},
+ guide(d){const sw=!!guide;guide={id:d.v,anim:!sw};renderGuide();const g=document.querySelector("#gd .sheet");if(g&&sw)g.scrollTop=0},gclose(){guide=null;gAll=false;renderGuide()},gall(){gAll=!gAll;renderGuide()},
  padd(d){if(pick.target==="wk"){const x=sheet.d;x.ex.push(d.v);const i=x.ex.length-1,p=lastSets(d.v);if(!x.tg[d.v])x.tg[d.v]={s:p?p.length:3,r0:8,r1:12};x.topen=i;x.ropen=x.mopen=-1;pick=null;renderSheet();renderPick();
   const tp=document.querySelector("#sh .tgp");if(tp)tp.scrollIntoView({block:"center"})}else{const p=lastSets(d.v);S.live.items.forEach(x=>{x.open=false;x.adv=false});S.live.items.push({ex:d.v,open:true,adv:true,sets:Array.from({length:p?p.length:3},()=>({w:"",r:"",done:false}))});save();pick=null;render()}},
  pfo(){pick.fo=!pick.fo;renderPick()},
