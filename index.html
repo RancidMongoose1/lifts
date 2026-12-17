@@ -710,7 +710,7 @@ button.sech.hxo{background:none;border:0;padding:0;font:inherit;color:inherit;cu
 .tb.lt th.c,.tb.lt td.c{text-align:center;width:64px;padding-left:6px}.tb.lt td.z{color:var(--mut);font-weight:500}.tb.lt th.go{width:22px;padding-left:4px;text-align:right;vertical-align:middle}
 .chart .bb.pr{fill:var(--ink);opacity:.42}.chart .bv{fill:var(--ink);font-size:10px;font-weight:700}
 .chart .pln{stroke:#0b72d6;stroke-width:1.5;stroke-dasharray:5 4}.chart .plt{fill:#0b72d6;font-size:10px;font-weight:600}
-.stt{gap:6px}.stt button{flex:1;min-width:0;min-height:52px;padding:6px 4px;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:12px;text-align:center;line-height:1.25}.stt button b{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}.stt button.s{background:var(--ink);color:var(--bg);opacity:.92}.stt button.s b{color:var(--bg)}
+.stt{gap:6px}.stt button{flex:1;min-width:0;min-height:52px;padding:6px 4px;border-radius:12px;background:none;color:var(--mut);font:inherit;font-size:12px;text-align:center;line-height:1.25}.stt button b{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}.stt button.s{background:var(--ink);color:var(--bg);opacity:.92}.stt button.s b{color:var(--bg)}.stt>span{flex:1;min-width:0;min-height:52px;padding:6px 4px;font-size:12px;text-align:center;line-height:1.25;display:flex;flex-direction:column;justify-content:center}.stt>span b{font-size:17px}.chart .bv.in{fill:var(--bg)}.lmore{margin:6px 0 2px;justify-content:center;width:100%}.hst tr.hsm .st{flex-wrap:wrap;row-gap:8px}.hst .hsn{margin:0;flex-basis:100%;font-size:12px}
 .bkey{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:8px 0 0}.bkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--ink)}.bkey i.pr{opacity:.42}
 .tb .mu{color:var(--mut);font-weight:500}
 .sbx{max-height:310px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:-2px 0 0}
@@ -1241,7 +1241,7 @@ function bchart(pts,fmt,u,o){o=o||{};if(pts.length<2)return `<div class="noch">L
  // Nice gridline steps in the units shown (kg or lb), then back to stored units.
  const k=u==="kg"||u==="vol"?(toDisp(1000)/1000||1):1,ys=pts.map(p=>p.y*k).concat(o.plan!=null?[o.plan*k]:[]),lo=Math.min(...ys),hi=Math.max(1,...ys);
  const nice=v=>{const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
- let base=Math.max(0,lo-Math.max((hi-lo)*.8,hi*.06));const step=nice(Math.max(1e-9,(hi-base)/3));base=Math.floor(base/step)*step;
+ let base=o.zero?0:Math.max(0,lo-Math.max((hi-lo)*.8,hi*.06));const step=nice(Math.max(1e-9,(hi-base)/3));base=Math.floor(base/step)*step;
  const top=base+step*Math.max(2,Math.ceil((hi-base)/step+.15)),y0=base/k,y1=top/k;
  const X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=y=>H-b-(Math.max(y,y0)-y0)/(y1-y0)*(H-t-b);
  let gap=1e9;for(let i=1;i<pts.length;i++)gap=Math.min(gap,X(pts[i].x)-X(pts[i-1].x));const bw=Math.max(2.5,Math.min(18,gap*.68));
@@ -1249,7 +1249,8 @@ function bchart(pts,fmt,u,o){o=o||{};if(pts.length<2)return `<div class="noch">L
  // A bar is at least 3 px tall, so a workout at the bottom of the scale still shows.
  pts.forEach((p,i)=>{const x=X(p.x),h=Math.max(3,H-b-Y(p.y)),y=H-b-h,rr=Math.min(3,bw/2,h),last=i===pts.length-1;
   g+=`<path class="bb${last?" cur":p.pr?" pr":""}" d="M${(x-bw/2).toFixed(1)} ${H-b}V${(y+rr).toFixed(1)}q0 -${rr} ${rr} -${rr}h${(bw-2*rr).toFixed(1)}q${rr} 0 ${rr} ${rr}V${H-b}Z"/>`;
-  if(last)g+=`<text class="bv" x="${Math.min(W-r,x+bw/2)}" y="${(y-4).toFixed(1)}" text-anchor="end">${fmt(p.y)}</text>`});
+  if(last){let ly=y-4;if(o.plan!=null){const py=Y(o.plan);if(Math.abs(ly-py)<12)ly=Math.min(ly,py)-5;if(ly<t)ly=y+12}
+   g+=`<text class="bv${ly>y?" in":""}" x="${Math.min(W-r,x+bw/2)}" y="${ly.toFixed(1)}" text-anchor="end">${fmt(p.y)}</text>`}});
  // Plan line (v99): dashed blue across the chart at the planned value, labelled at its left end.
  if(o.plan!=null){const py=Y(o.plan).toFixed(1);g+=`<line class="pln" x1="${l}" x2="${W-r}" y1="${py}" y2="${py}"/><text class="plt" x="${l+4}" y="${(+py-5).toFixed(1)}">${esc(o.pl||"Plan")}</text>`}
  const fd=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short"}),un=u==="kg"?" "+U():u==="reps"?" reps":"";
@@ -1833,7 +1834,9 @@ function allList(){const s=sheet,q=s.q.trim().toLowerCase(),az=(a,b)=>a.name.loc
 /* ---------- stats ---------- */
 // Per session: best set (est. 1-rep max, or reps), heaviest, volume.
 function exPoints(ex){const out=[];S.sessions.forEach(ss=>{const it=ss.items.find(i=>i.ex===ex.id);if(!it||!it.sets.length)return;
- const sg=segs(it.sets),hs=sg.reduce((a,x)=>ex.t==="r"?(+x.r>+a.r?x:a):((+x.w||0)>(+a.w||0)||((+x.w||0)===(+a.w||0)&&+x.r>+a.r)?x:a),sg[0]);out.push({t:pd(ss.date).getTime(),hs,n:sg.length,str:Math.max(...sg.map(s=>setStr(ex,s,ss.date))),best:Math.max(...sg.map(s=>ex.t==="r"?s.r:e1rm(s.w,s.r))),heavy:Math.max(...sg.map(s=>ex.t==="r"?s.r:s.w)),vol:sg.reduce((a,s)=>a+(ex.t==="r"?s.r:s.w*s.r),0)})});return out}
+ const sg=segs(it.sets),hs=sg.reduce((a,x)=>ex.t==="r"?(+x.r>+a.r?x:a):((+x.w||0)>(+a.w||0)||((+x.w||0)===(+a.w||0)&&+x.r>+a.r)?x:a),sg[0]);out.push({t:pd(ss.date).getTime(),hs,n:sg.length,str:Math.max(...sg.map(s=>setStr(ex,s,ss.date))),best:Math.max(...sg.map(s=>ex.t==="r"?s.r:e1rm(s.w,s.r))),heavy:Math.max(...sg.map(s=>ex.t==="r"?s.r:s.w)),vol:sg.reduce((a,s)=>a+(ex.t==="r"?s.r:s.w*s.r),0)})});
+ // v109: two workouts on the same day with this exercise make one bar (best of both, volumes added), not two bars on top of each other.
+ out.sort((a,b)=>a.t-b.t);const m=[];out.forEach(p=>{const q=m[m.length-1];if(q&&q.t===p.t){if(p.heavy>q.heavy)q.hs=p.hs;q.n+=p.n;q.str=Math.max(q.str,p.str);q.best=Math.max(q.best,p.best);q.heavy=Math.max(q.heavy,p.heavy);q.vol+=p.vol}else m.push(p)});return m}
 // Change in best set: last 4 weeks against the 9 weeks before. null if either is empty.
 function exChange(ex){const now=Date.now(),d=864e5,pts=exPoints(ex);const a=pts.filter(p=>p.t>now-28*d),b=pts.filter(p=>p.t<=now-28*d&&p.t>now-91*d);
  if(!a.length||!b.length)return null;const x=Math.max(...a.map(p=>p.str)),y=Math.max(...b.map(p=>p.str));return y?(x-y)/y:null}
@@ -1859,7 +1862,7 @@ function vStats(){
  if(!iso.length)prog.lc=0;
  h+=`<div class="sech"><h2>Lifts</h2><span class="h2t">${tipB("lt","What compound, isolation, Change and Sets mean")}</span></div>`;
  h+=tipT("lt",`<p><b>Compound</b> ${nbu("lifts move two or more joints and work several muscles together, like squats, presses, rows and pull-ups.")}</p><p><b>Isolation</b> ${nbu("lifts move one joint to focus on one muscle, like curls, lateral raises and leg extensions.")}</p><p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 12 weeks before that. A dash means not done in the last 4 weeks. New means not done in the 12 weeks before.")}</p><p><b>Sets</b> ${nbu("are the sets done this week, Monday to Sunday.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
- h+=`<div class="car lcar" data-car="lift"><div class="lc"><h3>Compound</h3>${liftTable(Object.keys(PAT).filter(isComp),pats)}</div>${iso.length?`<div class="lc"><h3>Isolation</h3>${liftTable(iso,pats)}</div>`:""}</div>`;
+ h+=`<div class="car lcar" data-car="lift"><div class="lc"><h3>Compound</h3>${liftTable(Object.keys(PAT).filter(isComp),pats,"lc")}</div>${iso.length?`<div class="lc"><h3>Isolation</h3>${liftTable(iso,pats,"li")}</div>`:""}</div>`;
  return h+hPanel()}
 const SHOW_MS=false;
 const scaleObj=(o,k)=>{const r={};for(const x in o)r[x]=o[x]*k;return r};
@@ -1878,9 +1881,12 @@ const GO=()=>svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)
 let tipOn="";
 const tipB=(id,lbl)=>`<button class="itp${tipOn===id?" on":""}" data-a="tip" data-v="${id}" aria-expanded="${tipOn===id}" aria-label="${lbl}">i</button>`;
 const tipT=(id,html)=>tipOn===id?`<div class="itx" role="note">${html}</div>`:"";
-function liftTable(ps,have){
+// v109 (George, 17 Dec): long lists in the Compound/Isolation carousels show 6 rows, with a button to open the full list.
+const LIM_ROWS=6;
+const moreBtn=(car,n,cut)=>n>LIM_ROWS+1?`<button class="lnk lmore" data-a="lxp" data-v="${car}">${cut?"Show all "+n:"Show fewer"}${svg("down",16).replace('<svg','<svg style="transform:rotate('+(cut?0:180)+'deg)"')}</button>`:"";
+function liftTable(ps,have,car){const all=ps.length,lim=LIM_ROWS,cut=all>lim+1&&!(prog.lx||{})[car];if(cut)ps=ps.slice(0,lim);
  return `<table class="tb lt"><thead><tr><th>Movement</th><th class="c">Change</th><th class="c">Sets</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null,n=on?weekAll(fn,0):null;
-  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td class="c${n?"":" z"}">${on?n:"–"}</td><td class="go">${on?GO():""}</td></tr>`}).join("")}</tbody></table>`}
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td class="c${n?"":" z"}">${on?n:"–"}</td><td class="go">${on?GO():""}</td></tr>`}).join("")}</tbody></table>${moreBtn(car,all,cut)}`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
@@ -1967,10 +1973,11 @@ function vStatsEx(ex){
  const ms=[["heavy",rp?"Most reps":"Heaviest"],["vol",rp?"Total reps":"Volume"]];
  const xx=xOf(ex);
  let h=back(prog.pat===xx.p?patName(xx.p):"Stats")+`<div class="hd"><div><div class="date">${esc(PAT[xx.p]?sysLine(ex):patName(xx.p))}</div><h1 style="font-size:28px">${esc(ex.name)}</h1>${sysSub(ex)?`<p class="sysl" style="margin:2px 0 0">${esc(sysSub(ex))}</p>`:""}</div></div>`;
- h+=`<div class="box"><div class="ctl"><div class="seg">${ms.map(m=>`<button class="${prog.metric===m[0]?"s":""}" data-a="pmet" data-v="${m[0]}">${m[1]}</button>`).join("")}</div></div>
+ // v109 (George, 17 Dec): Heaviest, Volume and Sessions sit at the top of the chart card. Tap Heaviest or Volume to chart it.
+ const tv2={heavy:rp?hv:fmtW(hv),vol:rp?tv:fmtV(tv)};
+ h+=`<div class="box"><div class="st stt" style="margin-top:0" role="group" aria-label="Chart shows">${ms.map(m=>`<button class="${prog.metric===m[0]?"s":""}" data-a="pmet" data-v="${m[0]}"><b>${tv2[m[0]]}</b>${m[1]}</button>`).join("")}<span><b>${ns}</b>Sessions</span></div><div style="margin-top:12px"></div>
  ${bchart(pts,fmt,rp?"reps":prog.metric==="vol"?"vol":"kg")}
- <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
- <div class="st"><span><b>${rp?hv:fmtW(hv)}</b>${rp?"Most reps":"Heaviest"}</span><span><b>${rp?tv:fmtV(tv)}</b>${rp?"Total reps":"Volume"}</span><span><b>${ns}</b>Sessions</span></div></div>`;
+ <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div></div>`;
  if(S.exo[ex.id]&&S.exo[ex.id].note)h+=`<p class="lbl" style="padding:0 4px">Machine: ${esc(S.exo[ex.id].note)}</p>`;
  h+=advSection(ex);
  // No Exercise guide link here (George, 17 Dec): guides live in the exercise bank.
@@ -1986,10 +1993,10 @@ function vStatsHist(ex){const rp=ex.t==="r",has=v=>v!=null&&v!=="",adv=x=>has(x.
  let h=back(patName(xOf(ex).p))+`<div class="hd"><div><div class="date">History</div><h1 style="font-size:28px">${esc(ex.name)}</h1></div></div>`;
  h+=`<div class="box"><table class="tb hst"><thead><tr><th>Date</th><th>Set</th>${showW?`<th>${wh}</th>`:""}<th>Reps</th><th class="go"></th></tr></thead><tbody>`+recent.map(ss=>{const it=ss.items.find(i=>i.ex===ex.id),rows=[];
   it.sets.forEach((x,j)=>{rows.push([String(j+1),x]);(x.d||[]).forEach((y,k)=>rows.push([(j+1)+"bcdefgh"[k],y]))});
-  return rows.map((r,j)=>{const x=r[1],k=ss.id+"|"+r[0],a=adv(x),op=a&&!!prog.hx[k];
-   const m=[has(x.rir)?[+x.rir>=5?"5+":x.rir,"Reps in reserve"]:null,Array.isArray(x.rg)?[(100-x.rg[0]-x.rg[1])+"%","Range"]:null,Array.isArray(x.tm)?[x.tm[0]+" s","Down"]:null,Array.isArray(x.tm)?[x.tm[1]+" s","Up"]:null].filter(Boolean);
-   return `<tr class="${j?"":"top"}${a?" hsa":""}${op?" op":""}"${a?` data-a="hx" data-v="${k}" role="button" tabindex="0" aria-expanded="${op}"`:""}><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${r[0]}</td>${showW?`<td>${wc(x)}</td>`:""}<td>${x.r}</td><td class="go">${a?svg("down",16):""}</td></tr>${op?`<tr class="hsm"><td colspan="${nc}"><div class="st">${m.map(z=>`<span><b>${z[0]}</b>${z[1]}</span>`).join("")}</div></td></tr>`:""}`}).join("")}).join("")+`</tbody></table>${all.length>hn?`<button class="lnk" data-a="hxm">Show ${Math.min(10,all.length-hn)} more workouts</button>`:""}</div>`;
- if(all.some(ss=>ss.items.some(i=>i.ex===ex.id&&segs(i.sets).some(adv))))h+=`<p class="cap" style="padding:0 4px">${nbu("Tap a set with an arrow to see its reps in reserve, range of motion and eccentric and concentric seconds.")}</p>`;
+  return rows.map((r,j)=>{const x=r[1],k=ss.id+"|"+r[0],a=true,op=!!prog.hx[k],em=!rp&&+x.w>0&&+x.r>0?e1rm(+x.w,+x.r+rirN(x)):null;
+   const m=[em?[fmtW(Math.round(em*2)/2),"Est. max"]:null,has(x.rir)?[+x.rir>=5?"5+":x.rir,"Reps in reserve"]:null,Array.isArray(x.rg)?[(100-x.rg[0]-x.rg[1])+"%","Range"]:null,Array.isArray(x.tm)?[x.tm[0]+" s","Eccentric"]:null,Array.isArray(x.tm)?[x.tm[1]+" s","Concentric"]:null].filter(Boolean);
+   return `<tr class="${j?"":"top"}${a?" hsa":""}${op?" op":""}"${a?` data-a="hx" data-v="${k}" role="button" tabindex="0" aria-expanded="${op}"`:""}><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${r[0]}</td>${showW?`<td>${wc(x)}</td>`:""}<td>${x.r}</td><td class="go">${a?svg("down",16):""}</td></tr>${op?`<tr class="hsm"><td colspan="${nc}"><div class="st">${m.map(z=>`<span><b>${z[0]}</b>${z[1]}</span>`).join("")}${adv(x)?"":`<p class="cap hsn">${nbu("No reps in reserve, range or timing recorded for this set.")}</p>`}</div></td></tr>`:""}`}).join("")}).join("")+`</tbody></table>${all.length>hn?`<button class="lnk" data-a="hxm">Show ${Math.min(10,all.length-hn)} more workouts</button>`:""}</div>`;
+ h+=`<p class="cap" style="padding:0 4px">${nbu("Tap a set to open it: its estimated max, and its reps in reserve, range of motion and eccentric and concentric seconds when you recorded them. It closes again once you scroll it out of view.")}</p>`;
  return h}
 // Advanced metrics on the exercise page (v79): what you recorded with Advanced exercise metrics open: reps left, range of
 // motion (100% minus what you cut short at each end) and the seconds down and up. Averaged over the sets that have them,
@@ -2010,7 +2017,7 @@ function advSection(ex){const rows=advRows(ex);if(!rows.length)return "";
  const L=av(src,x=>x.rir),R=av(src,x=>x.rg),D=av(src,x=>x.dn),P=av(src,x=>x.up);
  let h=`<div class="sech"><span class="h2t"><h2>How you lifted</h2>${tipB("adv","What these numbers mean")}</span><span class="lbl">${wk.length?"Last 4 weeks":"Last time"}</span></div><div class="box">`;
  // v99: the tiles are buttons; the chart under them shows the chosen one, one bar per workout, plan as a dashed line.
- const AM=[["rir",L,v=>r1s(v),"RIR",1,"Reps in reserve"],["rg",R,v=>Math.round(v)+"%","Range",10],["dn",D,v=>r1s(v)+" s","Down",.5],["up",D!=null?P:null,v=>r1s(v)+" s","Up",.5]].filter(m=>m[1]!=null);
+ const AM=[["rir",L,v=>r1s(v),"RIR",1,"Reps in reserve"],["rg",R,v=>Math.round(v)+"%","Range",10,"Range of motion"],["dn",D,v=>r1s(v)+" s","Eccentric",.5],["up",D!=null?P:null,v=>r1s(v)+" s","Concentric",.5]].filter(m=>m[1]!=null);
  if(!AM.some(m=>m[0]===prog.am))prog.am=AM[0]&&AM[0][0];
  h+=`<div class="st stt" style="margin-top:0" role="group" aria-label="Chart shows">${AM.map(m=>`<button class="${prog.am===m[0]?"s":""}" data-a="pam" data-v="${m[0]}"><b>${m[2](m[1])}</b>${m[3]}</button>`).join("")}</div>`;
  const am=AM.find(m=>m[0]===prog.am);
@@ -2018,10 +2025,10 @@ function advSection(ex){const rows=advRows(ex);if(!rows.length)return "";
   const rs=rows.filter(x=>x[k]!=null&&x.t>=from-864e5).slice().reverse();
   const pts=rs.map(x=>{const pv=x.pl[k];return {x:x.t,y:x[k],info:{rows:[[am[5]||am[3],fm(x[k])],...(pv!=null?[["Plan",fm(pv)]]:[])]},lb:fm(x[k])}});
   const lp=rs.slice().reverse().find(x=>x.pl[k]!=null),plan=lp?lp.pl[k]:null;
-  h+=`<div style="margin-top:12px">${bchart(pts,v=>k==="rg"?Math.round(v)+"%":String(r1(v)),"",{plan,pl:plan!=null?"Plan "+fm(plan):"",nokey:true})}</div>`;
+  h+=`<div style="margin-top:12px">${bchart(pts,v=>k==="rg"?Math.round(v)+"%":k==="rir"?String(r1(v)):r1(v)+" s","",{plan,pl:plan!=null?"Plan "+fm(plan):"",nokey:true,zero:true})}</div>`;
   const wp=rs.filter(x=>x.pl[k]!=null),on=wp.filter(x=>Math.abs(x[k]-x.pl[k])<=am[4]+1e-9).length;
   h+=`<p class="cap">${wp.length?`On plan in <b>${on} of ${wp.length}</b> ${wp.length===1?"workout":"workouts"}.`:nbu(k==="rir"?"No plan for this. Set a % of max in the workout's targets to see a dashed line here.":"No plan for this. Add one in the workout's targets to see a dashed line here.")}</p>`}
- h+=tipT("adv",`<p><b>RIR</b> (reps in reserve) ${nbu("is how many more you could have done, on average per set.")}</p><p><b>Range</b> ${nbu("is how much of the full movement you used: 100% is all the way at both ends.")}</p><p><b>Down</b> and <b>Up</b> ${nbu("are the eccentric and concentric: the seconds you took to lower and to lift each rep.")}</p><p>${nbu("Tap one to chart it: one bar per workout (the average of its sets) over the time picked above. The dashed line is your plan, and a workout counts as on plan within 1 rep in reserve, 10% range or half a second.")}</p><p>${nbu("These come from Advanced exercise metrics during a workout. Each set is in History on the movement page.")}</p>`);
+ h+=tipT("adv",`<p><b>RIR</b> (reps in reserve) ${nbu("is how many more you could have done, on average per set.")}</p><p><b>Range</b> ${nbu("is how much of the full movement you used: 100% is all the way at both ends.")}</p><p><b>Eccentric</b> and <b>Concentric</b> ${nbu("are the seconds you took to lower and to lift each rep.")}</p><p>${nbu("Tap one to chart it: one bar per workout (the average of its sets) over the time picked above. The dashed line is your plan, and a workout counts as on plan within 1 rep in reserve, 10% range or half a second.")}</p><p>${nbu("These come from Advanced exercise metrics during a workout. Each set is in History on the movement page.")}</p>`);
  h+=`</div>`;
  return h}
 
@@ -2071,14 +2078,14 @@ function vRanks(){
   const pats=[...new Set(ids.map(id=>xOf(exById(id)).p))],cp=Object.keys(PAT).filter(isComp),
    io=Object.keys(PAT).filter(p=>!isComp(p)&&pats.includes(p)).concat(pats.filter(p=>!PAT[p]));if(!io.length)prog.rc=0;
   const sub=s=>Math.round(s)+" / 100";
-  const tbl=ps=>`<table class="tb lt rkt"><thead><tr><th>Movement</th><th>Rank</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{
+  const tbl=(ps,car)=>{const all=ps.length,cut=all>LIM_ROWS+1&&!(prog.lx||{})[car];if(cut)ps=ps.slice(0,LIM_ROWS);return `<table class="tb lt rkt"><thead><tr><th>Movement</th><th>Rank</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{
    const ex=ids.filter(id=>xOf(exById(id)).p===p).sort((x,y)=>(sc[y]??-1)-(sc[x]??-1)),on=ex.length>0,op=on&&!!(prog.rkx||{})[p],best=on?sc[ex[0]]:null;
    if(!on)return `<tr class="off"><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>–</td><td class="go"></td></tr>`;
    return `<tr class="hsa${op?" op":""}" data-a="rkx" data-v="${p}" role="button" tabindex="0" aria-expanded="${op}"><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td>${rk(best)}</td><td class="go">${svg("down",16)}</td></tr>`+
-    (op?ex.map(id=>`<tr class="rks" data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(exById(id).name)}</b><small>${sc[id]==null?"Assisted lifts aren't ranked":sub(sc[id])}</small></td><td>${rk(sc[id])}</td><td class="go">${GO()}</td></tr>`).join(""):"")}).join("")}</tbody></table>`;
+    (op?ex.map(id=>`<tr class="rks" data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(exById(id).name)}</b><small>${sc[id]==null?"Assisted lifts aren't ranked":sub(sc[id])}</small></td><td>${rk(sc[id])}</td><td class="go">${GO()}</td></tr>`).join(""):"")}).join("")}</tbody></table>${moreBtn(car,all,cut)}`};
   h+=`<div class="sech"><h2>Exercises</h2><span class="h2t">${tipB("rkt","How exercise ranks work")}</span></div>`;
   h+=tipT("rkt",`<p>${nbu("Grouped by movement, as on Stats. A movement's rank is the rank of its best exercise. Tap a movement to see each exercise in it, then tap an exercise for its details.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
-  h+=`<div class="car lcar" data-car="rank"><div class="lc"><h3>Compound</h3>${tbl(cp)}</div>${io.length?`<div class="lc"><h3>Isolation</h3>${tbl(io)}</div>`:""}</div>`}
+  h+=`<div class="car lcar" data-car="rank"><div class="lc"><h3>Compound</h3>${tbl(cp,"rc")}</div>${io.length?`<div class="lc"><h3>Isolation</h3>${tbl(io,"ri")}</div>`:""}</div>`}
  h+=`<h2>Measurements</h2><div class="sum"><button class="box" style="text-align:left" data-a="height"><div class="big">${S.body.h?S.body.h+"<span class='lbl'> cm</span>":"–"}</div><div class="lbl">Height</div></button><button class="box" style="text-align:left" data-a="weight"><div class="big">${lw?toDisp(lw.kg)+"<span class='lbl'> "+U()+"</span>":"–"}</div><div class="lbl">Weight${lw?", "+pd(lw.d).toLocaleDateString(undefined,{day:"numeric",month:"short"}):""}</div></button></div>`;
  if(!lw)h+=`<p class="lbl" style="padding:0 4px">Add your weight so ranks compare your lifts to your bodyweight. Until then ranks assume 75 kg.</p>`;
  return h}
@@ -2557,6 +2564,7 @@ const A={
  hpt(){hp.full=!hp.full;render()},
  chclr(){cmk=[];document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw)},
  lcar(d){const k=d.id||"lift",c=document.querySelector(`.car[data-car="${k}"]`),i=+d.v;if(!c)return;if(k==="lift")prog.lc=i;else prog.rc=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===k)b.classList.toggle("s",+b.dataset.v===i)});c.scrollTo({left:i?c.children[1].offsetLeft-20:0,behavior:smooth()})},
+ lxp(d){prog.lx=prog.lx||{};prog.lx[d.v]=!prog.lx[d.v];render()},
  rkx(d){prog.rkx=prog.rkx||{};prog.rkx[d.v]=!prog.rkx[d.v];render()},
  hx(d){prog.hx=prog.hx||{};prog.hx[d.v]=!prog.hx[d.v];render()},hxm(){prog.hn=(prog.hn||10)+10;render()},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
@@ -2813,6 +2821,8 @@ function alertSheet(msg,title){sheet={kind:"height",anim:true};const c=document.
 
 const BTG={s:3,r0:6,r1:10,ld:{m:"rm",v:75},rg:[0,10],tm:[3,1]};
 function sampleData(){
+ // v109: loading sample data again replaces the old sample workouts instead of adding a second copy (which drew two bars per day).
+ S.sessions=[];
  S.workouts=[{id:"wpush",name:"Push",days:[2],ex:["bench","incline","ohp","pecdeck","dbfly","lateral","pushdown","skull"]},{id:"wpull",name:"Pull",days:[3],ex:["deadlift","latpull","cablerow","row","pullup","shrug","facepull","dbcurl"]},{id:"wlegs",name:"Legs",days:[4],ex:["squat","legpress","rdl","hipthrust","legext","legcurl","calf","backext"]},{id:"wup",name:"Upper",days:[5],ex:["dbbench","fly","cablelat","machlat","ohext","hammer","wrist","dbpress"]}];
  S.workouts[0].tg={bench:{...BTG,v2:1}};S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",...logOf(S.routines[0])}];
  // Starting weights chosen so the muscle groups spread from untrained (abs) to Expert (chest) on the Ranks figure (v47).
@@ -2829,6 +2839,9 @@ function sampleData(){
    return it});
   S.sessions.push({id:"s"+i,date:k,wid:w.id,name:w.name,start:st.getTime(),end:st.getTime()+(48+R()*20)*6e4,items})}}
 
+// v109 (George, 17 Dec): an opened set on the History page closes once it has been scrolled out of view.
+addEventListener("scroll",()=>{if(!prog.hx)return;document.querySelectorAll(".hst tr.op").forEach(tr=>{const b=tr.nextElementSibling,r=(b||tr).getBoundingClientRect(),t=tr.getBoundingClientRect();
+ if(r.bottom>=0&&t.top<=innerHeight)return;const above=r.bottom<0,hh=b&&b.classList.contains("hsm")?b.offsetHeight:0;prog.hx[tr.dataset.v]=false;tr.classList.remove("op");tr.setAttribute("aria-expanded","false");if(hh){b.remove();if(above)scrollBy(0,-hh)}})},{passive:true});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||t.disabled||!A[t.dataset.a])return;if(t.classList.contains("ov")&&e.target!==t)return;A[t.dataset.a](t.dataset)});
 // Typed sets and reps: keep within limits and the range in order, then update the panel in place (no redraw, so a tap on Save still lands).
 function ldHtml(id,i,t){const g=sugg(id,t);if(!g)return "";
