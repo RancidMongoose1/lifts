@@ -1858,7 +1858,7 @@ function vStats(){
  // v102 (George, 17 Dec): notched carousel, swipe between Compound and Isolation (no switch buttons). No scroll box inside a card.
  if(!iso.length)prog.lc=0;
  h+=`<div class="sech"><h2>Lifts</h2><span class="h2t">${tipB("lt","What compound, isolation, Change and Sets mean")}</span></div>`;
- h+=tipT("lt",`<p><b>Compound</b> ${nbu("lifts move two or more joints and work several muscles together, like squats, presses, rows and pull-ups.")}</p><p><b>Isolation</b> ${nbu("lifts move one joint to focus on one muscle, like curls, lateral raises and leg extensions.")}</p><p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 12 weeks before that. A dash means not done in the last 4 weeks. New means not done in the 12 weeks before.")}</p><p><b>Sets</b> ${nbu("are the sets done this week, Monday to Sunday.")}</p><p>${nbu("Tap a movement to see its exercises, then tap one for its details.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
+ h+=tipT("lt",`<p><b>Compound</b> ${nbu("lifts move two or more joints and work several muscles together, like squats, presses, rows and pull-ups.")}</p><p><b>Isolation</b> ${nbu("lifts move one joint to focus on one muscle, like curls, lateral raises and leg extensions.")}</p><p><b>Change</b> ${nbu("is your best in the last 4 weeks against your best in the 12 weeks before that. A dash means not done in the last 4 weeks. New means not done in the 12 weeks before.")}</p><p><b>Sets</b> ${nbu("are the sets done this week, Monday to Sunday.")}</p>`).replace('class="itx"','class="itx" style="margin:0 0 12px"');
  h+=`<div class="car lcar" data-car="lift"><div class="lc"><h3>Compound</h3>${liftTable(Object.keys(PAT).filter(isComp),pats)}</div>${iso.length?`<div class="lc"><h3>Isolation</h3>${liftTable(iso,pats)}</div>`:""}</div>`;
  return h+hPanel()}
 const SHOW_MS=false;
@@ -1878,13 +1878,9 @@ const GO=()=>svg("down",16).replace('<svg','<svg style="transform:rotate(-90deg)
 let tipOn="";
 const tipB=(id,lbl)=>`<button class="itp${tipOn===id?" on":""}" data-a="tip" data-v="${id}" aria-expanded="${tipOn===id}" aria-label="${lbl}">i</button>`;
 const tipT=(id,html)=>tipOn===id?`<div class="itx" role="note">${html}</div>`:"";
-// v106 (George, 17 Dec): tap a movement to open its exercises (each with Change and Sets), as on Ranks. "Graphs" opens the movement page.
-function liftTable(ps,have){const ids=loggedIds(),chg=c=>c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%";
- return `<table class="tb lt rkt"><thead><tr><th>Movement</th><th class="c">Change</th><th class="c">Sets</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null,n=on?weekAll(fn,0):null,op=on&&!!(prog.sx||{})[p];
-  if(!on)return `<tr class="off"><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">–</td><td class="c z">–</td><td class="go"></td></tr>`;
-  const ex=ids.filter(id=>xOf(exById(id)).p===p).sort((x,y)=>weekAll(e=>e.id===y,0)-weekAll(e=>e.id===x,0)||exById(x).name.localeCompare(exById(y).name));
-  return `<tr class="hsa${op?" op":""}" data-a="sxx" data-v="${p}" role="button" tabindex="0" aria-expanded="${op}"><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${chg(c)}</td><td class="c${n?"":" z"}">${n}</td><td class="go">${svg("down",16)}</td></tr>`+
-   (op?ex.map(id=>{const f=e=>e.id===id,k=weekAll(f,0);return `<tr class="rks" data-a="pex" data-v="${id}" role="button" tabindex="0"><td class="nm"><b>${esc(exById(id).name)}</b></td><td class="c">${chg(idxChange(idxSeries(f)))}</td><td class="c${k?"":" z"}">${k}</td><td class="go">${GO()}</td></tr>`}).join("")+`<tr class="rks"><td colspan="4"><button class="lnk" style="margin:0" data-a="ppat" data-v="${p}">${esc(patName(p))} graphs${GO()}</button></td></tr>`:"")}).join("")}</tbody></table>`}
+function liftTable(ps,have){
+ return `<table class="tb lt"><thead><tr><th>Movement</th><th class="c">Change</th><th class="c">Sets</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null,n=on?weekAll(fn,0):null;
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td class="c${n?"":" z"}">${on?n:"–"}</td><td class="go">${on?GO():""}</td></tr>`}).join("")}</tbody></table>`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
@@ -2561,7 +2557,6 @@ const A={
  hpt(){hp.full=!hp.full;render()},
  chclr(){cmk=[];document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw)},
  lcar(d){const k=d.id||"lift",c=document.querySelector(`.car[data-car="${k}"]`),i=+d.v;if(!c)return;if(k==="lift")prog.lc=i;else prog.rc=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===k)b.classList.toggle("s",+b.dataset.v===i)});c.scrollTo({left:i?c.children[1].offsetLeft-20:0,behavior:smooth()})},
- sxx(d){prog.sx=prog.sx||{};prog.sx[d.v]=!prog.sx[d.v];render()},
  rkx(d){prog.rkx=prog.rkx||{};prog.rkx[d.v]=!prog.rkx[d.v];render()},
  hx(d){prog.hx=prog.hx||{};prog.hx[d.v]=!prog.hx[d.v];render()},hxm(){prog.hn=(prog.hn||10)+10;render()},
  rpm(d){sheet.d.pm=(sheet.d.pm||0)+ +d.v;renderSheet()},
