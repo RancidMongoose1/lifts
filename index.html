@@ -2872,7 +2872,7 @@ function sampleData(){
    return it});
   S.sessions.push({id:"s"+i,date:k,wid:w.id,name:w.name,start:st.getTime(),end:st.getTime()+(48+R()*20)*6e4,items})}}
 
-// v114 (George, 17 Dec): "Generate random sample data" builds a different made-up history on each tap, for testing:
+// v115 (George, 17 Dec): "Generate random sample data" builds a different made-up history on each tap, for testing:
 // split, training days, weeks of history, strength level, progress, missed days, current streak, bodyweight and
 // which exercises carry advanced metrics are all random. Settings and custom exercises are kept.
 function randomSample(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],rint=(a,b)=>a+Math.floor(R()*(b-a+1));
