@@ -30,6 +30,12 @@ h1{font-size:32px;font-weight:700;letter-spacing:-.025em;margin:2px 0 0;line-hei
 h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .add{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 .box{background:var(--sf);border-radius:20px;padding:16px;margin-bottom:12px}
+/* Today's flow-field background: a fixed canvas behind the page; boxes turn see-through with a blur so the streams show softly behind them. */
+#fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:none}
+html.fx #fx{display:block}html.fx #app{position:relative;z-index:1}
+html.fx #app .box,html.fx #app .calb,html.fx #app .lvc,html.fx #app>.sec,html.fx #app .thint{background:color-mix(in srgb,var(--sf) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+html.fx #app .hd .greet,html.fx #app .hd .date{text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+
 .box p{margin:0 0 12px;color:var(--mut);font-size:14px}
 .lbl{font-size:13px;color:var(--mut)}
 .big{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -903,7 +909,7 @@ html[data-theme=dark]:not(.uil) .sheet{box-shadow:0 -1px 0 rgba(255,255,255,.18)
 </style>
 </head>
 <body>
-<div id="app"></div>
+<canvas id="fx" aria-hidden="true"></canvas><div id="app"></div>
 <div id="sh"></div>
 <div id="pk"></div>
 <div id="gd"></div>
@@ -1053,7 +1059,7 @@ applyTheme();
 
 function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
- const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctlv>=1&&v.ctl&&["btn","swipe","hold"].includes(v.ctl.del)?v.ctl.del:"hold"},ctlv:1,fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",figv:v.figv==="current"?"current":"legacy",uiv:v.uiv==="legacy"?"legacy":"current",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},notips:!!v.notips,ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal),calt:!!(v.ui&&v.ui.calt),cals:!!(v.ui&&v.ui.cals)},over:v.over&&typeof v.over==="object"?v.over:{},nick:typeof v.nick==="string"?v.nick:"",welcomed:!!v.welcomed,
+ const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctlv>=1&&v.ctl&&["btn","swipe","hold"].includes(v.ctl.del)?v.ctl.del:"hold"},ctlv:1,fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",figv:v.figv==="current"?"current":"legacy",uiv:v.uiv==="legacy"?"legacy":"current",fx:v.fx==="off"?"off":"on",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},notips:!!v.notips,ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal),calt:!!(v.ui&&v.ui.calt),cals:!!(v.ui&&v.ui.cals)},over:v.over&&typeof v.over==="object"?v.over:{},nick:typeof v.nick==="string"?v.nick:"",welcomed:!!v.welcomed,
   met:{on:!v.met||v.met.on!==false,lead:v.met&&[0,3,5].includes(v.met.lead)?v.met.lead:3,def:v.met&&Array.isArray(v.met.def)&&v.met.def.length===4?v.met.def:[3,0,1,0]},
   rep:["off","tg","all"].includes(v.rep)?v.rep:"tg",rirIn:v.rirIn==="p"?"p":"n",exo:v.exo&&typeof v.exo==="object"?v.exo:{},mtg:v.mtg&&typeof v.mtg==="object"?v.mtg:{}};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
@@ -1082,7 +1088,7 @@ function pd(k){const a=k.split("-");return new Date(+a[0],a[1]-1,+a[2])}
 function ad(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function applyTheme(){const r=document.documentElement;if(S.theme==="system")delete r.dataset.theme;else r.dataset.theme=S.theme;r.classList.toggle("uil",S.uiv==="legacy")}
+function applyTheme(){const r=document.documentElement;if(fxG){fxG.stop=true;fxG=null}if(S.theme==="system")delete r.dataset.theme;else r.dataset.theme=S.theme;r.classList.toggle("uil",S.uiv==="legacy")}
 const LB=2.20462;
 const U=()=>S.units;
 const toDisp=kg=>S.units==="lb"?Math.round(kg*LB):Math.round(kg*10)/10;
@@ -1227,6 +1233,28 @@ function drawFlow(cv){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){for(let i=0;i<40;i++)step(i/30);return}
  const t0=performance.now();let last=0;const loop=now=>{if(tlG!==g||!cv.isConnected||!sheet||sheet.kind!=="tiles")return;requestAnimationFrame(loop);
   if(document.hidden||now-last<33)return;last=now;step((now-t0)/1000)};requestAnimationFrame(loop)}
+/* ---------- Today background: flow field ---------- */
+// Fine streams drift through a slowly turning noise field behind Today, leaving soft fading trails. Strength follows
+// consistency: workouts completed in the last 28 days (16 = full) set how many streams there are, how many are red and how
+// fast they move; once today is trained the red ones run brighter. 30 fps cap; stops off Today, in a sheet-free live
+// workout and while the app is hidden; with Reduce Motion it draws a still. Settings > Versions and previews turns it off.
+var fxG=null;
+function fxOn(){return S.fx!=="off"&&tab==="today"&&!(live&&S.live)}
+function fxSync(){const on=fxOn(),r=document.documentElement;r.classList.toggle("fx",on);if(!on){if(fxG){fxG.stop=true;fxG=null}return}if(fxG&&!fxG.stop)return;fxStart()}
+function fxStart(){const cv=document.getElementById("fx");if(!cv)return;const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.lineCap="round";x.clearRect(0,0,W,H);
+ const from=kf(ad(new Date(),-27)),n28=new Set(S.sessions.filter(q=>q.date>=from).map(q=>q.date)).size,k=Math.min(1,n28/16),done=didOn(todayK);
+ const ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim().toLowerCase(),dark=!(ink==="#000"||ink==="#000000");
+ const N=flNoise(tlHash("today-flow")),R=tlRng(tlHash(todayK)),n=Math.round(90+200*k),nRed=Math.round(n*(.12+.5*k)*(n28?1:0)),sp=.8+.9*k;
+ const ps=Array.from({length:n},(_,i)=>({x:R()*W,y:R()*H,red:i<nRed,l:R()*140}));const g={stop:false};fxG=g;const sc=.004;
+ const step=t=>{x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.06)";x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";
+  ps.forEach(q=>{const a=N(q.x*sc+t*.025,q.y*sc-t*.018)*7+t*.04,v=q.red?sp*(done?1.25:1):sp*.75,nx=q.x+Math.cos(a)*v,ny=q.y+Math.sin(a)*v;
+   x.beginPath();x.moveTo(q.x,q.y);x.lineTo(nx,ny);x.lineWidth=q.red?1.7:1;
+   x.strokeStyle=q.red?`rgba(229,72,77,${done?.85:.5})`:dark?"rgba(255,255,255,.16)":"rgba(0,0,0,.11)";x.stroke();
+   q.x=nx;q.y=ny;if(--q.l<0||nx<-5||ny<-5||nx>W+5||ny>H+5){q.x=R()*W;q.y=R()*H;q.l=80+R()*140}})};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){for(let i=0;i<60;i++)step(i/30);g.stop=true;return}
+ const t0=performance.now();let last=0;const loop=now=>{if(g.stop)return;requestAnimationFrame(loop);if(document.hidden||now-last<33)return;last=now;step((now-t0)/1000)};requestAnimationFrame(loop)}
+addEventListener("resize",()=>{if(fxG){fxG.stop=true;fxG=null;fxSync()}});
 let tlQ=0;function drawTilesSoon(){if(tlQ)return;tlQ=requestAnimationFrame(()=>{tlQ=0;drawTiles()})}
 function vTiles(s){const{streak}=tlDays(1),today=didOn(todayK);
  const seg=`<div class="seg on-bg">${[["you","Your streak"],["sample","Sample"]].map(o=>`<button class="${s.src===o[0]?"s":""}" data-a="tlSrc" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;
@@ -2125,7 +2153,7 @@ function vSettings(){
  const M=[["you","Profile",[S.nick||"No nickname",S.units==="lb"?"Pounds":"Kilograms",(S.std==="f"?"Women's":"Men's")+" standards"].join(", ")],
   ["wk","Workouts",`${S.ctl.add==="swipe"?"Swipe":"Buttons"} to add, ${{hold:"hold",swipe:"swipe",btn:"buttons"}[S.ctl.del]} to delete, tips ${on(!S.notips)}`+(TEMPO?`, metronome ${on(S.met.on)}`:"")],
   ["acc","Accessibility",`${TH[S.theme]||"System"} theme, ${S.uiv==="legacy"?"Legacy":"Current"} text and tap areas`],
-  ["ver","Versions and previews",`${S.figv==="current"?"Current":"Legacy"} muscle figure, streak tiles`],
+  ["ver","Versions and previews",`${S.figv==="current"?"Current":"Legacy"} muscle figure, Today background, streak tiles`],
   ["data","Backup and data","Save, restore or erase"],
   ["help","Help","Tour of the app, welcome"]];
  const cur=M.find(m=>m[0]===sset);
@@ -2144,6 +2172,7 @@ function vSettings(){
   acc:()=>`<h2>Text and tap areas</h2><div class="box">${seg("uiv",S.uiv,[["current","Current"],["legacy","Legacy"]])}<p class="cap" style="margin:8px 0 0">Current has clearer grey and red text and larger tap areas. Legacy is the look from before (v67).</p></div>
  <h2>Theme</h2><div class="box"><p>Light, dark, or follow your phone.</p>${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>`,
   ver:()=>`<h2>Muscle figure</h2><div class="box">${seg("figv",S.figv,[["legacy","Legacy"],["current","Current"]])}<p class="cap" style="margin:8px 0 0">Current is the new anatomy artwork: tap a group, then a muscle, to zoom in. Legacy is the earlier figure with every muscle shown at once.</p></div>
+ <h2>Today background</h2><div class="box"><p>Streams drift behind Today. More workouts in the last four weeks means more streams and more red.</p>${seg("fxset",S.fx,[["on","Flow field"],["off","Plain"]])}</div>
  <h2>Streak tiles</h2><div class="box"><p>A preview of art behind the page: one tile per day, red for your streak. Not on Today yet.</p><button class="sec" data-a="tiles" style="background:var(--bg)">Open preview</button></div>`,
   help:()=>`<h2>Tour</h2><div class="box"><p>A quick look at each part of the app.</p><button class="pri" data-a="help" data-v="t">${svg("play",16)}Take the tour</button></div>
  <h2>Welcome</h2><div class="box"><p>Go through the first-open steps again: your name, units, height and weight.</p><button class="sec" data-a="help" data-v="w">Show welcome</button></div>
@@ -2527,7 +2556,7 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  [["lift","lc"],["rank","rc"]].forEach(([k,f])=>{const lc=a.querySelector(`.car[data-car="${k}"]`);if(lc&&csl[k]==null&&prog[f]&&lc.children[1])lc.scrollLeft=lc.children[1].offsetLeft-20});
  document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
- tabHint(a);a11y(a);renderSheet();renderPick();renderGuide();renderOb();figMount()}
+ tabHint(a);a11y(a);renderSheet();renderPick();renderGuide();renderOb();figMount();fxSync()}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
@@ -2812,6 +2841,7 @@ const A={
  restOff(){S.live.rest=null;save();render()},
  tiles(){sheet={kind:"tiles",anim:true,src:"you",days:21,today:false};renderSheet()},
  tlSrc(d){sheet.src=d.v;renderSheet()},
+ fxset(d){S.fx=d.v;save();render()},
  tlSty(d){sheet.sty=d.v;renderSheet()},
  tlToday(){sheet.today=!sheet.today;renderSheet()},
  restMenu(){sheet={kind:"rest",anim:true};renderSheet()},
