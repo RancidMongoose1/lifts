@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+(process.argv[3]||'/home/user/lifts/index.html'));await p.waitForTimeout(300);
-await p.evaluate(()=>{sampleData();save();});
+await p.evaluate(()=>{if(typeof obEnd==='function'&&document.getElementById('ob')&&document.getElementById('ob').innerHTML)obEnd();sampleData();save();});await p.waitForTimeout(300);
 const cdp=await p.context().newCDPSession(p);
 for(const t of ['stats','ranks']){
 await p.click('nav.tabs button[data-v="'+t+'"]');await p.waitForTimeout(400);
