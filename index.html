@@ -690,7 +690,11 @@ input.stp::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:
 .gear{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 h1.greet{font-size:28px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.lcar{align-items:flex-start;margin-bottom:12px}
+.lcar{align-items:flex-start;margin-bottom:12px;overflow-y:hidden}.lcar.hfit{transition:height .28s cubic-bezier(.2,.8,.2,1)}@media (prefers-reduced-motion:reduce){.lcar.hfit{transition:none}}
+/* v110 (George, 17 Dec): while the figure is in use it fills the screen and nothing behind it scrolls. Only the notes under it scroll, inside the panel. */
+.box.fcard.fzlock{position:fixed;inset:0;z-index:8;margin:0 auto!important;max-width:480px;border-radius:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 0;overscroll-behavior:none}
+.fcard.fzlock .fwrap{flex:none;width:min(100%,52dvh);margin:0 auto}.fcard.fzlock .fig3{touch-action:none}.fcard.fzlock .fzrow,.fcard.fzlock>.fzv{flex:none}
+.fcard.fzlock .fzi{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px calc(16px + env(safe-area-inset-bottom,0px))}
 .lc{flex:0 0 88%;scroll-snap-align:start;background:var(--sf);border-radius:20px;padding:14px 16px 10px}
 .lc h3{margin:0 0 4px;font-size:15px}.fcard.fzfull{margin:calc(-16px - env(safe-area-inset-top,0px)) -20px 12px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 14px;border-radius:0 0 24px 24px}.fcard.fzfull .fig3{border-radius:16px}.rkc .li:last-child{border-bottom:0}.lcar>.lc:only-child{flex-basis:100%}
 .hpan{position:fixed;left:0;right:0;max-width:480px;margin:0 auto;z-index:4;height:var(--pk,300px);background:var(--sf);border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line),0 -10px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;transition:height .24s cubic-bezier(.2,.8,.2,1),transform .18s ease}
@@ -1052,7 +1056,7 @@ const VX={"dbbench":{"b":"Dumbbells let you go deeper than a bar, so the chest s
 const TN=["Beginner","Novice","Intermediate","Advanced","Expert"],TC=["#46a758","#0090ff","#8e4ec6","#f76b15","#e5484d"];
 const DL=["S","M","T","W","T","F","S"],DS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ORDER=[1,2,3,4,5,6,0];
 
-let S=load(),tab="today",sset="",sheet=null,pick=null,note="",live=!!S.live,todayK=kf(new Date());
+let S=load(),tab="today",sset="",sheet=null,pick=null,note="",rnote="",live=!!S.live,todayK=kf(new Date());
 let prog={view:"ov",pat:null,path:null,ex:null,metric:"max",fm:"str",range:"3m",mw:"w"};
 let animEx=-1,undo=null;
 applyTheme();
@@ -1061,7 +1065,7 @@ function load(){let v;try{v=JSON.parse(localStorage.getItem(K))}catch(e){}
  v=v&&typeof v==="object"?v:{};
  const o={undo:{ex:!v.undo||v.undo.ex!==false,set:!v.undo||v.undo.set!==false,sub:!!(v.undo&&v.undo.sub)},restLen:typeof v.restLen==="number"?v.restLen:90,ctl:{add:v.ctl&&v.ctl.add==="swipe"?"swipe":"btn",del:v.ctlv>=1&&v.ctl&&["btn","swipe","hold"].includes(v.ctl.del)?v.ctl.del:"hold"},ctlv:1,fill:{w:!!(v.fill&&v.fill.w),r:!!(v.fill&&v.fill.r)},units:v.units||"kg",std:v.std||"m",theme:v.theme||"system",figv:v.figv==="current"?"current":"legacy",uiv:v.uiv==="legacy"?"legacy":"current",fx:v.fx==="off"?"off":"on",body:v.body||{h:"",w:[]},custom:v.custom||[],workouts:v.workouts||[],sessions:v.sessions||[],live:v.live||null,created:v.created||kf(new Date()),routines:Array.isArray(v.routines)?v.routines:[],activeRoutine:v.activeRoutine||"",routineLog:Array.isArray(v.routineLog)?v.routineLog:[],tips:v.tips&&typeof v.tips==="object"?v.tips:{},notips:!!v.notips,ui:{sr:!!(v.ui&&v.ui.sr),sw:!!(v.ui&&v.ui.sw),cal:!!(v.ui&&v.ui.cal),calt:!!(v.ui&&v.ui.calt),cals:!!(v.ui&&v.ui.cals)},over:v.over&&typeof v.over==="object"?v.over:{},nick:typeof v.nick==="string"?v.nick:"",welcomed:!!v.welcomed,
   met:{on:!v.met||v.met.on!==false,lead:v.met&&[0,3,5].includes(v.met.lead)?v.met.lead:3,def:v.met&&Array.isArray(v.met.def)&&v.met.def.length===4?v.met.def:[3,0,1,0]},
-  rep:["off","tg","all"].includes(v.rep)?v.rep:"tg",rirIn:v.rirIn==="p"?"p":"n",exo:v.exo&&typeof v.exo==="object"?v.exo:{},mtg:v.mtg&&typeof v.mtg==="object"?v.mtg:{}};
+  rep:["off","tg","all"].includes(v.rep)?v.rep:"tg",rirIn:v.rirIn==="p"?"p":"n",exo:v.exo&&typeof v.exo==="object"?v.exo:{},mtg:v.mtg&&typeof v.mtg==="object"?v.mtg:{},smp:!!v.smp};
  // Migration: before routines existed, each workout held its own days. Build the first routine from them (add-only: workouts keep their days field).
  if(!Array.isArray(v.routines)&&o.workouts.length)o.routines=[routineFromDays(o.workouts)];
  o.routines.forEach(r=>rNorm(r,o.created));
@@ -2125,7 +2129,7 @@ function vRanks(){
  const leg=S.figv!=="legacy",ovb=`<div class="exh"><div><div class="lbl">Overall rank${leg?tipB("rkey","Colour key"):""}</div><div class="big" style="color:${ov==null?"var(--ink)":tierOf(ov).c}">${ov==null?"Unranked":tierOf(ov).name}</div></div>${meter(ov)}</div>`,
   lg=`<div class="legend"><span><i style="background:${S.figv==="legacy"?"var(--line)":"var(--anone)"}"></i>None</span>${TN.map((t,j)=>`<span><i style="background:${TC[j]}"></i>${t}</span>`).join("")}</div>`;
  // Current figure: the figure and what you tapped come first, the overall rank and colour key below (v47).
- h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard${fz.r?" fzfull":""}">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
+ h+=S.figv==="legacy"?`<div class="box">${ovb}${figPanel(ms)}${lg}</div>`:`<div class="box fcard${fz.r?" fzfull fzlock":""}" role="dialog" aria-label="Muscle figure">${figPanel(ms)}</div><div class="box">${ovb}${tipT("rkey",`<p style="margin:0 0 4px">Each muscle is coloured by its rank. Ranks compare your best lifts with your bodyweight.</p>${lg}`)}</div>`;
  if(S.figv==="legacy")h+=`<h2>Muscle groups</h2><div class="box">`+Object.keys(REG).map(r=>{const sc=regScore(r,ms);return `<button class="li" data-a="fzr" data-v="${r}"><span class="t"><b>${REG[r][0]}</b><small>${esc(REG[r][2])}</small></span>${rk(sc)}</button>`}).join("")+`</div>`;
  // v106 (George, 17 Dec): exercises line up with Stats. Same movement table, order and Compound/Isolation carousel;
  // a movement's rank is its best exercise, and tapping it opens the ranks of each exercise in it.
@@ -2178,7 +2182,8 @@ function vSettings(){
  <h2>Welcome</h2><div class="box"><p>Go through the first-open steps again: your name, units, height and weight.</p><button class="sec" data-a="help" data-v="w">Show welcome</button></div>
  <h2>Page hints</h2><div class="box"><p>The short note at the top of each page the first time you open it.</p><button class="sec" data-a="hintreset">${Object.keys(S.tips).some(k=>k.startsWith("tab-"))?"Show them again":"Showing"}</button></div>`,
   data:()=>`<h2>Backup</h2><div class="box"><p>Your workouts never leave this device. Save a backup now and then (choose Save to Files).</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
- <h2>Data</h2><div class="box"><div class="btns"><button class="sec" data-a="sample">Load sample data</button><button class="sec danger" data-a="wipe">${S._wipe?"Tap again to erase":"Erase everything"}</button></div></div>`};
+ <h2>Sample data</h2><div class="box"><p>Made-up workouts for trying the app. Both replace your workouts, routine and bodyweight; settings stay.</p><button class="pri" data-a="rsample">${S._rnd?"Tap again to replace your workouts":"Generate random sample data"}</button><p class="cap" style="margin:8px 0 0">${rnote?"Made: "+esc(rnote):"A different split, level, history length, streak and bodyweight each time."}</p><div class="btns" style="margin-top:10px"><button class="sec" data-a="sample">Load sample data</button></div></div>
+ <h2>Data</h2><div class="box"><div class="btns"><button class="sec danger" data-a="wipe">${S._wipe?"Tap again to erase":"Erase everything"}</button></div></div>`};
  return `<button class="bk" data-a="sset" data-v="">${svg("back",18)}Settings</button><div class="hd"><div><h1>${cur[1]}</h1></div></div>
  ${P[sset]()}`}
 
@@ -2530,7 +2535,7 @@ function vGuide(){const ex=exById(guide.id),V=vaultOf(ex),x=xOf(ex);
  if(V.c&&V.c.length)w+=sec("Cues",`<ul>${V.c.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);
  if(w)b+=`<div class="box vcard vhow">${w}</div>`;
  return b}
-function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide||ob))}
+function renderGuide(){keep("gd",c=>{c.innerHTML=guide?`<div class="ov" data-a="gclose"><div class="sheet tall${guide.anim?" up":""}" role="dialog">${vGuide()}</div></div>`:""});a11y(document.getElementById("gd"));const vr=document.querySelector("#gd .vrow"),vs=vr&&vr.querySelector(".chip.s");if(vs&&vs.offsetLeft+vs.offsetWidth>vr.clientWidth)vr.scrollLeft=vs.offsetLeft-40;if(guide)guide.anim=false;lockScroll(!!(sheet||pick||guide||ob||figFull()))}
 
 /* ---------- render ---------- */
 // Scripted scrolls jump instead of gliding when the phone asks for reduced motion.
@@ -2545,7 +2550,8 @@ function a11y(root){if(!root)return;
  root.querySelectorAll('.sheet[role="dialog"]').forEach((d,i)=>{d.setAttribute("aria-modal","true");d.tabIndex=-1;const h=d.querySelector(".sh h3");if(h&&!d.hasAttribute("aria-labelledby")){h.id=h.id||root.id+"-h"+i;d.setAttribute("aria-labelledby",h.id)}});
  root.querySelectorAll("[data-a]:not(button):not(a):not(input):not(label):not(.ov)").forEach(e=>{if(e.tagName!=="TR"&&!e.hasAttribute("role"))e.setAttribute("role","button");if(!e.hasAttribute("tabindex"))e.setAttribute("tabindex","0")})}
 document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[data-a][role="button"]:not(button),tr[data-a]')){e.preventDefault();t.click()}});
-function render(){const a=document.getElementById("app"),csl={},hc=document.getElementById("hpc"),hcs=hc?hc.scrollTop:0;a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
+let rY=null,lkY=null;
+function render(){rY=scrollY;const a=document.getElementById("app"),csh={};a.querySelectorAll(".lcar[data-car]").forEach(c=>csh[c.dataset.car]=c.offsetHeight);const csl={},hc=document.getElementById("hpc"),hcs=hc?hc.scrollTop:0;a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
  if(live&&S.live){a.innerHTML=vLive()}
  else{const T=[["today","Today","cal"],["routine","Routine","rpt"],["workouts","Workouts","dumb"],["stats","Stats","chart"],["ranks","Ranks","body"]];
   a.innerHTML={today:vToday,routine:vRoutine,workouts:vWorkouts,stats:vStats,ranks:vRanks,settings:vSettings}[tab]()+
@@ -2556,13 +2562,18 @@ function render(){const a=document.getElementById("app"),csl={},hc=document.getE
  [["lift","lc"],["rank","rc"]].forEach(([k,f])=>{const lc=a.querySelector(`.car[data-car="${k}"]`);if(lc&&csl[k]==null&&prog[f]&&lc.children[1])lc.scrollLeft=lc.children[1].offsetLeft-20});
  document.querySelectorAll("svg.chart[data-cg]").forEach(chartDraw);hpLayout();const hc2=document.getElementById("hpc");if(hc2)hc2.scrollTop=hcs;
  if(!live&&undo){undo=null;toast()}
- tabHint(a);a11y(a);renderSheet();renderPick();renderGuide();renderOb();figMount();fxSync()}
+ a.querySelectorAll(".lcar[data-car]").forEach(c=>carFit(c,csh[c.dataset.car]));
+ tabHint(a);a11y(a);renderSheet();renderPick();renderGuide();renderOb();figMount();fxSync();rY=null;if(lkY!=null&&!("lk" in document.body.dataset))scrollTo(0,lkY);lkY=null}
+// v110 (George, 17 Dec): a Compound/Isolation carousel is as tall as the card on screen, so a short card leaves no gap and
+// opening a list drops the carousel down. While swiping, the height moves between the two cards' heights.
+function carFit(c,from){const k=[...c.children];if(!k.length)return;const pd=c.offsetHeight-c.clientHeight+2;
+ let h;if(k.length<2)h=k[0].offsetHeight;else{const x=Math.max(0,Math.min(1,c.scrollLeft/Math.max(1,Math.min(k[1].offsetLeft-20,c.scrollWidth-c.clientWidth))));h=k[0].offsetHeight+(k[1].offsetHeight-k[0].offsetHeight)*x}
+ h=Math.round(h+pd);if(from!=null&&from!==h){c.classList.remove("hfit");c.style.height=from+"px";void c.offsetHeight;c.classList.add("hfit")}else c.classList.remove("hfit");c.style.height=h+"px"}
 function keep(id,fn){const c=document.getElementById(id),o=c.querySelector(".sheet"),st=o?o.scrollTop:0;fn(c);const n=c.querySelector(".sheet");if(n)n.scrollTop=st}
 function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>sl[c.dataset.slot]=c.scrollLeft);
  keep("sh",c=>{c.innerHTML=sheet?vSheet():""});
  document.querySelectorAll("#sh .sc[data-slot]").forEach(c=>{if(sl[c.dataset.slot]!=null){c.scrollLeft=sl[c.dataset.slot];return}const x=c.querySelector(".chip.s");if(!x)return;
-  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;if(sheet&&sheet.kind==="wk")wkDraft();if(sheet&&sheet.kind==="rt")rtDraft();lockScroll(!!(sheet||pick));if(sheet&&sheet.kind==="tiles")drawTiles()}
-
+  const cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();if(xr.right>cr.right-cr.width*.18)c.scrollLeft+=xr.left-cr.left-40});const sd=document.querySelector("#sh .sheet");a11y(document.getElementById("sh"));if(sheet&&sheet.anim&&sd&&!sd.contains(document.activeElement))sd.focus({preventScroll:true});if(sheet)sheet.anim=false;if(sheet&&sheet.kind==="wk")wkDraft();if(sheet&&sheet.kind==="rt")rtDraft();lockScroll(!!(sheet||pick||ob||figFull()));if(sheet&&sheet.kind==="tiles")drawTiles()}
 // Welcome (first open) and tour (v114). ob = {k:"w"|"t", i:page}. Settings > Help replays both.
 let ob=null;
 const TOUR=[
@@ -2607,7 +2618,7 @@ function vOb(){const seg=(a,cur,opts)=>`<div class="seg">${opts.map(o=>`<button 
  const fresh=!document.querySelector("#ob .obw");return `<div class="obw${fresh?" oba":""}" role="dialog" aria-modal="true" aria-labelledby="obh" tabindex="-1"><div class="obi">${top}<div class="obb${!fresh&&o.anim?" oba":""}">${b}</div><div class="obf">${f}</div></div></div>`}
 function renderOb(){const c=document.getElementById("ob");if(!c)return;const k=ob?ob.k+ob.i:"";if(c.dataset.k===k&&!ob)return;
  const ae=document.activeElement,fid=ae&&c.contains(ae)?ae.id:"";c.innerHTML=ob?vOb():"";c.dataset.k=k;a11y(c);
- if(ob){const f=fid&&document.getElementById(fid);if(f)f.focus();else if(ob.anim){const d=c.querySelector(".obw");d&&d.focus({preventScroll:true})}ob.anim=false}lockScroll(!!(sheet||pick||guide||ob))}
+ if(ob){const f=fid&&document.getElementById(fid);if(f)f.focus();else if(ob.anim){const d=c.querySelector(".obw");d&&d.focus({preventScroll:true})}ob.anim=false}lockScroll(!!(sheet||pick||guide||ob||figFull()))}
 // Swipe left or right to move through the tour.
 let obsw=null;document.addEventListener("touchstart",e=>{obsw=ob&&ob.k==="t"&&e.target.closest&&e.target.closest("#ob")&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
 document.addEventListener("touchend",e=>{const g=obsw;obsw=null;if(!g||!ob)return;const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
@@ -2621,11 +2632,13 @@ function obEnd(){if(ob&&ob.k==="w")S.welcomed=true;ob=null;save();render()}
 // A one-line hint the first time each tab is opened (shares S.tips and the Tips setting with the workout hints).
 function tabHint(a){if(ob||S.notips||!THINT[tab]||S.tips["tab-"+tab]||live)return;if(tab==="ranks"&&fz&&fz.r)return;const hd=a.querySelector(".hd");if(!hd)return;
  hd.insertAdjacentHTML("afterend",`<div class="thint" role="note"><span>${THINT[tab]}</span><button data-a="tipok" data-v="tab-${tab}">Got it</button></div>`)}
-function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick||guide||ob))}
+function renderPick(){keep("pk",c=>{c.innerHTML=pick?vPick():""});a11y(document.getElementById("pk"));if(pick)pick.anim=false;lockScroll(!!(sheet||pick||guide||ob||figFull()))}
 // While a sheet is open the page behind can't move. overflow:hidden alone doesn't stop iPhone Safari, so the body is pinned in place.
+// v110: the Ranks figure is full screen (zoomed in, Current figure) and the page behind is pinned.
+function figFull(){return !live&&tab==="ranks"&&S.figv!=="legacy"&&!!fz.r}
 function lockScroll(on){const b=document.body,st=b.style;
- if(on&&!("lk" in b.dataset)){const y=scrollY;b.dataset.lk=y;st.position="fixed";st.top=-y+"px";st.left="0";st.right="0";st.overflow="hidden"}
- else if(!on&&"lk" in b.dataset){const y=+b.dataset.lk;delete b.dataset.lk;st.position=st.top=st.left=st.right=st.overflow="";scrollTo(0,y)}}
+ if(on&&!("lk" in b.dataset)){const y=rY!=null?rY:scrollY;b.dataset.lk=y;st.position="fixed";st.top=-y+"px";st.left="0";st.right="0";st.overflow="hidden"}
+ else if(!on&&"lk" in b.dataset){const y=+b.dataset.lk;delete b.dataset.lk;st.position=st.top=st.left=st.right=st.overflow="";scrollTo(0,y);lkY=y}}
 // Swipe a sheet down to close it: from the handle or title at any time, or from the content when it's scrolled to the top.
 let sd=null;
 document.addEventListener("touchstart",e=>{sd=null;const sh=e.target.closest&&e.target.closest(".sheet");if(!sh||e.touches.length>1||sh.classList.contains("page"))return;
@@ -2682,7 +2695,7 @@ const A={
  hintreset(){Object.keys(S.tips).forEach(k=>{if(k.startsWith("tab-"))delete S.tips[k]});S.notips=false;save();render()},
  help(d){ob={k:d.v,i:0,anim:true};renderOb()},
  tip(d){tipOn=tipOn===d.v?"":d.v;render()},
- tab(d){if(d.v!==tab)calCollapse();tab=d.v;sset="";cmk=[];tipOn="";menu=false;note="";S._wipe=false;scrollTo(0,0);render()},
+ tab(d){if(d.v!==tab)calCollapse();tab=d.v;sset="";cmk=[];tipOn="";menu=false;note="";S._wipe=false;S._rnd=false;scrollTo(0,0);render()},
  newWk(){menu=false;const base={name:"",days:[],ex:[],rest:{},tg:{},ropen:-1,topen:-1,mopen:-1},dr=wkGet("");sheet={kind:"wk",anim:true,d:dr?{...dr,ropen:-1,topen:-1,mopen:-1,disc:false,sure:false,restored:true}:base,d0:wkSnap(base)};render()},
  plus(){menu=!menu;render()},
  goNewWk(){tab="workouts";scrollTo(0,0);A.newWk()},
@@ -2832,7 +2845,7 @@ const A={
  fzout(){A.fzback()},
  fzv(d){if(fz.v===d.v)return;fz.v=d.v;fz.l=0;if(fz.h&&!inView(fz.v,"h",fz.h))fz.h=null;render()},
  undoset(d){S.undo[d.k]=d.v==="on";save();render()},
- sset(d){sset=d.v;note="";S._wipe=false;scrollTo(0,0);render()},
+ sset(d){sset=d.v;note="";rnote="";S._wipe=false;S._rnd=false;scrollTo(0,0);render()},
  tipset(d){S.notips=d.v==="off";save();render()},
  ctladd(d){S.ctl.add=d.v;save();render()},ctldel(d){S.ctl.del=d.v;save();render()},
  tipok(d){S.tips[d.v]=true;save();render()},
@@ -2856,7 +2869,7 @@ const A={
   if(!items.length){sheet={kind:"summary",anim:true,r:null};sheet=null;alertSheet("Tick off at least one set before finishing, or discard the workout.");return}
   const before={};items.forEach(it=>before[it.ex]=bestScore(it.ex));
   const end=Date.now(),ss={id:"s"+uid(),date:kf(new Date(L.start)),wid:L.wid,name:L.name.trim()||"Workout",start:L.start,end,items};
-  S.sessions.push(ss);S.live=null;live=false;save();
+  S.sessions.push(ss);S.smp=false;S.live=null;live=false;save();
   const ups=[],prs=[];items.forEach(it=>{const a=before[it.ex],b=bestScore(it.ex),n=exById(it.ex).name;if(b==null)return;
    if(a==null||b>a+.01)prs.push(n);if(a!=null&&tierOf(b).lv>tierOf(a).lv)ups.push({name:n,from:tierOf(a).name,to:tierOf(b).name,sc:b});if(a==null)ups.push({name:n,from:"Unranked",to:tierOf(b).name,sc:b})});
   tab="today";sheet={kind:"summary",anim:true,r:{ms:end-L.start,vol:sessVol(ss),ups,prs}};scrollTo(0,0);render()},
@@ -2881,7 +2894,9 @@ const A={
   try{const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Lifts backup"}).then(()=>{note="Backup shared. Choose Save to Files to keep it.";render()}).catch(()=>{});return}}catch(e){}
   try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);note="Backup saved to your downloads."}catch(e){note="Couldn't save the backup on this device."}render()},
  wipe(){if(!S._wipe){S._wipe=true;render();return}localStorage.removeItem(K);S=load();tab="today";live=false;render()},
- sample(){S=load();sampleData();save();tab="today";render()}
+ sample(){S=load();sampleData();save();tab="today";render()},
+ // Asks for a second tap only when the workouts on the phone are real (not sample data).
+ rsample(){if(!S.smp&&S.sessions.length&&!S._rnd){S._rnd=true;render();return}S._rnd=false;S.live=null;live=false;rnote=randomSample();save();render()}
 };
 function selectSet(i,j){const it=S.live&&S.live.items[i];if(!it||it.sel===j)return;it.sel=j;saveSoon();
  document.querySelectorAll(`.sgw[data-i="${i}"]`).forEach(g=>g.classList.toggle("sel",+g.dataset.j===j))}
@@ -2945,7 +2960,7 @@ function autoFinish(){const L=S.live;if(!L)return;const last=L.lt||L.start;if(Da
  const items=liveItems(L);S.live=null;live=false;sheet=null;
  if(!items.length){save();render();alertSheet(`“${esc(L.name||"Workout")}” was left open for over 3 hours with nothing ticked, so it was removed.`,"Workout closed");return}
  const ss={id:"s"+uid(),date:kf(new Date(L.start)),wid:L.wid,name:(L.name||"").trim()||"Workout",start:L.start,end:Math.max(last,L.start+60e3),items};
- S.sessions.push(ss);save();tab="today";render();
+ S.sessions.push(ss);S.smp=false;save();tab="today";render();
  const n=items.reduce((a,it)=>a+it.sets.length,0),t=new Date(ss.end);
  alertSheet(`“${esc(ss.name)}” was left open, so it was saved for you with ${plural(n,"set")}, ending at your last ticked set (${t.toLocaleDateString(undefined,{weekday:"long"})} ${t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}).`,"Workout saved")}
 function alertSheet(msg,title){sheet={kind:"height",anim:true};const c=document.getElementById("sh");c.innerHTML=`<div class="ov" data-a="close"><div class="sheet up" role="dialog"><div class="grab"></div><div class="sh"><h3>${title||"Nothing to save yet"}</h3><button class="x" data-a="close" aria-label="Close">${svg("close",16)}</button></div><p class="lbl" style="margin:4px 0 20px">${msg}</p><button class="pri" data-a="close">OK</button></div></div>`}
@@ -2953,7 +2968,7 @@ function alertSheet(msg,title){sheet={kind:"height",anim:true};const c=document.
 const BTG={s:3,r0:6,r1:10,ld:{m:"rm",v:75},rg:[0,10],tm:[3,1]};
 function sampleData(){
  // v109: loading sample data again replaces the old sample workouts instead of adding a second copy (which drew two bars per day).
- S.sessions=[];
+ S.sessions=[];S.smp=true;
  S.workouts=[{id:"wpush",name:"Push",days:[2],ex:["bench","incline","ohp","pecdeck","dbfly","lateral","pushdown","skull"]},{id:"wpull",name:"Pull",days:[3],ex:["deadlift","latpull","cablerow","row","pullup","shrug","facepull","dbcurl"]},{id:"wlegs",name:"Legs",days:[4],ex:["squat","legpress","rdl","hipthrust","legext","legcurl","calf","backext"]},{id:"wup",name:"Upper",days:[5],ex:["dbbench","fly","cablelat","machlat","ohext","hammer","wrist","dbpress"]}];
  S.workouts[0].tg={bench:{...BTG,v2:1}};S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",...logOf(S.routines[0])}];
  // Starting weights chosen so the muscle groups spread from untrained (abs) to Expert (chest) on the Ranks figure (v47).
@@ -2970,6 +2985,49 @@ function sampleData(){
    return it});
   S.sessions.push({id:"s"+i,date:k,wid:w.id,name:w.name,start:st.getTime(),end:st.getTime()+(48+R()*20)*6e4,items})}}
 
+// v115 (George, 17 Dec): "Generate random sample data" builds a different made-up history on each tap, for testing:
+// split, training days, weeks of history, strength level, progress, missed days, current streak, bodyweight and
+// which exercises carry advanced metrics are all random. Settings and custom exercises are kept.
+function randomSample(){const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],rint=(a,b)=>a+Math.floor(R()*(b-a+1));
+ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const start={pecdeck:50,dbfly:18,fly:27.5,bench:51,incline:22.5,dbbench:20,lateral:13.5,cablelat:8,machlat:19,facepull:26,ohp:30,dbpress:14.5,pushdown:24,skull:20,ohext:18.5,shrug:77,cablerow:40.5,row:30,deadlift:49,latpull:25,dbcurl:6.5,hammer:6,wrist:3.5,hipthrust:120,squat:60.5,legpress:112,legext:30.5,rdl:30.5,legcurl:14.5,calf:16.5,pullup:4,backext:31};
+ const P={push:["bench","incline","ohp","dbbench","dbpress"],pushi:["pecdeck","dbfly","fly","lateral","cablelat","machlat","pushdown","skull","ohext"],
+  pull:["deadlift","latpull","cablerow","row","pullup"],pulli:["shrug","facepull","dbcurl","hammer","wrist"],legs:["squat","legpress","rdl","hipthrust"],legsi:["legext","legcurl","calf","backext"]};
+ const mk=(c,i)=>shuf(c).slice(0,Math.min(c.length,i));
+ const wk=(name,main,iso,n)=>({name,ex:[...mk(main.flatMap(k=>P[k]),Math.max(2,Math.round(n*.5))),...mk(iso.flatMap(k=>P[k]),n-Math.max(2,Math.round(n*.5)))]});
+ const SPL=[["Push, pull, legs",n=>[wk("Push",["push"],["pushi"],n),wk("Pull",["pull"],["pulli"],n),wk("Legs",["legs"],["legsi"],n)]],
+  ["Upper and lower",n=>[wk("Upper A",["push","pull"],["pushi","pulli"],n),wk("Lower A",["legs"],["legsi"],n),wk("Upper B",["push","pull"],["pushi","pulli"],n),wk("Lower B",["legs"],["legsi"],n)]],
+  ["Full body",n=>[wk("Full body A",["push","pull","legs"],["pushi","pulli","legsi"],n),wk("Full body B",["push","pull","legs"],["pushi","pulli","legsi"],n),wk("Full body C",["push","pull","legs"],["pushi","pulli","legsi"],n)].slice(0,rint(2,3))],
+  ["Push, pull, legs, upper",n=>[wk("Push",["push"],["pushi"],n),wk("Pull",["pull"],["pulli"],n),wk("Legs",["legs"],["legsi"],n),wk("Upper",["push","pull"],["pushi","pulli"],n)]],
+  ["Body part split",n=>[wk("Chest",["push"],["pushi"],n),wk("Back",["pull"],["pulli"],n),wk("Legs",["legs"],["legsi"],n),wk("Shoulders and arms",["push","pull"],["pushi","pulli"],n),wk("Legs and back",["legs","pull"],["legsi"],n)].slice(0,rint(4,5))]];
+ const [split,mkW]=pick(SPL),ws=mkW(rint(4,7));
+ // Training days spread over the week (0 = Sunday).
+ const pat={2:[[1,4],[2,5],[3,6]],3:[[1,3,5],[2,4,6],[0,2,4]],4:[[1,2,4,5],[1,3,5,6],[0,2,4,6]],5:[[1,2,3,4,5],[1,2,4,5,6],[0,1,3,4,6]]}[ws.length];
+ const days=pick(pat);
+ S.workouts=ws.map((w,j)=>({id:"wr"+j+uid(),name:w.name,days:[days[j]],ex:w.ex}));
+ // Level scales the starting weights; beginners also progress faster.
+ const LV=[["Beginner",.55,[.15,.45]],["Novice",.8,[.1,.3]],["Intermediate",1.05,[.05,.18]],["Advanced",1.35,[.02,.1]]],[lvl,f,gr]=pick(LV);
+ const weeks=rint(3,26),N=weeks*7,miss=R()*.3,streak=R()<.7?rint(0,Math.min(N,42)):0,gap=streak?0:rint(1,9),doneToday=R()<.5;
+ const bw0=55+R()*45,bwd=R()*7-3,sx=R()<.75;
+ const own={},gain={};Object.keys(start).forEach(id=>{own[id]=start[id]*f*(sx?1:.65)*(.85+R()*.3);gain[id]=gr[0]+R()*(gr[1]-gr[0])});
+ // Advanced metrics (reps in reserve, range of motion, eccentric/concentric) on up to three weighted exercises, with a plan.
+ const allEx=[...new Set(S.workouts.flatMap(w=>w.ex))].filter(id=>exById(id).t!=="r"),adv=shuf(allEx).slice(0,rint(0,3));
+ S.workouts.forEach(w=>{w.tg={};w.ex.forEach(id=>{if(adv.includes(id))w.tg[id]={...BTG,ld:{m:"rm",v:pick([65,70,75,80,85])},rg:[0,pick([0,10,20])],tm:[pick([2,3,4]),1],v2:1}});if(!Object.keys(w.tg).length)delete w.tg});
+ S.routines=[routineFromDays(S.workouts)];S.activeRoutine=S.routines[0].id;S.routineLog=[{from:"0000-00-00",...logOf(S.routines[0])}];
+ const t=new Date();S.created=kf(ad(t,-N));S.over={};S.body={h:String(rint(sx?168:155,sx?195:182)),w:[]};S.sessions=[];
+ for(let i=N;i>=0;i--){const d=ad(t,-i),k=kf(d);if(i%7===0&&R()<.85)S.body.w.push({d:k,kg:Math.round((bw0+(N-i)/N*bwd+R()*.8)*10)/10});
+  if(i===0&&!doneToday)continue;
+  const w=S.workouts.find(x=>x.days.includes(d.getDay()));if(!w)continue;
+  if(i<gap)continue;if(i>streak&&R()<miss)continue;
+  const p=(N-i)/N,st=new Date(d);st.setHours(rint(6,20),rint(0,3)*15,0,0);if(i===0)st.setTime(Math.min(st.getTime(),Date.now()-75*6e4));
+  const items=w.ex.map(id=>{const ex=exById(id),b=own[id],ns=R()<.3?4:3,tg=w.tg&&w.tg[id];
+   const it={ex:id,sets:Array.from({length:ns},(_,j)=>ex.t==="r"?{w:0,r:Math.max(1,Math.round(b*(1+p*gain[id]*3))-j+rint(-1,1))}:{w:Math.max(2.5,Math.round(b*(1+p*gain[id])*(.97+R()*.06)/2.5)*2.5),r:Math.max(3,rint(6,11)-j)})};
+   if(tg){it.sets.forEach((x,j)=>{x.rir=Math.max(0,rint(1,4)-j);x.rg=[Math.max(0,tg.rg[1]+pick([-10,0,0,10])),Math.max(0,tg.rg[1]+pick([-10,0,10]))];x.tm=[Math.max(1,tg.tm[0]+pick([-1,0,0,1])),1]});it.tg={...tg}}
+   return it});
+  S.sessions.push({id:"s"+i+uid(),date:k,wid:w.id,name:w.name,start:st.getTime(),end:st.getTime()+rint(35,85)*6e4,items})}
+ S.smp=true;
+ const nd=S.sessions.length;
+ return `${split}, ${ws.length} days a week, ${weeks} weeks, ${lvl.toLowerCase()}, ${nd} workouts${adv.length?", advanced metrics on "+adv.map(id=>exById(id).name).join(", "):""}.`}
 // v109 (George, 17 Dec): an opened set on the History page closes once it has been scrolled out of view.
 addEventListener("scroll",()=>{if(!prog.hx)return;document.querySelectorAll(".hst tr.op").forEach(tr=>{const b=tr.nextElementSibling,r=(b||tr).getBoundingClientRect(),t=tr.getBoundingClientRect();
  if(r.bottom>=0&&t.top<=innerHeight)return;const above=r.bottom<0,hh=b&&b.classList.contains("hsm")?b.offsetHeight:0;prog.hx[tr.dataset.v]=false;tr.classList.remove("op");tr.setAttribute("aria-expanded","false");if(hh){b.remove();if(above)scrollBy(0,-hh)}})},{passive:true});
@@ -3064,7 +3122,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||el.data
  if(el.dataset.tgx==="tempo"&&isFinite(v))t.tempo[+el.dataset.j]=Math.max(0,Math.min(10,Math.round(v)));
  renderSheet()});
 document.addEventListener("scroll",e=>{const c=e.target;if(c.classList&&c.classList.contains("cal2"))calTop[c.id.slice(2)]=c.scrollTop;
- const ck=c.dataset&&c.dataset.car;if((ck==="lift"||ck==="rank")&&c.children[1]){const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0,f=ck==="lift"?"lc":"rc";if(i!==(prog[f]||0)){prog[f]=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===ck)b.classList.toggle("s",+b.dataset.v===i)})}}},true);
+ const ck=c.dataset&&c.dataset.car;if((ck==="lift"||ck==="rank")&&c.children[1]){carFit(c);const i=c.scrollLeft>(c.children[1].offsetLeft-20)/2?1:0,f=ck==="lift"?"lc":"rc";if(i!==(prog[f]||0)){prog[f]=i;document.querySelectorAll('[data-a="lcar"]').forEach(b=>{if((b.dataset.id||"lift")===ck)b.classList.toggle("s",+b.dataset.v===i)})}}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&(e.target.dataset.tgi!=null||e.target.dataset.tgx!=null||e.target.dataset.tgmx!=null)){e.target.blur();return}if(e.key==="Escape"){if(ob){if(!(ob.k==="w"&&ob.i===0))obEnd()}else if(pick){pick=null;renderPick()}else if(sheet){if(sheet.kind==="wk")A.wkBack();else if(sheet.kind==="rt")A.rtBack();else{sheet=null;render()}}}if(e.key==="Enter"&&e.target.id==="bw")A.logW();if(e.key==="Enter"&&e.target.id==="bh")A.saveH()});
 document.addEventListener("change",e=>{if(e.target.id!=="rf"||!e.target.files[0])return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v||!Array.isArray(v.sessions))throw 0;localStorage.setItem(K,JSON.stringify(v));S=load();ldMigAll();applyTheme();note="Backup restored: "+S.sessions.length+" workouts.";}catch(x){note="That file isn't a Lifts backup."}render()};r.readAsText(e.target.files[0])});
@@ -3073,7 +3131,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){save();wkD
 // that scrolls sideways or has its own gesture, near the screen edges, during a workout and with a sheet open.
 const TABS=["today","routine","workouts","stats","ranks"];let tsw=null;
 document.addEventListener("touchstart",e=>{tsw=null;if(ob||live||sheet||pick||e.touches.length>1||!TABS.includes(tab))return;const t=e.touches[0],el=e.target;
- if(!el.closest||el.closest("#sh,#pk,#ut,.tabs,.livebar,input,textarea,select,svg.chart,.ds,.cal2,.calb.cfull,#hpan,[data-sw],.fig2,.rgs"))return;
+ if(!el.closest||el.closest("#sh,#pk,#ut,.tabs,.livebar,input,textarea,select,svg.chart,.ds,.cal2,.calb.cfull,#hpan,[data-sw],.fig2,.rgs,.fzlock"))return;
  if(t.clientX<24||t.clientX>innerWidth-24)return;
  for(let n=el;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowX;if((o==="auto"||o==="scroll")&&n.scrollWidth>n.clientWidth+1)return}
  tsw={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});

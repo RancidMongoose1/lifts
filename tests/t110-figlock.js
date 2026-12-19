@@ -1,0 +1,27 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,colorScheme:'dark'});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///home/user/lifts/index.html');await p.waitForTimeout(300);
+const act=(a,v)=>p.evaluate(([a,v])=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v;document.getElementById('app').appendChild(x);x.click()},[a,v]);
+await p.evaluate(()=>{sampleData();if(typeof obEnd==="function")obEnd();save()});await act('figv','current');
+await p.click('nav.tabs button[data-v="ranks"]');await p.waitForTimeout(400);
+await act('fzr','back');await p.waitForTimeout(800);
+const f=await p.evaluate(()=>{const i=document.querySelector('.fzi');return [i.clientHeight,i.scrollHeight]});console.log('fzi',f);
+await p.screenshot({path:'/tmp/t/back.png'});
+// swipe up on the info panel: should scroll inside, page stays
+const cdp=await p.context().newCDPSession(p);
+const sw=async(x,y0,y1)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:y0}]});for(let k=1;k<=10;k++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y0+(y1-y0)*k/10}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(500)};
+await sw(200,750,450);console.log('info swipe',await p.evaluate(()=>[scrollY,document.querySelector('.fzi').scrollTop,document.querySelector('.fcard').getBoundingClientRect().top]));
+await sw(200,300,100);console.log('fig swipe',await p.evaluate(()=>[scrollY,document.querySelector('.fcard').getBoundingClientRect().top,!!document.querySelector('.fzlock')]));
+await p.screenshot({path:'/tmp/t/back2.png'});
+await p.click('.fzb');await p.waitForTimeout(500);
+await p.click('nav.tabs button[data-v="stats"]');await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('.lcar').scrollIntoView({block:'center'}));await p.waitForTimeout(200);
+await p.screenshot({path:'/tmp/t/st1.png'});
+await sw(300,0,0).catch(()=>{});
+const c=await p.$('.lcar');const bx=await c.boundingBox();
+await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:330,y:bx.y+100}]});for(let k=1;k<=10;k++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:330-25*k,y:bx.y+100}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(800);
+console.log('after swipe',await p.evaluate(()=>{const c=document.querySelector('.lcar');return [c.scrollLeft,c.offsetHeight,[...c.children].map(x=>x.offsetHeight)]}));
+await p.screenshot({path:'/tmp/t/st2.png'});
+await p.click('.lcar .lmore');await p.waitForTimeout(500);await p.screenshot({path:'/tmp/t/st3.png'});
+console.log('errs',errs);await b.close()})();
