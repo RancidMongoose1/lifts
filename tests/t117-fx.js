@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
 for(const scheme of ['light','dark']){const p=await b.newPage({viewport:{width:390,height:844},colorScheme:scheme});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file:///home/user/lifts/index.html');await p.waitForTimeout(300);
-await p.evaluate(()=>{S=load();sampleData();save();render()});
+await p.evaluate(()=>{S=load();sampleData();save();render()});await p.reload();await p.waitForTimeout(300);
 for(const tb of ['today','routine','workouts','stats','ranks']){await p.click(`[data-a="tab"][data-v="${tb}"]`);await p.waitForTimeout(2500);
  console.log(scheme,tb,'fx',await p.evaluate(()=>document.documentElement.classList.contains('fx')));await p.screenshot({path:`/tmp/t/${scheme}-${tb}.png`})}
 // stats subpage

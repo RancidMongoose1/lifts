@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file:///home/user/lifts/index.html');await p.waitForTimeout(300);
 const act=(a,v)=>p.evaluate(([a,v])=>{const x=document.createElement('button');x.dataset.a=a;x.dataset.v=v;document.getElementById('app').appendChild(x);x.click()},[a,v]);
-await p.evaluate(()=>{sampleData();save()});await act('figv','current');
+await p.evaluate(()=>{sampleData();if(typeof obEnd==="function")obEnd();save()});await act('figv','current');
 await p.click('nav.tabs button[data-v="ranks"]');await p.waitForTimeout(400);
 await act('fzr','back');await p.waitForTimeout(800);
 const f=await p.evaluate(()=>{const i=document.querySelector('.fzi');return [i.clientHeight,i.scrollHeight]});console.log('fzi',f);
