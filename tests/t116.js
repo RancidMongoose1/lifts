@@ -5,7 +5,7 @@ await p.addInitScript(()=>{if(sessionStorage.p){localStorage.setItem('lifts-offl
 const get=async()=>JSON.parse(await p.evaluate(()=>localStorage.getItem('lifts-offline-v1')));
 await p.goto('file:///home/user/lifts/index.html');await p.waitForTimeout(300);
 // old settings: legacy look + legacy figure + undo off + fill weight only + metronome
-await p.evaluate(th=>{sessionStorage.p=JSON.stringify({theme:th,uiv:"legacy",figv:"legacy",undo:{ex:false,set:false,sub:false},fill:{w:true,r:false},met:{on:true,lead:3,def:[3,0,1,0]},sessions:[]})},th);await p.reload();await p.waitForTimeout(300);
+await p.evaluate(th=>{sessionStorage.p=JSON.stringify({theme:th,uiv:"legacy",figv:"legacy",undo:{ex:false,set:false,sub:false},fill:{w:true,r:false},met:{on:true,lead:3,def:[3,0,1,0]},sessions:[],welcomed:true})},th);await p.reload();await p.waitForTimeout(300);
 const go=async s=>{await p.click(s);await p.waitForTimeout(150)};
 await go('[data-a="tab"][data-v="settings"]');await p.screenshot({path:`/tmp/t/s-menu-${th}.png`});
 const menu=await p.$$eval('.li b',e=>e.map(x=>x.textContent));console.log(th,'menu',menu.join(' | '));
