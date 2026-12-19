@@ -2492,7 +2492,7 @@ function a11y(root){if(!root)return;
  root.querySelectorAll("[data-a]:not(button):not(a):not(input):not(label):not(.ov)").forEach(e=>{if(e.tagName!=="TR"&&!e.hasAttribute("role"))e.setAttribute("role","button");if(!e.hasAttribute("tabindex"))e.setAttribute("tabindex","0")})}
 document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[data-a][role="button"]:not(button),tr[data-a]')){e.preventDefault();t.click()}});
 let rY=null,lkY=null;
-// v116 (George, 17 Dec): opening a Ranks movement made the whole screen jump. Redrawing briefly drops the figure (it is
+// v117 (George, 17 Dec): opening a Ranks movement made the whole screen jump. Redrawing briefly drops the figure (it is
 // put back after), the page got shorter for a moment and iPhone Safari pulled the scroll up. The page now keeps its
 // height until the redraw is finished.
 function render(){rY=scrollY;const a=document.getElementById("app"),csh={};a.style.minHeight=a.offsetHeight+"px";a.querySelectorAll(".lcar[data-car]").forEach(c=>csh[c.dataset.car]=c.offsetHeight);const csl={},hc=document.getElementById("hpc"),hcs=hc?hc.scrollTop:0;a.querySelectorAll(".car[data-car]").forEach(c=>csl[c.dataset.car]=c.scrollLeft);
@@ -2510,7 +2510,7 @@ function render(){rY=scrollY;const a=document.getElementById("app"),csh={};a.sty
  figMount();a.style.minHeight="";if(!("lk" in document.body.dataset)&&rY!=null&&Math.abs(scrollY-rY)>1&&scrollY+innerHeight<document.documentElement.scrollHeight-1)scrollTo(0,rY);a11y(a);renderSheet();renderPick();renderGuide();fxSync();rY=null;if(lkY!=null&&!("lk" in document.body.dataset))scrollTo(0,lkY);lkY=null}
 // v110 (George, 17 Dec): a Compound/Isolation carousel is as tall as the card on screen, so a short card leaves no gap and
 // opening a list drops the carousel down.
-// v116 (George, 17 Dec, "overreacts when swiped"): the height no longer follows the finger. It holds still while you swipe
+// v117 (George, 17 Dec, "overreacts when swiped"): the height no longer follows the finger. It holds still while you swipe
 // and eases to the new card's height once the swipe has settled; one swipe moves one card.
 function carFit(c,from){const k=[...c.children];if(!k.length)return;const pd=c.offsetHeight-c.clientHeight+2;
  let i=0;if(k.length>1){const e=Math.min(k[1].offsetLeft-20,c.scrollWidth-c.clientWidth);i=c.scrollLeft>e/2?1:0}
