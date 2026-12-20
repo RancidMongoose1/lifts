@@ -30,7 +30,7 @@ h1{font-size:32px;font-weight:700;letter-spacing:-.025em;margin:2px 0 0;line-hei
 h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 0 10px}
 .add{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 .box{background:var(--sf);border-radius:20px;padding:16px;margin-bottom:12px}
-/* Flow-field background on the main pages (v118): a fixed canvas behind the page, then a vignette and fine grain on top of it
+/* Flow-field background on the main pages (v119): a fixed canvas behind the page, then a vignette and fine grain on top of it
    so the streams read as depth, not decoration. Cards turn see-through with a blur so the streams show softly behind them. */
 #fx,#fxv{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .9s ease,visibility 0s .9s}
 html.fx #fx,html.fx #fxv{visibility:visible;opacity:1;transition:opacity 1.4s ease}html.fx #app{position:relative;z-index:1}
@@ -1239,7 +1239,7 @@ function drawFlow(cv){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth
  const t0=performance.now();let last=0;const loop=now=>{if(tlG!==g||!cv.isConnected||!sheet||sheet.kind!=="tiles")return;requestAnimationFrame(loop);
   if(document.hidden||now-last<33)return;last=now;step((now-t0)/1000)};requestAnimationFrame(loop)}
 /* ---------- Background flow field (Today, Routine, Workouts, Stats, Ranks) ---------- */
-// v118 (George, 17 Dec: "more cinematic", on every main page, off only in sub-pages). Three depth layers: a far haze of fine
+// v119 (George, 17 Dec: "more cinematic", on every main page, off only in sub-pages). Three depth layers: a far haze of fine
 // slow streams, a middle layer, and a few thick near streams that move fastest, so the field reads as parallax. The whole field
 // drifts like a slow camera move and breathes over 9 s; red streams get a soft glow; each stream fades in and out over its life.
 // A vignette and grain sit on top (#fxv). Strength still follows consistency: workouts completed in the last 28 days (16 = full)
