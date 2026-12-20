@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+await p.addInitScript(()=>{});
+await p.goto('file://'+(process.argv[3]||'/home/user/lifts/index.html'));await p.waitForTimeout(300);
+await p.evaluate(()=>{sampleData();save();const o=JSON.parse(localStorage['lifts-offline-v1']);o.figv='current';localStorage['lifts-offline-v1']=JSON.stringify(o)});
+await p.evaluate(()=>{window.onpagehide=null});await p.context().addInitScript(()=>{try{const o=JSON.parse(localStorage['lifts-offline-v1']);if(o&&o.figv!=='current'){o.figv='current';localStorage['lifts-offline-v1']=JSON.stringify(o)}}catch(e){}});await p.reload();await p.waitForTimeout(500);
+if(process.argv[2])await p.addStyleTag({content:'*{overflow-anchor:none!important}'});
+await p.click('nav.tabs button[data-v="ranks"]');await p.waitForTimeout(800);
+console.log(await p.evaluate(()=>{const s=document.getElementById('figslot');if(!s)return 'noslot';scrollTo(0,99999);const f=s.firstChild,h0=document.documentElement.scrollHeight,y0=scrollY;s.removeChild(f);const h1=document.documentElement.scrollHeight,y1=scrollY;s.appendChild(f);return [h0,y0,h1,y1,scrollY]}));
+await p.waitForTimeout(300);
+const m=()=>p.evaluate(()=>{const r=document.querySelectorAll('.lcar tr[data-a="rkx"]')[1];return {sy:scrollY,top:Math.round(r.getBoundingClientRect().top)}});
+const rows=await p.$$('.lcar tr[data-a="rkx"]');await rows[1].scrollIntoViewIfNeeded();await p.evaluate(()=>scrollTo(0,99999));await p.waitForTimeout(300);console.log('before',await m());await rows[1].tap();await p.waitForTimeout(600);console.log('after',await m());
+await b.close()})();
