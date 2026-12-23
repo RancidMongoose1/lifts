@@ -674,7 +674,7 @@ input.stp::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:
 .mc .mk.ms{width:9px;height:2px;border-radius:1px;background:var(--mut);margin:7.5px 0 5.5px}
 .mc.sk .mn{background:#e5484d;color:#fff}
 .mc.tdy.sk .mn{box-shadow:0 0 0 2px var(--sf),0 0 0 3.5px #e5484d}
-.mc.fut{opacity:.4}
+.mc.fut{opacity:.6}
 .mc.fut.tdy,.mc.tdy{opacity:1}
 .mkey i.r{background:#e5484d}
 .mkey i.pl{background:none;box-shadow:inset 0 0 0 1.5px var(--mut)}
@@ -717,7 +717,7 @@ h1.greet{font-size:28px}
 .itx b{color:var(--ink);font-weight:600}.itx p{margin:0 0 6px;font-size:13px}.itx p:last-child{margin:0}
 .hst .go svg{transition:transform .2s ease}.hst tr.op .go svg{transform:rotate(180deg)}.hst tr.hsa td{cursor:pointer}.hst tr.op td{border-bottom:0}
 .hst tr.hsm>td{text-align:left;padding:0 0 10px}.hst tr.hsm .st{margin:0;background:var(--bg);border-radius:12px;padding:10px 12px;gap:18px}
-button.sech.hxo{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.hxo .lbl{display:flex;align-items:center;gap:2px}.hxb{cursor:pointer}
+button.sech.hxo{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;position:relative}button.sech.hxo::after{content:"";position:absolute;inset:-13px 0}.hxo .lbl{display:flex;align-items:center;gap:2px}.hxb{cursor:pointer}
 .sech .h2t{display:flex;align-items:center;gap:8px}
 .tb.lt th.c,.tb.lt td.c{text-align:center;width:64px;padding-left:6px}.tb.lt td.z{color:var(--mut);font-weight:500}.tb.lt th.go{width:22px;padding-left:4px;text-align:right;vertical-align:middle}
 .chart .bb.pr{fill:var(--ink);opacity:.42}.chart .bv{fill:var(--ink);font-size:10px;font-weight:700}
@@ -1289,6 +1289,11 @@ function vTiles(s){const{streak}=tlDays(1),today=didOn(todayK);
  <p class="cap" style="margin:10px 0 0">One tile per day, newest at the bottom right. Days in your current streak are red, and today turns red once you’ve trained. Older workout days are faint, other days grey. The red paths pulse slowly from today back through the streak; with Reduce Motion on, they stay still. Flow field: red streams are your streak days (up to 75); once today is trained they run brighter and faster. A preview only; it isn’t on Today yet.</p>`}
 
 /* ---------- chart ---------- */
+// Round gridline step (1, 2, 2.5 or 5 times a power of ten) and tick labels. If the chart's own format would print the same
+// label twice (e.g. 7.5 rounded to 7), the ticks show the decimals the step needs instead (v120).
+const niceStep=v=>{v=Math.max(1e-9,v);const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
+function tickLbls(tv,k,fmt,step){const a=tv.map(v=>String(fmt(v/k)));if(new Set(a).size===a.length)return a;
+ let d=0;while(d<2&&tv.some(v=>Math.abs(+v.toFixed(d)-v)>1e-6))d++;return tv.map(v=>(+v.toFixed(d)).toLocaleString())}
 function chart(pts,fmt,u){return lchart([{pts}],fmt,u)}
 // Line chart for one or more series [{pts:[{x,y,lb,info}], nm}]. One series: black line with a light fill. Several (one per
 // exercise): thin grey lines with small dots; tapping a point says which exercise it is. Points can carry info {w, r, n}
@@ -1297,9 +1302,12 @@ function lchart(series,fmt,u){series=series.filter(z=>z.pts.length);const all=se
  if(!series.length||(one&&all.length<2)||all.length<2)return `<div class="noch">Log this ${all.length?"once more":"a couple of times"} to see a trend.</div>`;
  const W=340,H=170,l=40,r=12,t=12,b=22;
  const xs=all.map(p=>p.x),ys=all.map(p=>p.y);let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0)x1=x0+864e5;
- let y0=Math.min(...ys),y1=Math.max(...ys);const pad=(y1-y0)*.15||Math.max(1,y1*.1);y0=Math.max(0,y0-pad);y1=y1+pad;
+ // v120: gridlines on round steps in the units shown (was thirds of the range, which printed 7, 7, 8 on a narrow range).
+ const k=u==="kg"?(toDisp(1000)/1000||1):1;let lo=Math.min(...ys)*k,hi=Math.max(...ys)*k;const pad=(hi-lo)*.15||Math.max(1,hi*.1);lo=Math.max(0,lo-pad);hi+=pad;
+ const step=niceStep((hi-lo)/3),base=Math.floor(lo/step)*step,top=base+step*Math.max(2,Math.ceil((hi-base)/step-1e-9)),y0=base/k,y1=top/k;
  const X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=y=>H-b-(y-y0)/(y1-y0)*(H-t-b);
- let g="";for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3,yy=Y(v);g+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}"/><text x="${l-6}" y="${yy+3}" text-anchor="end">${fmt(v)}</text>`}
+ let g="";const tv=[];for(let v=base;v<=top+step/2;v+=step)tv.push(v);const tl=tickLbls(tv,k,fmt,step);
+ tv.forEach((v,i)=>{const yy=Y(v/k);g+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}"/><text x="${l-6}" y="${yy+3}" text-anchor="end">${tl[i]}</text>`});
  const path=pts=>pts.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join("");
  if(one){const pts=series[0].pts,d=path(pts),lp=pts[pts.length-1];g+=`<path class="ar" d="${d}L${X(lp.x)} ${H-b}L${X(pts[0].x)} ${H-b}Z"/><path class="ln" d="${d}"/><circle class="pt" cx="${X(lp.x)}" cy="${Y(lp.y)}" r="4"/>`}
  else series.forEach(z=>{g+=`<path class="ln2" d="${path(z.pts)}"/>`+z.pts.map(p=>`<circle class="pt3" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="2.2"/>`).join("")});
@@ -1316,12 +1324,12 @@ function bchart(pts,fmt,u,o){o=o||{};if(pts.length<2)return `<div class="noch">L
  const sp=(x1-x0)*.04;x0-=sp;x1+=sp;
  // Nice gridline steps in the units shown (kg or lb), then back to stored units.
  const k=u==="kg"||u==="vol"?(toDisp(1000)/1000||1):1,ys=pts.map(p=>p.y*k).concat(o.plan!=null?[o.plan*k]:[]),lo=Math.min(...ys),hi=Math.max(1,...ys);
- const nice=v=>{const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
- let base=o.zero?0:Math.max(0,lo-Math.max((hi-lo)*.8,hi*.06));const step=nice(Math.max(1e-9,(hi-base)/3));base=Math.floor(base/step)*step;
+ let base=o.zero?0:Math.max(0,lo-Math.max((hi-lo)*.8,hi*.06));const step=niceStep((hi-base)/3);base=Math.floor(base/step)*step;
  const top=base+step*Math.max(2,Math.ceil((hi-base)/step+.15)),y0=base/k,y1=top/k;
  const X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=y=>H-b-(Math.max(y,y0)-y0)/(y1-y0)*(H-t-b);
  let gap=1e9;for(let i=1;i<pts.length;i++)gap=Math.min(gap,X(pts[i].x)-X(pts[i-1].x));const bw=Math.max(2.5,Math.min(18,gap*.68));
- let g="";for(let v=base;v<=top+step/2;v+=step){const yy=Y(v/k);g+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}"/><text x="${l-6}" y="${yy+3}" text-anchor="end">${fmt(v/k)}</text>`}
+ let g="";const tv=[];for(let v=base;v<=top+step/2;v+=step)tv.push(v);const tl=tickLbls(tv,k,fmt,step);
+ tv.forEach((v,i)=>{const yy=Y(v/k);g+=`<line class="gl" x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}"/><text x="${l-6}" y="${yy+3}" text-anchor="end">${tl[i]}</text>`});
  // A bar is at least 3 px tall, so a workout at the bottom of the scale still shows.
  pts.forEach((p,i)=>{const x=X(p.x),h=Math.max(3,H-b-Y(p.y)),y=H-b-h,rr=Math.min(3,bw/2,h),last=i===pts.length-1;
   g+=`<path class="bb${last?" cur":p.pr?" pr":""}" d="M${(x-bw/2).toFixed(1)} ${H-b}V${(y+rr).toFixed(1)}q0 -${rr} ${rr} -${rr}h${(bw-2*rr).toFixed(1)}q${rr} 0 ${rr} ${rr}V${H-b}Z"/>`;
@@ -1615,7 +1623,7 @@ function figSync(ms,anim){const el=figEl,s=aSet(),show=s?[s]:["l1f","l1b"],lv=fz
    else{if(pur&&m===fz.m){f=fillA(mScore(m,ms));if(hd){if(fz.h&&fz.h!==hd)c="dm";a="fzh";v=hd}else{a="fzm";v=m}}
     else if(pur){f=fillA(mScore(m,ms));c="dm";a="fzm";v=m}else if(r===fz.r){a="fzm";v=m}else if(r){a="fzr";v=r}}
    if(lab){p.setAttribute("class",!f?"x":c);const dt=p.querySelector("circle");if(dt)dt.style.fill=f;if(f){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}return}
-   if(c&&f)f=`color-mix(in srgb,${f} 36%,var(--abody))`;delete p._f;p.style.fill=f;p.setAttribute("class",(a?"tap ":"")+c);if(a){p.dataset.a=a;p.dataset.v=v}else{delete p.dataset.a;delete p.dataset.v}});
+   if(c&&f)f=`color-mix(in srgb,${f} 36%,var(--abody))`;delete p._f;p.style.fill=f;p.setAttribute("class",(a?"tap ":"")+c);if(a){p.dataset.a=a;p.dataset.v=v;p.setAttribute("aria-label",figLbl(a,v))}else{delete p.dataset.a;delete p.dataset.v;p.removeAttribute("aria-label")}});
   // Level 2 with a muscle picked that has no close-up: frame that muscle, on the side that was tapped.
   if(lv===2&&fz.m){let ps=[...g.querySelectorAll(`path[data-t]:not([data-hit])`)].filter(p=>tMus(p.dataset.t)===fz.m);const sd=ps.filter(p=>p.dataset.s===fz.s);if(sd.length)ps=sd;
    if(ps.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ps.forEach(p=>{const b=aBox(p);x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[0]+b[2]);y1=Math.max(y1,b[1]+b[3])});
@@ -1623,6 +1631,9 @@ function figSync(ms,anim){const el=figEl,s=aSet(),show=s?[s]:["l1f","l1b"],lv=fz
  if(fz.r)el.dataset.a="fzout";else delete el.dataset.a;
  el.classList.toggle("zm",!!fz.r);el.classList.toggle("foc",!!aFoc);
  camGo(el,camTarget(),anim)}
+// Screen-reader name for a tappable figure shape (v120): region, muscle or head name.
+function figLbl(a,v){if(a==="fzr"){const r=RG.find(x=>x[0]===v);return r?r[1]:v}if(a==="fzm")return MM[v]?MM[v][0]:v;
+ for(const k in MM){const h=(MM[k][3]||[]).find(x=>x[0]===v);if(h)return MM[k][0]+", "+h[1]}return String(v).replace(/_/g," ")}
 function figMount(){const slot=document.getElementById("figslot");if(!slot)return;
  if(!figEl){figEl=figBuild();slot.appendChild(figEl);figSync(figMs,false);return}
  slot.appendChild(figEl);figEl.getBoundingClientRect();figSync(figMs,true)}
@@ -1767,7 +1778,7 @@ function vRoutine(){
  if(r){h+=rCard(r,"ar",true);
   if(wsel==="ar")h+=`<div class="det">${rRows(r,true)}<div class="btns"><button class="sec" data-a="editRt" data-id="${r.id}">${svg("edit",18)}Edit routine</button></div></div>`}
  else h+=`<div class="box"><p class="lbl" style="margin:0 0 12px">No active routine yet. A routine says which workout you do on which day.</p><button class="sec" data-a="newRt">${svg("plus",18)}New routine</button></div>`;
- if(!sr.length)h+=noSaved("Saved routines","Routines you aren’t using right now are kept here. Make one to switch between plans, like a deload week.","newRt","New routine");
+ if(!sr.length)h+=noSaved("Saved routines","Spare routines to swap in, like a deload week.","newRt","New routine");
  if(sr.length){h+=secH("sr","Saved routines",sr.length);if(S.ui.sr){h+=`<div class="car" data-car="sr">${sr.slice(0,CAR).map(x=>rCard(x,"sr:"+x.id)).join("")}</div>`;const x=sr.find(y=>wsel==="sr:"+y.id);
   if(x)h+=`<div class="det fl2">${rRows(x,false)}<div class="btns"><button class="sec" data-a="editRt" data-id="${x.id}">${svg("edit",18)}Edit</button><button class="pri" data-a="useRt" data-id="${x.id}">Make active</button></div></div>`;
   if(sr.length>1)h+=`<button class="see" data-a="all" data-v="r">See all ${sr.length} routines</button>`}}
@@ -1780,7 +1791,7 @@ function vWorkouts(){
  h+=`<div class="sech"><h2>Active workouts</h2><span>In this routine</span></div>`;
  if(aw.length){h+=`<div class="car" data-car="aw">${aw.map(w=>wCard(w,"aw:"+w.id,true)).join("")}</div>`;const x=aw.find(w=>wsel==="aw:"+w.id);if(x)h+=wkDet(x,true,true)}
  else h+=`<div class="box"><p class="lbl" style="margin:0 0 12px">Your routine has no workout days yet. Pick them on the Routine page.</p><button class="sec" data-a="tab" data-v="routine">${svg("rpt",18)}Open Routine</button></div>`;
- if(!sw.length)h+=noSaved("Saved workouts","Workouts your routine doesn’t use are kept here, ready to swap in.","newWk","New workout");
+ if(!sw.length)h+=noSaved("Saved workouts","Workouts your routine doesn’t use.","newWk","New workout");
  if(sw.length){h+=secH("sw","Saved workouts",sw.length);if(S.ui.sw){h+=`<div class="car" data-car="sw">${sw.slice(0,CAR).map(x=>wCard(x,"sw:"+x.id)).join("")}</div>`;const x=sw.find(y=>wsel==="sw:"+y.id);if(x)h+=wkDet(x,false);
   if(sw.length>1)h+=`<button class="see" data-a="all" data-v="w">See all ${sw.length} workouts</button>`}}
  // Exercise bank (v101): every exercise, searchable and filterable; tap one for its guide (muscles worked, setup, tips).
@@ -1916,7 +1927,9 @@ function exChange(ex){const now=Date.now(),d=864e5,pts=exPoints(ex);const a=pts.
  if(!a.length||!b.length)return null;const x=Math.max(...a.map(p=>p.str)),y=Math.max(...b.map(p=>p.str));return y?(x-y)/y:null}
 function typeChange(ids){const c=ids.map(id=>exChange(exById(id))).filter(v=>v!=null);return c.length?c.reduce((a,b)=>a+b,0)/c.length:null}
 function weekSets(type,ago){const [a,b]=wkR(ago);let n=0;S.sessions.forEach(ss=>{if(ss.date>=a&&ss.date<=b)ss.items.forEach(it=>{if(!type||mtOf(exById(it.ex))===type)n+=it.sets.length})});return n}
-const pct=v=>v==null?"Not enough data yet":(v>=0?"+":"−")+Math.abs(Math.round(v*100))+"% strength, last 4 weeks";
+// Signed whole percent; a change that rounds to 0 shows as 0%, never −0% (v120).
+const sgp=v=>{const n=Math.round(v*100);return(n>0?"+":n<0?"−":"")+Math.abs(n)+"%"};
+const pct=v=>v==null?"Not enough data yet":sgp(v)+" strength, last 4 weeks";
 const back=t=>`<button class="bk" data-a="pback">${svg("back",18)}${t}</button>`;
 function vStats(){
  const ids=loggedIds();
@@ -1960,7 +1973,7 @@ const LIM_ROWS=6;
 const moreBtn=(car,n,cut)=>n>LIM_ROWS+1?`<button class="lnk lmore" data-a="lxp" data-v="${car}">${cut?"Show all "+n:"Show fewer"}${svg("down",16).replace('<svg','<svg style="transform:rotate('+(cut?0:180)+'deg)"')}</button>`:"";
 function liftTable(ps,have,car){const all=ps.length,lim=LIM_ROWS,cut=all>lim+1&&!(prog.lx||{})[car];if(cut)ps=ps.slice(0,lim);
  return `<table class="tb lt"><thead><tr><th>Movement</th><th class="c">Change</th><th class="c">Sets</th><th class="go"></th></tr></thead><tbody>${ps.map(p=>{const on=have.includes(p),fn=matchX(p),c=on?idxChange(idxSeries(fn)):null,n=on?weekAll(fn,0):null;
-  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${!on||c===undefined?"–":c===null?"New":(c>=0?"+":"−")+Math.abs(Math.round(c*100))+"%"}</td><td class="c${n?"":" z"}">${on?n:"–"}</td><td class="go">${on?GO():""}</td></tr>`}).join("")}</tbody></table>${moreBtn(car,all,cut)}`}
+  return `<tr${on?` data-a="ppat" data-v="${p}" role="button" tabindex="0"`:` class="off"`}><td class="nm"><b>${esc(patName(p))}</b><small>${esc(patSub(p))}</small></td><td class="c">${!on||c===undefined?"–":c===null?"New":sgp(c)}</td><td class="c${n?"":" z"}">${on?n:"–"}</td><td class="go">${on?GO():""}</td></tr>`}).join("")}</tbody></table>${moreBtn(car,all,cut)}`}
 // Strength of a group of exercises over time. Each exercise is measured against itself; one that starts later joins at the
 // group's level at that time, so switching between them doesn't fake a jump. The line is the average of those done that day (start = 100).
 function idxSeries(fn){const by={};
@@ -2018,7 +2031,7 @@ function vStatsPat(p){const exIds=loggedIds().filter(id=>xOf(exById(id)).p===p);
  ${vars.length>1?`<div class="chips gxc">${vars.map(k=>[k,pathName(p,k)]).map(o=>`<button class="chip ${prog.gv===o[0]?"s":""}" data-a="pgv" data-v="${o[0]}">${esc(o[1])}</button>`).join("")}</div>`:""}
  ${inV.length>1?`<div class="chips gxc${vars.length>1?" gx2":""}">${inV.map(id=>[id,eqLbl(id)]).map(o=>`<button class="chip ${prog.gx===o[0]?"s":""}" data-a="pgx" data-v="${o[0]}">${esc(o[1])}</button>`).join("")}</div>`:""}
  ${sel.length===1?`<p class="sysl">${esc(sysName(exById(sel[0])))}</p>`:""}
- ${lchart(series,reps?(v=>Math.round(v)):(v=>Math.round(toDisp(v))),reps?"reps":"kg")}
+ ${lchart(series,reps?(v=>Math.round(v)):(v=>r1(toDisp(v))),reps?"reps":"kg")}
  ${reps&&sel.length>gsel.length?`<p class="cap" style="margin-top:6px">Weighted exercises show in Load.</p>`:""}${hasBW&&!reps?`<p class="cap" style="margin-top:6px">Load for bodyweight exercises is your bodyweight on the day (from Ranks) plus added weight, or minus the assist.</p>`:""}
  <div class="ctl" style="margin:12px 0 0"><div class="seg">${[["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"],["all","All"]].map(r=>`<button class="${prog.range===r[0]?"s":""}" data-a="prng" data-v="${r[0]}">${r[1]}</button>`).join("")}</div></div>
  ${sel.length===1?`<button class="lnk" data-a="pex" data-v="${sel[0]}">Exercise details${GO()}</button>`:""}</div>`;
@@ -2043,7 +2056,7 @@ function vStatsEx(ex){
  const pts=all.map((p,i)=>({...p,_pr:prs[i]})).filter(p=>p.t>=from-864e5).map(p=>{const hw=+p.hs.w||0,hr=+p.hs.r,pr=p._pr;
   if(prog.metric==="vol")return {x:p.t,y:p.vol,pr,info:{rows:[[rp?"Total reps":"Volume",rp?p.vol:fmtV(p.vol)],["Sets",p.n]]},lb:rp?p.vol+" reps":fmtV(p.vol)};
   return {x:p.t,y:p.heavy,pr,info:{rows:rp?[["Most reps",hr],["Sets",p.n]]:[["Weight",kg(hw)],["Reps",hr],["Sets",p.n]]},lb:rp?hr+" reps":kg(hw)+", "+plural(hr,"rep")}});
- const fmt=rp?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=10000?Math.round(d/1000)+"k":Math.round(d)});
+ const fmt=rp?(v=>Math.round(v)):(v=>{const d=toDisp(v);return d>=10000?Math.round(d/1000)+"k":d>=1000?Math.round(d):r1(d)});
  const ms=[["heavy",rp?"Most reps":"Heaviest"],["vol",rp?"Total reps":"Volume"]];
  const xx=xOf(ex);
  let h=back(prog.pat===xx.p?patName(xx.p):"Stats")+`<div class="hd"><div><div class="date">${esc(PAT[xx.p]?sysLine(ex):patName(xx.p))}</div><h1 style="font-size:28px">${esc(ex.name)}</h1>${sysSub(ex)?`<p class="sysl" style="margin:2px 0 0">${esc(sysSub(ex))}</p>`:""}</div></div>`;
@@ -2070,7 +2083,7 @@ function vStatsHist(ex){const rp=ex.t==="r",has=v=>v!=null&&v!=="",adv=x=>has(x.
   return rows.map((r,j)=>{const x=r[1],k=ss.id+"|"+r[0],a=true,op=!!prog.hx[k],em=!rp&&+x.w>0&&+x.r>0?e1rm(+x.w,+x.r+rirN(x)):null;
    const m=[em?[fmtW(Math.round(em*2)/2),"Est. max"]:null,has(x.rir)?[+x.rir>=5?"5+":x.rir,"Reps in reserve"]:null,Array.isArray(x.rg)?[(100-x.rg[0]-x.rg[1])+"%","Range"]:null,Array.isArray(x.tm)?[x.tm[0]+" s","Eccentric"]:null,Array.isArray(x.tm)?[x.tm[1]+" s","Concentric"]:null].filter(Boolean);
    return `<tr class="${j?"":"top"}${a?" hsa":""}${op?" op":""}"${a?` data-a="hx" data-v="${k}" role="button" tabindex="0" aria-expanded="${op}"`:""}><td>${j?"":pd(ss.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</td><td>${r[0]}</td>${showW?`<td>${wc(x)}</td>`:""}<td>${x.r}</td><td class="go">${a?svg("down",16):""}</td></tr>${op?`<tr class="hsm"><td colspan="${nc}"><div class="st">${m.map(z=>`<span><b>${z[0]}</b>${z[1]}</span>`).join("")}${adv(x)?"":`<p class="cap hsn">${nbu("No reps in reserve, range or timing recorded for this set.")}</p>`}</div></td></tr>`:""}`}).join("")}).join("")+`</tbody></table>${all.length>hn?`<button class="lnk" data-a="hxm">Show ${Math.min(10,all.length-hn)} more workouts</button>`:""}</div>`;
- h+=`<p class="cap" style="padding:0 4px">${nbu("Tap a set to open it: its estimated max, and its reps in reserve, range of motion and eccentric and concentric seconds when you recorded them. It closes again once you scroll it out of view.")}</p>`;
+ h+=`<p class="cap" style="padding:0 4px">${nbu("Tap a set for its estimated max and what you recorded.")}</p>`;
  return h}
 // Advanced metrics on the exercise page (v79): what you recorded with Advanced exercise metrics open: reps left, range of
 // motion (100% minus what you cut short at each end) and the seconds down and up. Averaged over the sets that have them,
@@ -2179,18 +2192,16 @@ function vSettings(){
  <div class="box">${M.map(m=>`<button class="li" data-a="sset" data-v="${m[0]}"><span class="t"><b>${m[1]}</b><small>${esc(m[2])}</small></span>${svg("right",18)}</button>`).join("")}</div>`;
  const P={you:()=>`<h2>Nickname</h2><div class="box"><input class="txt" id="nick" aria-label="Nickname" value="${esc(S.nick)}" placeholder="Used in the greeting on Today" maxlength="24" autocomplete="off" style="background:var(--bg)"></div>
  <h2>Units</h2><div class="box">${seg("units",S.units,[["kg","Kilograms"],["lb","Pounds"]])}</div>
- <h2>Rank standards</h2><div class="box"><p>Ranks compare your lifts to strength standards for your bodyweight.</p>${seg("std",S.std,[["m","Men"],["f","Women"]])}</div>`,
-  wk:()=>`<h2>Workout controls</h2><div class="box"><p>How you add and delete sets, sub-sets and exercises during a workout.</p><div class="fset"><span>Adding</span>${seg("ctladd",S.ctl.add,[["swipe","Swipe"],["btn","Buttons"]])}</div><div class="fset"><span>Deleting</span>${seg("ctldel",S.ctl.del,[["hold","Hold"],["swipe","Swipe"],["btn","Buttons"]])}</div>${S.ctl.del==="hold"?`<p class="cap">Hold a set’s tick to delete the set. Hold an exercise’s tick to remove the exercise.</p>`:""}</div>
- <h2>New sets and sub-sets</h2><div class="box"><p>Copy the weight and reps of the set before, or start blank.</p>${seg("fillset",S.fill.w?"c":"b",[["b","Start blank"],["c","Copy previous set"]])}</div>
- <h2>Tips</h2><div class="box"><p>Short hints shown during a workout.</p>${seg("tipset",S.notips?"off":"on",[["on","Show"],["off","Hide"]])}</div>
+ <h2>Rank standards</h2><div class="box">${seg("std",S.std,[["m","Men"],["f","Women"]])}</div>`,
+  wk:()=>`<h2>Workout controls</h2><div class="box"><div class="fset"><span>Adding</span>${seg("ctladd",S.ctl.add,[["swipe","Swipe"],["btn","Buttons"]])}</div><div class="fset"><span>Deleting</span>${seg("ctldel",S.ctl.del,[["hold","Hold"],["swipe","Swipe"],["btn","Buttons"]])}</div>${S.ctl.del==="hold"?`<p class="cap">Hold a tick to delete its set or exercise.</p>`:""}</div>
+ <h2>New sets and sub-sets</h2><div class="box">${seg("fillset",S.fill.w?"c":"b",[["b","Start blank"],["c","Copy previous set"]])}</div>
+ <h2>Tips and page hints</h2><div class="box">${seg("tipset",S.notips?"off":"on",[["on","Show"],["off","Hide"]])}</div>
  `,
-  acc:()=>`<h2>Theme</h2><div class="box"><p>Light, dark, or follow your phone.</p>${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>
- <h2>Background</h2><div class="box"><p>Streams drift behind Today, Routine, Workouts, Stats and Ranks (not in sub-pages). More workouts in the last four weeks means more streams and more red.</p>${seg("fxset",S.fx,[["on","Flow field"],["off","Plain"]])}</div>`,
-  help:()=>`<h2>Tour</h2><div class="box"><p>A quick look at each part of the app.</p><button class="pri" data-a="help" data-v="t">${svg("play",16)}Take the tour</button></div>
- <h2>Welcome</h2><div class="box"><p>Go through the first-open steps again: your name, units, height and weight.</p><button class="sec" data-a="help" data-v="w">Show welcome</button></div>
- <h2>Page hints</h2><div class="box"><p>The short note at the top of each page the first time you open it.</p><button class="sec" data-a="hintreset">${Object.keys(S.tips).some(k=>k.startsWith("tab-"))?"Show them again":"Showing"}</button></div>`,
-  data:()=>`<h2>Backup</h2><div class="box"><p>Your workouts never leave this device. Save a backup now and then (choose Save to Files).</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
- <h2>Sample data</h2><div class="box"><p>Made-up workouts for trying the app. Both replace your workouts, routine and bodyweight; settings stay.</p><button class="pri" data-a="rsample">${S._rnd?"Tap again to replace your workouts":"Generate random sample data"}</button><p class="cap" style="margin:8px 0 0">${rnote?"Made: "+esc(rnote):"A different split, level, history length, streak and bodyweight each time."}</p><div class="btns" style="margin-top:10px"><button class="sec" data-a="sample">Load sample data</button></div></div>
+  acc:()=>`<h2>Theme</h2><div class="box">${seg("theme",S.theme,[["system","System"],["light","Light"],["dark","Dark"]])}</div>
+ <h2>Background</h2><div class="box"><p>More workouts in the last four weeks means more red.</p>${seg("fxset",S.fx,[["on","Flow field"],["off","Plain"]])}</div>`,
+  help:()=>`<div class="box"><div class="btns" style="flex-direction:column"><button class="pri" data-a="help" data-v="t">${svg("play",16)}Take the tour</button><button class="sec" data-a="help" data-v="w">Show the welcome again</button>${Object.keys(S.tips).some(k=>k.startsWith("tab-"))?`<button class="sec" data-a="hintreset">Show page hints again</button>`:""}</div></div>`,
+  data:()=>`<h2>Backup</h2><div class="box"><p>Your data stays on this phone. Save a backup now and then.</p><div class="btns"><button class="pri" data-a="exp">Save backup</button><label class="sec" style="position:relative;cursor:pointer">Restore<input id="rf" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%"></label></div><div class="note">${esc(note)}</div></div>
+ <h2>Sample data</h2><div class="box"><p>Made-up workouts for trying the app. Replaces your workouts, routine and bodyweight.</p><button class="pri" data-a="rsample">${S._rnd?"Tap again to replace your workouts":"Generate random sample data"}</button>${rnote?`<p class="cap" style="margin:8px 0 0">Made: ${esc(rnote)}</p>`:""}<div class="btns" style="margin-top:10px"><button class="sec" data-a="sample">Load sample data</button></div></div>
  <h2>Data</h2><div class="box"><div class="btns"><button class="sec danger" data-a="wipe">${S._wipe?"Tap again to erase":"Erase everything"}</button></div></div>`};
  return `<button class="bk" data-a="sset" data-v="">${svg("back",18)}Settings</button><div class="hd"><div><h1>${cur[1]}</h1></div></div>
  ${P[sset]()}`}
@@ -2577,18 +2588,18 @@ function renderSheet(){const sl={};document.querySelectorAll("#sh .sc[data-slot]
 // Welcome (first open) and tour (v114). ob = {k:"w"|"t", i:page}. Settings > Help replays both.
 let ob=null;
 const TOUR=[
- ["dumb","Workouts","A workout is a list of exercises, like “Push” or “Legs”.",["Tap + on Workouts to make one and pick its exercises.","Give each exercise a target: sets, a rep range, and if you like % of max or reps in reserve.","The exercise bank has a guide for every exercise: muscles worked, setup and tips."],"workouts"],
- ["rpt","Routine","Your routine says which workout you do on which day.",["Repeat it every week, or as a cycle of 1 to 28 days.","Keep other routines saved and swap them in, like a deload week.","Change a single day on the plan without touching the rest."],"routine"],
- ["cal","Today and your streak","Today shows the workout your routine has planned.",["Tap Start workout to begin, or start a different one.","Your streak counts training days in a row. Only missing a planned workout breaks it; rest days never do.","Tap the streak to see the calendar."],"today"],
- ["check","During a workout","Log each set as you go.",["Type the weight and reps, then tick the set. The rest timer starts by itself.","Tap an exercise’s name for its page: last time, targets and tips.","Shrink the workout to use the rest of the app, then tap Finish to save it."],"today"],
- ["chart","Stats","Every finished workout lands here.",["Your lifts are grouped by movement, like Horizontal press. Tap one for its graph.","Tap an exercise for its history, best sets and how you lifted.","The history calendar shows every training day; tap a day to see it."],"stats"],
- ["body","Ranks","Ranks compare your best lifts with strength standards for your bodyweight.",["Each muscle on the figure is coloured by its rank. Tap it to look closer.","The tables below rank each movement and exercise.","Keep your weight up to date so ranks stay fair."],"ranks"],
- ["settings","Settings and backup","The gear on Today opens Settings.",["Change units, theme, how you add and delete sets, and tips.","Your data is stored only on this phone. Save a backup now and then from Backup and data.","Take this tour again any time from Settings › Help."],"settings"]];
-const THINT={today:"This is your day at a glance: today’s planned workout, and your streak. Tap the streak for the calendar, and the gear for Settings.",
- routine:"Your routine says which workout falls on which day. Tap a day on the plan to change just that day.",
- workouts:"Your workouts live here. Tap + to make one, then tap a workout to edit it or start it.",
- stats:"Finished workouts land here. Tap a movement for its graph, then an exercise for its history.",
- ranks:"Ranks compare your best lifts with your bodyweight. Tap the figure to look at a muscle."};
+ ["dumb","Workouts","A workout is a list of exercises, like “Push” or “Legs”.",["Tap + on Workouts to make one.","Give each exercise a target: sets, reps and, if you like, % of max or reps in reserve.","Every exercise has a guide: muscles, setup and tips."],"workouts"],
+ ["rpt","Routine","Your routine says which workout you do on which day.",["Repeat it weekly, or as a cycle of 1 to 28 days.","Keep spare routines to swap in, like a deload week.","Change one day without touching the rest."],"routine"],
+ ["cal","Today and your streak","Today shows the workout your routine has planned.",["Tap Start workout to begin, or start a different one.","Your streak counts training days. Only a missed planned workout breaks it; rest days never do."],"today"],
+ ["check","During a workout","Log each set as you go.",["Type the weight and reps, then tick the set. The rest timer starts by itself.","Tap an exercise’s name for its page: last time, targets and tips.","Shrink the workout to use the rest of the app. Tap Finish to save it."],"today"],
+ ["chart","Stats","Every finished workout lands here.",["Lifts are grouped by movement, like Horizontal press. Tap one for its graph.","Tap an exercise for its history and best sets.","The history calendar shows every training day."],"stats"],
+ ["body","Ranks","Your best lifts against strength standards for your bodyweight.",["Each muscle is coloured by its rank. Tap one to look closer.","The tables rank each movement and exercise.","Keep your weight up to date so ranks stay fair."],"ranks"],
+ ["settings","Settings and backup","The gear on Today opens Settings.",["Units, theme, set controls and tips.","Your data stays on this phone. Save a backup now and then.","Take this tour again from Settings › Help."],"settings"]];
+const THINT={today:"Today’s workout and your streak. The gear opens Settings.",
+ routine:"Which workout falls on which day. Tap a day to change just that day.",
+ workouts:"Tap + to make a workout, or tap one to edit it.",
+ stats:"Tap a movement for its graph, then an exercise for its history.",
+ ranks:"Your best lifts against your bodyweight. Tap a muscle to look closer."};
 function obNeeded(){return !S.welcomed&&!S.workouts.length&&!S.sessions.length&&!S.live}
 function vOb(){const seg=(a,cur,opts)=>`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?"s":""}" data-a="${a}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`;const o=ob,w=o.k==="w",n=w?4:TOUR.length,dots=`<div class="obdots" aria-hidden="true">${Array.from({length:n},(_,j)=>`<i class="${j===o.i?"on":""}"></i>`).join("")}</div>`;
  const top=`<div class="obt">${dots}${w&&o.i===0?`<button class="skp" data-a="obskip">Skip</button>`:`<button class="x" data-a="obclose" aria-label="Close">${svg("close",22)}</button>`}</div>`;
@@ -2598,16 +2609,16 @@ function vOb(){const seg=(a,cur,opts)=>`<div class="seg">${opts.map(o=>`<button 
   f=`<button class="sec" data-a="obshow" data-v="${t[4]}" style="background:none;color:var(--mut);padding:8px">Show me</button><div class="row">${back}<button class="pri" data-a="${last?"obclose":"obstep"}" data-v="1">${last?"Done":"Next"}</button></div>`}
  else if(o.i===0){b=`<div class="ib">${svg("dumb",34)}</div><h1 id="obh">Welcome to Lifts</h1><p class="lead">Plan your workouts, log every set, and watch your strength grow. Everything stays on this phone.</p>`;
   f=`<button class="pri" data-a="obstep" data-v="1">Get started</button>`}
- else if(o.i===1){b=`<h1 id="obh">About you</h1><p class="lead">A few details to set things up. You can change them later in Settings.</p>
+ else if(o.i===1){b=`<h1 id="obh">About you</h1><p class="lead">You can change these later in Settings.</p>
   <label class="fl" for="obnick">What should we call you?</label><input class="txt" id="obnick" value="${esc(S.nick)}" placeholder="Nickname (optional)" maxlength="24" autocomplete="off">
   <span class="fl">Units</span>${seg("units",S.units,[["kg","Kilograms"],["lb","Pounds"]])}
-  <span class="fl">Rank standards</span>${seg("std",S.std,[["m","Men"],["f","Women"]])}<p class="cap">Ranks compare your lifts with strength standards for men or women.</p>`;
+  <span class="fl">Rank standards</span>${seg("std",S.std,[["m","Men"],["f","Women"]])}`;
   f=`<div class="row">${back}<button class="pri" data-a="obstep" data-v="1">Next</button></div>`}
  else if(o.i===2){const lw=S.body.w.length?S.body.w[S.body.w.length-1]:null;
-  b=`<h1 id="obh">Your body</h1><p class="lead">Ranks and bodyweight exercises like pull-ups need your bodyweight. Height is kept with it.</p>
+  b=`<h1 id="obh">Your body</h1><p class="lead">Used for Ranks and bodyweight exercises like pull-ups. Both are optional.</p>
   <div class="two"><div><label class="fl" for="obw">Weight (${U()})</label><input class="txt" id="obw" inputmode="decimal" value="${lw?toDisp(lw.kg):""}" placeholder="${S.units==="lb"?"e.g. 170":"e.g. 75"}"></div>
   <div><label class="fl" for="obht">Height (cm)</label><input class="txt" id="obht" inputmode="numeric" value="${esc(S.body.h)}" placeholder="e.g. 180"></div></div>
-  <p class="cap" id="obbe">${o.err?esc(o.err):"You can leave these blank and add them later on the Ranks page."}</p>`;
+  <p class="cap" id="obbe">${o.err?esc(o.err):""}</p>`;
   f=`<div class="row">${back}<button class="pri" data-a="obbody">Next</button></div>`}
  else{const has=S.workouts.length>0,it=(a,ic,t,s)=>`<button data-a="${a}"><span class="ib">${svg(ic,20)}</span><span class="t"><b>${t}</b><small>${s}</small></span>${svg("right",18)}</button>`;
   b=`<h1 id="obh">${S.nick?"You’re set, "+esc(S.nick):"You’re all set"}</h1><p class="lead">How would you like to start?</p><div class="obgo">`+
@@ -2818,7 +2829,7 @@ const A={
  rep(d){const s=S.live.items[d.i].sets[d.j],v=d.f==="rir"?+d.v:d.v;s[d.f]=s[d.f]===v?"":v;save();render()},
 
  tick(d){const it=S.live.items[d.i],s=it.sets[d.j],ex=exById(it.ex),av=phLast(it,+d.j)||lastAvg(ex.id);
-  if(!s.done){if(s.r===""&&(av||it.tg))s.r=String(it.tg?Math.max(it.tg.r0,Math.min(it.tg.r1,av?av.r:it.tg.r1)):av.r);const pw=(g=>g&&g.w||null)(sugg(it.ex,it.tg));if(ex.t!=="r"&&s.w===""&&(pw!=null||av))s.w=String(pw!=null?toDisp(pw):roundW(av.w));if(isAs(ex)&&s.w===""&&av&&av.w)s.w=String(roundW(Math.abs(av.w)));if(metro&&metro.i===+d.i)metroStop();
+  if(!s.done){if(s.r===""&&(av||it.tg))s.r=String(it.tg?Math.max(it.tg.r0,Math.min(it.tg.r1,av?av.r:it.tg.r1)):av.r);const pw=(g=>g&&g.w||null)(sugg(it.ex,it.tg));if(ex.t!=="r"&&s.w===""&&(pw!=null||av))s.w=String(pw!=null?toDisp(pw):roundW(av.w));if(isAs(ex)&&s.w===""&&av&&av.w)s.w=String(roundW(Math.abs(av.w)));
    if(!(num(s.r)>0)||(ex.t!=="r"&&!(num(s.w)>=0))){const el=document.querySelector(`.in[data-i="${d.i}"][data-j="${d.j}"][data-f="${s.r===""?"r":"w"}"]`);el&&el.focus();return}
    try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
   s.done=!s.done;if(s.done){S.live.lt=Date.now();it.rj=-1;it.rk=null;if(it.adv)metInit(it,s);const rl=it.rest!=null?it.rest:S.restLen;if(rl){S.live.rest=Date.now();S.live.restFor=rl;unlockAudio()}}it.sel=s.done?+d.j:null;it.dm=dayMax(it)||0;
@@ -3100,7 +3111,7 @@ document.addEventListener("input",e=>{const el=e.target;
  if(el.id==="tld"&&sheet&&sheet.kind==="tiles"){sheet.days=+el.value;document.getElementById("tldl").textContent=sheet.days;const b=document.querySelector(".tlbx:last-child b");if(b)b.textContent=sheet.days+(sheet.today?1:0);drawTilesSoon()}
  else if(el.id==="wn"&&sheet){sheet.d.name=el.value;wkDraft()}
  else if(el.id==="rn"&&sheet){sheet.d.name=el.value;rtDraft()}
- else if((el.id==="obw"||el.id==="obht")&&ob&&ob.err){ob.err="";const c=document.getElementById("obbe");if(c)c.textContent="You can leave these blank and add them later on the Ranks page."}
+ else if((el.id==="obw"||el.id==="obht")&&ob&&ob.err){ob.err="";const c=document.getElementById("obbe");if(c)c.textContent=""}
  else if(el.id==="nick"||el.id==="obnick"){S.nick=el.value.trim();saveSoon()}
  else if(el.dataset&&el.dataset.tgld!=null&&sheet){const i=+el.dataset.tgld,t=tgAt(i);if(t&&t.ld){t.ld.v=+el.value;const o=document.getElementById("ldo-"+i);if(o)o.innerHTML=ldHtml(idAt(i),i,t);tgSaved()}}
  else if(el.dataset&&el.dataset.tgi!=null&&sheet&&(sheet.kind==="wk"||sheet.kind==="ltg")){const t=tgAt(+el.dataset.tgi),v=parseInt(el.value,10);if(t&&v>0)t[el.dataset.f]=Math.min(el.dataset.f==="s"?10:50,v)}
@@ -3141,9 +3152,12 @@ window.addEventListener("pagehide",()=>{save();wkDraft(true)});
 if(ldMigAll())save();if(obNeeded())ob={k:"w",i:0,anim:true};render();autoFinish();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
  // When an update takes over, reload once so it shows straight away (not on the next open).
- const had=!!navigator.serviceWorker.controller;let rl=false;
- navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;save();location.reload()});
- navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})}
+ // v120: also check when the app comes back to the front (an iPhone can keep a home-screen app open for days). If a sheet
+ // or the welcome is open when an update arrives, the reload waits until you leave the app, so nothing you're typing is lost.
+ const had=!!navigator.serviceWorker.controller;let rl=false,due=false;
+ const go=()=>{if(rl)return;rl=true;save();wkDraft(true);location.reload()};
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had)return;if(document.hidden||!(sheet||pick||ob))go();else due=true});
+ navigator.serviceWorker.register("sw.js").then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.hidden){if(due)go()}else r.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
 </body>
